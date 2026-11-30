@@ -2936,7 +2936,7 @@ body.theme-night .acct-pop-cta:hover { background: #fff; }
 }
 .quest-row.is-done .quest-fill { background: #16a34a; }
 .quest-row.is-done .quest-title::after {
-  content: " âœ“";
+  content: " ✓";
   color: #16a34a;
 }
 
@@ -3164,6 +3164,31 @@ body.acct-lock { overflow: hidden; }
   color: #6b7280;
 }
 body.theme-night .lb-empty { color: #9ca3af; }
+
+/* Empty leaderboard: a quiet message in place of a placeholder row. */
+.lb-empty-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 28px 16px;
+  text-align: center;
+  box-sizing: border-box;
+}
+.lb-empty-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--t-text, #111827);
+}
+.lb-empty-text {
+  max-width: 34ch;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--t-text-2, #6b7280);
+  text-wrap: pretty;
+}
+body.theme-night .lb-empty-title { color: #f3f4f6; }
+body.theme-night .lb-empty-text { color: #9ca3af; }
 
 /* --- Your card: picture inside a level-progress ring --- */
 #lb-me {
@@ -3533,8 +3558,8 @@ body.theme-day .msg-conv-item.active .msg-conv-unread { box-shadow: 0 0 0 2px #e
   display: flex;
   flex-direction: column;
   background: #1e1e22;
-  height: min(760px, calc(100vh - 120px));
-  max-height: calc(100vh - 80px);
+  height: min(748px, calc(100vh - 132px));
+  max-height: calc(100vh - 92px);
   border: 1px solid #2b2b31;
   border-radius: 16px;
   overflow: hidden;
@@ -6028,8 +6053,8 @@ body[data-theme][data-theme] .streak-icon { color: var(--t-accent); }
    name is set in VT323, the pixel face krillion.io uses. */
 .brw-grid {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
   gap: 14px;
   width: 100%;
   max-width: 800px;
@@ -6040,6 +6065,9 @@ a.brw-card { text-decoration: none; }
   display: inline-flex;
   align-items: center;
   gap: 12px;
+  box-sizing: border-box;
+  width: 280px;
+  min-height: 74px;
   padding: 8px 20px 8px 14px;
   background: #222;
   border: 1px solid transparent;
@@ -6062,6 +6090,8 @@ body.theme-day .brw-card:hover { background: #f6f7f9; }
   border-radius: 8px;
   image-rendering: pixelated;
 }
+.brw-card-noillirk .brw-logo img,
+.brw-card-noillirk .brw-logo svg { flex: none; }
 .brw-name {
   font-family: "VT323", ui-monospace, monospace;
   font-size: 56px;
@@ -6069,10 +6099,370 @@ body.theme-day .brw-card:hover { background: #f6f7f9; }
   letter-spacing: 0.02em;
   text-transform: uppercase;
 }
-.brw-soon {
-  margin: 2px 0 0;
-  font-size: 13px;
-  font-weight: 600;
-  color: #6b7280;
+/* Noillirk: the mark is its own SVG blocks on a light tile, so the ink dot
+   stays visible on the dark card. */
+.brw-card-noillirk {
+  --tomato: #e2543b;
+  --cobalt: #2749c7;
+  --marigold: #f1b33c;
+  --ink: #16130f;
 }
-body.theme-night .brw-soon { color: #9ca3af; }
+.brw-card-noillirk .brw-logo {
+  width: 32px;
+  height: 32px;
+  padding: 3px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  background: #fdfaf3;
+}
+.brw-card-noillirk .brw-logo svg { display: block; width: 100%; height: 100%; }
+/* Inter at 600 for its wordmark; VT323 is only for Krillion. 42px gives
+   Inter the same cap height (32px) as Krillion's 56px VT323, so the two
+   wordmarks read at one size. */
+.brw-name-ui {
+  font-family: "Inter", "Outfit", system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 42px;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
+/* ============================================================
+   POLISH PASS
+   Finishing states shared by the shell: one focus ring, press
+   feedback, the search and chip details, and the empty states
+   the lists show. Colours come from the theme tokens so every
+   preset inherits them.
+   ============================================================ */
+
+::selection {
+  background: var(--t-accent, var(--accent, #111827));
+  color: var(--t-accent-2, var(--accent2, #fff));
+}
+
+/* Headings break into even lines instead of leaving one orphan. */
+.settings-title,
+.mode-page-head h2,
+.acct-pop-title,
+.lb-panel-title,
+.empty-state-title {
+  text-wrap: balance;
+}
+
+/* --- Focus
+   Every control answers the keyboard with the same ring. Ink is used
+   instead of the accent because a bright profile colour is not
+   readable on every preset surface. */
+:where(.game-row, .account-card, .acct-save, .settings-btn, .exit-option,
+  .accent-swatch, .acct-link-btn, .theme-filter button, .theme-pager button,
+  .home-customize-btn, .history-btn, .clear-btn, .lb-tab, .explore-cat,
+  .msg-send, .msg-img-btn, .msg-action-btn, .empty-state-cta,
+  .brw-card):focus-visible {
+  outline: 2px solid var(--t-text, #111827);
+  outline-offset: 2px;
+}
+/* The streak chip clears the outline in its own focus rule. */
+.streak-chip:focus-visible {
+  outline: 2px solid var(--t-text, #111827);
+  outline-offset: 3px;
+}
+
+/* --- Explore: game chips
+   The chip lifts into a soft shadow, the accent edge fades in
+   instead of snapping, and a press settles it back down. */
+#games-view .game-row,
+#bookmarks-view .game-row {
+  transition: background-color 0.18s ease, border-color 0.18s ease,
+              box-shadow 0.18s ease, opacity 0.16s ease,
+              transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#games-view .game-row:hover,
+#bookmarks-view .game-row:hover {
+  box-shadow: 0 10px 22px -16px rgba(15, 23, 42, 0.5),
+              0 2px 4px -2px rgba(15, 23, 42, 0.08);
+}
+#games-view .game-row:active,
+#bookmarks-view .game-row:active {
+  transform: translateY(0) scale(0.985);
+  transition-duration: 0.08s;
+}
+#games-view .game-row.is-removing,
+#bookmarks-view .game-row.is-removing {
+  opacity: 0;
+  transform: scale(0.94);
+  pointer-events: none;
+}
+#games-view .game-pop,
+#bookmarks-view .game-pop {
+  transition: opacity 0.16s ease,
+              transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* --- Search */
+#games-view #search-input,
+#movies-search {
+  transition: background-color 0.2s ease, border-color 0.2s ease,
+              box-shadow 0.2s ease, color 0.2s ease;
+}
+#games-view #search-input:focus,
+#movies-search:focus {
+  box-shadow: 0 0 0 4px rgba(17, 24, 39, 0.07);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--t-text, #111827) 9%, transparent);
+}
+body[data-theme][data-theme] #games-view .search-wrap #search-input:focus,
+body[data-theme][data-theme] #movies-search:focus {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--t-text, #111827) 11%, transparent);
+}
+
+/* Clear is an icon button, so give it an icon-button shape. */
+#games-view .clear-btn {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  right: 10px;
+  border-radius: 50%;
+  font-size: 14px;
+  line-height: 24px;
+  background: transparent;
+  color: var(--t-text-2, #6b7280);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+#games-view .clear-btn:hover {
+  background: var(--t-surface-2, #eef0f3);
+  color: var(--t-text, #111827);
+}
+
+/* --- List dividers
+   Sentence case over a hairline from the theme, so the rules stop
+   shouting and sit on the same palette as the chips. */
+body[data-theme] .game-divider span {
+  text-transform: none;
+  letter-spacing: 0.01em;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--t-text-2, #6b7280);
+}
+body[data-theme] .game-divider::before {
+  background: linear-gradient(90deg, transparent, var(--t-line, rgba(17, 24, 39, 0.18)));
+}
+body[data-theme] .game-divider::after {
+  background: linear-gradient(90deg, var(--t-line, rgba(17, 24, 39, 0.18)), transparent);
+}
+
+/* "No games" is a message, not a label in the accent colour. */
+#games-view .no-results,
+#bookmarks-view .no-results {
+  flex: 1 0 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  padding: 26px 20px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--t-text-2, #6b7280);
+  opacity: 1;
+  background: var(--t-surface, #fff);
+  border: 1px dashed var(--t-line, #e5e7eb);
+  border-radius: 14px;
+}
+
+/* --- Empty state
+   An empty screen is an invitation: one icon, one sentence, one way
+   out. Used by the bookmarks list; the same shape fits any list. */
+.empty-state {
+  flex: 1 0 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 46px 24px 42px;
+  text-align: center;
+  background: var(--t-surface, #fff);
+  border: 1px dashed var(--t-line, #e5e7eb);
+  border-radius: 16px;
+}
+.empty-state-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 6px;
+  border-radius: 50%;
+  background: var(--t-surface-2, #eef0f3);
+  color: var(--t-text-2, #6b7280);
+}
+.empty-state-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--t-text, #111827);
+}
+.empty-state-text {
+  max-width: 36ch;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--t-text-2, #6b7280);
+  text-wrap: pretty;
+}
+.empty-state-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  margin-top: 14px;
+  padding: 0 18px;
+  background: var(--t-text, #111827);
+  color: var(--t-surface, #fff);
+  border: none;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: opacity 0.15s ease, transform 0.12s ease;
+}
+.empty-state-cta:hover { opacity: 0.88; }
+.empty-state-cta:active { transform: scale(0.97); }
+
+/* --- Settings
+   The field label is a label, not an uppercase eyebrow. */
+body[data-theme] .acct-field-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--t-text-2, #6b7280);
+}
+.acct-save {
+  transition: filter 0.15s ease, opacity 0.15s ease,
+              background-color 0.18s ease, color 0.18s ease,
+              transform 0.12s ease;
+}
+.acct-save:not(:disabled):active { transform: scale(0.97); }
+.acct-save.is-saved {
+  background: var(--t-text, #111827);
+  color: var(--t-surface, #fff);
+}
+
+/* Site cards follow the theme instead of staying dark on light presets. */
+body[data-theme][data-theme] .brw-card {
+  background: var(--t-surface);
+  color: var(--t-text);
+  border-color: var(--t-line, #e5e7eb);
+}
+body[data-theme][data-theme] .brw-card:hover {
+  background: var(--t-surface-2);
+  border-color: var(--t-accent);
+}
+.brw-card:active { transform: translateY(0) scale(0.99); }
+
+/* The preset panel is always dark, so its filter uses the panel's lime. */
+.theme-filter button:focus-visible {
+  outline: 2px solid #c8f45c;
+  outline-offset: 2px;
+}
+
+/* The selected preset checks in, and the swatches pop when picked. */
+@keyframes polish-pop {
+  from { opacity: 0; transform: scale(0.4); }
+  to { opacity: 1; transform: scale(1); }
+}
+.preset-card.active .preset-check {
+  animation: polish-pop 0.24s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+.preset-card:active .preset-preview { transform: translateY(0) scale(0.985); }
+.accent-swatch:active { transform: scale(0.92); }
+.accent-swatch.active {
+  animation: swatch-pop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes swatch-pop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+
+/* --- Shared press feedback
+   Buttons settle a hair under the pointer. The transition lists keep
+   each component's own colour transitions. */
+.settings-btn,
+.acct-link-btn,
+.exit-option,
+.theme-filter button,
+.home-customize-btn,
+.history-btn,
+.msg-send,
+.msg-img-btn,
+.msg-action-btn {
+  transition-property: background-color, border-color, color, opacity, filter, transform;
+  transition-duration: 0.15s;
+  transition-timing-function: ease;
+}
+.settings-btn:not(:disabled):active,
+.acct-link-btn:not(:disabled):active,
+.exit-option:active,
+.theme-filter button:active,
+.home-customize-btn:active,
+.history-btn:active,
+.msg-send:not(:disabled):active,
+.msg-img-btn:not(:disabled):active,
+.msg-action-btn:active {
+  transform: scale(0.97);
+}
+
+/* The account card lifts a touch, so hovering it reads as a control. */
+.account-card {
+  transition: border-color 0.18s ease, background-color 0.18s ease,
+              box-shadow 0.18s ease, translate 0.18s ease, scale 0.12s ease;
+}
+/* `translate` and `scale` are used instead of `transform` because the
+   card's entrance animation owns `transform` with fill-mode both. */
+.account-card:hover {
+  translate: 0 -1px;
+  box-shadow: 0 12px 26px -14px rgba(15, 23, 42, 0.3);
+}
+.account-card:active { translate: 0 0; scale: 0.995; }
+
+/* Dock icons answer the pointer without moving the active pill. */
+.dock-btn svg { transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
+.dock-btn:hover svg { transform: scale(1.06) translateY(-1px); }
+.dock-btn:active svg { transform: scale(0.94); }
+
+/* --- Messages */
+.msg-send:not(:disabled):hover { filter: brightness(0.95); }
+.msg-send:not(:disabled):active { transform: scale(0.94); }
+.msg-img-btn:not(:disabled):active { transform: scale(0.94); }
+.msg-input:focus {
+  box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.07);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, #22c55e) 14%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dock-btn svg,
+  .account-card,
+  #games-view .game-row,
+  #bookmarks-view .game-row,
+  #games-view .game-pop,
+  #bookmarks-view .game-pop,
+  .acct-save,
+  .accent-swatch,
+  .preset-card .preset-preview,
+  .settings-btn,
+  .acct-link-btn,
+  .exit-option,
+  .theme-filter button,
+  .home-customize-btn,
+  .history-btn,
+  .msg-send,
+  .msg-img-btn,
+  .msg-action-btn,
+  .empty-state-cta {
+    transition: none;
+  }
+  .preset-card.active .preset-check,
+  .accent-swatch.active { animation: none; }
+  .game-row.is-removing { transition: none; }
+}

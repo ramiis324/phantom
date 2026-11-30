@@ -27,10 +27,11 @@
 		</script>
 		<link rel="stylesheet" href="style.css?v=5" />
 		<link rel="stylesheet" href="messenger.css?v=3" />
-		<link rel="stylesheet" href="new.css?v=150" />
+		<link rel="stylesheet" href="new.css?v=156" />
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet" />
+		<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet" />
 		<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap" rel="stylesheet" />
 		<link href="https://fonts.cdnfonts.com/css/google-sans" rel="stylesheet" />
 		<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&display=swap" rel="stylesheet" />
@@ -193,8 +194,81 @@
 				}
 			}
 		</style>
+		<script>
+			/* Theme bootstrap ---------------------------------------------------
+			   The saved theme is resolved here, in <head>, so the page canvas is
+			   painted with it before the body renders. Without this the page
+			   flashes its default (white/dark) colours and only repaints once
+			   the main script runs at the bottom of the document.
+			   THEME_PRESETS is the single source of truth for the picker below. */
+			window.THEME_PRESETS = [
+				{ id: "auto", name: "Auto", mode: "auto" },
+				{ id: "dark", name: "Dark", mode: "dark" },
+				{ id: "light", name: "Light", mode: "light" },
+				{ id: "og-shine", name: "OG Shine", mode: "dark" },
+				{ id: "alpine", name: "Alpine", mode: "dark" },
+				{ id: "dune", name: "Dune", mode: "light" },
+				{ id: "tide", name: "Tide", mode: "dark" },
+				{ id: "blossom", name: "Blossom", mode: "light" },
+				{ id: "orbit", name: "Orbit", mode: "dark" },
+				{ id: "after-rain", name: "After rain", mode: "light" },
+				{ id: "ember", name: "Ember", mode: "dark" },
+				{ id: "kanagawa", name: "Kanagawa", mode: "light" },
+				/* Second page of the picker. */
+				{ id: "aurora", name: "Aurora", mode: "dark", page: 2 },
+				{ id: "violet-hour", name: "Violet hour", mode: "light", page: 2 },
+				{ id: "phosphor", name: "Phosphor", mode: "dark", page: 2 },
+				{ id: "mirage", name: "Mirage", mode: "light", page: 2 },
+				{ id: "nebula", name: "Nebula", mode: "dark", page: 2 },
+				{ id: "frost", name: "Frost", mode: "light", page: 2 },
+				{ id: "paper", name: "Paper", mode: "light", page: 2 },
+				{ id: "carbon", name: "Carbon", mode: "dark", page: 2 },
+				{ id: "peach", name: "Peach", mode: "light", page: 3, group: "Gradients" },
+				{ id: "midnight", name: "Midnight", mode: "dark", page: 3, group: "Gradients" },
+				{ id: "lilac", name: "Lilac", mode: "light", page: 3, group: "Gradients" },
+				{ id: "dusk", name: "Dusk", mode: "dark", page: 3, group: "Gradients" },
+				{ id: "seafoam", name: "Seafoam", mode: "light", page: 3, group: "Gradients" },
+				{ id: "graphite", name: "Graphite", mode: "dark", page: 3, group: "Gradients" },
+				{ id: "daybreak", name: "Daybreak", mode: "light", page: 3, group: "Gradients" },
+				{ id: "sherbet", name: "Sherbet", mode: "light", page: 3, group: "Gradients" }
+			];
+			(function () {
+				var list = window.THEME_PRESETS;
+				var id = null, legacy = null;
+				try { id = localStorage.getItem("theme-preset"); } catch (e) {}
+				try { legacy = localStorage.getItem("theme-preference"); } catch (e) {}
+				var preset = null;
+				for (var i = 0; i < list.length; i++) {
+					if (list[i].id === id) preset = list[i];
+				}
+				if (!preset) preset = { id: legacy === "night" ? "dark" : "light", mode: legacy === "night" ? "dark" : "light" };
+				var dark = preset.mode === "auto"
+					? !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches)
+					: preset.mode === "dark";
+				var root = document.documentElement;
+				root.style.colorScheme = dark ? "dark" : "light";
+				/* Provisional canvas colour, behind <body>, for the instant before
+				   the body picks up its own preset background. */
+				root.style.backgroundColor = dark ? "#0c0c0f" : "#f1f2f5";
+				window.__THEME_BOOT = { id: preset.id, dark: dark };
+			})();
+		</script>
 	</head>
 	<body onload="addGames()" class="games-mode dock-light">
+		<script>
+			/* Paint the body with the resolved theme before its content is parsed. */
+			(function () {
+				var boot = window.__THEME_BOOT || { id: "light", dark: false };
+				var el = document.body;
+				el.dataset.theme = boot.id;
+				el.classList.toggle("theme-night", !!boot.dark);
+				el.classList.toggle("theme-day", !boot.dark);
+				try {
+					var fade = getComputedStyle(el).getPropertyValue("--t-fade").trim();
+					if (fade) document.documentElement.style.backgroundColor = fade;
+				} catch (e) {}
+			})();
+		</script>
 		<a class="site-logo" href="index.html" aria-label="Phantom home">
 			<img src="site-logo.png?v=1" alt="Phantom" draggable="false" />
 		</a>
@@ -253,7 +327,7 @@
 			     left on hover to spell out the count. -->
 			<button class="streak-chip" id="streak-chip" type="button" aria-label="Daily streak">
 				<span class="streak-count" id="streak-count">0</span>
-				<span class="streak-label" id="streak-label">0 day streak</span>
+				<span class="streak-label" id="streak-label">No streak yet</span>
 				<span class="streak-icon" aria-hidden="true">
 					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" color="currentColor" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
 						<path d="M12 21.5008C16.4183 21.5008 20 17.9191 20 13.5008C20 10.5397 18.3912 6.60684 16 4.33478L14 6.99915L10.5 2.49915C7 4.99915 4 9.59526 4 13.5008C4 17.9191 7.58172 21.5008 12 21.5008Z"></path>
@@ -329,7 +403,7 @@
 					<button class="acct-pop-cta" id="link-pop-verify" type="button">Link account</button>
 				</div>
 				<p class="acct-msg" id="link-pop-msg" aria-live="polite"></p>
-				<p class="acct-link-hint">The email comes from noreply@mail.app.supabase.io - it holds a sign-in link, or a one-time code if codes are switched on.</p>
+				<p class="acct-link-hint">The email comes from noreply@mail.app.supabase.io. It holds a sign-in link, or a one-time code.</p>
 				<button class="acct-pop-alt" id="link-pop-later" type="button">Not now</button>
 			</div>
 		</div>
@@ -350,10 +424,10 @@
 					<span style="background: var(--bg-seafoam)"></span>
 					<span style="background: var(--bg-sherbet)"></span>
 				</div>
-				<p class="acct-pop-desc">The theme picker has three pages now: the originals, a new set of wallpapers like Aurora and Phosphor, and a Gradients page — each with its own colors and matching aurora glow.</p>
+				<p class="acct-pop-desc">The theme picker has three pages now: the originals, a new set of wallpapers like Aurora and Phosphor, and a Gradients page. Each one has its own colors and matching aurora glow.</p>
 				<div class="themes-pop-actions">
-					<button class="acct-pop-cta" type="button" id="themes-pop-go">Check it out</button>
-					<button class="themes-pop-later" type="button" id="themes-pop-later">I'm fine</button>
+					<button class="acct-pop-cta" type="button" id="themes-pop-go">Browse themes</button>
+					<button class="themes-pop-later" type="button" id="themes-pop-later">Not now</button>
 				</div>
 			</div>
 		</div>
@@ -380,8 +454,8 @@
 				<div class="game-bar">
 					<div class="search-wrap">
 						<svg class="search-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" color="currentColor" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 17L21 21"></path><path d="M19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11C3 15.4183 6.58172 19 11 19C15.4183 19 19 15.4183 19 11Z"></path></svg>
-						<input type="text" id="search-input" placeholder="Search games..." autocomplete="off" />
-						<button id="clear-btn" class="clear-btn">&#10005;</button>
+						<input type="text" id="search-input" placeholder="Search games" aria-label="Search games" autocomplete="off" />
+						<button id="clear-btn" class="clear-btn" aria-label="Clear search">&#10005;</button>
 					</div>
 					<div class="history-wrap">
 						<button class="history-btn" id="history-btn" type="button" aria-label="Recently played" aria-pressed="false" data-tip="Recently played" title="Recently played">
@@ -467,7 +541,7 @@
 									<div class="msg-drop-area" id="msg-drop-area" role="button" tabindex="0" aria-label="Drag or click to upload an image">
 										<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="26" height="26" color="currentColor" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7.5" cy="7.5" r="1.5" stroke-linecap="round" stroke-linejoin="round"></circle><path d="M2.5 12C2.5 7.52166 2.5 5.28249 3.89124 3.89124C5.28249 2.5 7.52166 2.5 12 2.5C16.4783 2.5 18.7175 2.5 20.1088 3.89124C21.5 5.28249 21.5 7.52166 21.5 12C21.5 16.4783 21.5 18.7175 20.1088 20.1088C18.7175 21.5 16.4783 21.5 12 21.5C7.52166 21.5 5.28249 21.5 3.89124 20.1088C2.5 18.7175 2.5 16.4783 2.5 12Z"></path><path d="M5 21C9.37246 15.775 14.2741 8.88406 21.4975 13.5424"></path></svg>
 										<span class="msg-drop-title">Drag or click to upload an image</span>
-										<span class="msg-drop-hint">PNG, JPG, GIF or WebP · 12 MB max</span>
+										<span class="msg-drop-hint">PNG, JPG, GIF or WebP. 12 MB max.</span>
 									</div>
 									<div class="msg-drop-status" id="msg-drop-status"></div>
 									<input id="msg-img-input" type="file" accept="image/*" hidden />
@@ -618,7 +692,7 @@
 							<div class="msg-toggle-row" style="margin-top:14px;">
 								<div class="msg-toggle-info">
 									<div class="msg-toggle-name">Notifications</div>
-									<div class="msg-toggle-desc">Mute unread alerts from this chat — only for you</div>
+									<div class="msg-toggle-desc">Mute unread alerts from this chat. Applies to you only.</div>
 								</div>
 								<label class="msg-switch"><input type="checkbox" id="msg-gs-notify" /><span class="msg-switch-ui"></span></label>
 							</div>
@@ -660,7 +734,7 @@
 
 			<section id="leaderboard-view" class="view">
 				<div class="lb-cols">
-					<div class="mode-page-head"><h2>Leaderboards</h2></div>
+					<div class="mode-page-head"><h2>Leaderboard</h2></div>
 					<div class="lb-left">
 						<div class="lb-me" id="lb-me">
 							<div class="lb-me-ring">
@@ -682,7 +756,7 @@
 						</div>
 						<div class="lb-panel">
 							<div class="lb-panel-head">
-								<h3 class="lb-panel-title">Your Most Played</h3>
+								<h3 class="lb-panel-title">Your most played</h3>
 							</div>
 							<div class="lb-list" id="games-lb-list"></div>
 						</div>
@@ -716,8 +790,18 @@
 						<span class="brw-logo"><img src="krillion.webp" alt="" /></span>
 						<span class="brw-name">Krillion</span>
 					</a>
+					<a class="brw-card brw-card-noillirk" href="siteloader.html?s=noillirk">
+						<span class="brw-logo">
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Noillirk">
+								<rect x="11" y="10" width="10" height="19" rx="1.5" fill="var(--tomato)"></rect>
+								<rect x="1.5" y="17" width="9" height="12" rx="1.5" fill="var(--cobalt)"></rect>
+								<rect x="21.5" y="21" width="9" height="8" rx="1.5" fill="var(--marigold)"></rect>
+								<circle cx="16" cy="5.5" r="3.2" fill="var(--ink)"></circle>
+							</svg>
+						</span>
+						<span class="brw-name brw-name-ui">Noillirk</span>
+					</a>
 				</div>
-				<p class="brw-soon">More sites coming soon</p>
 			</section>
 
 			<section id="genres-view" class="view">
@@ -866,7 +950,7 @@
 <button data-sort="az" class="active">A–Z</button>
 								<button data-sort="za">Z–A</button>
 								<button data-sort="popular">Popular</button>
-								<button data-sort="played">Most Played</button>
+								<button data-sort="played">Most played</button>
 							</div>
 						</div>
 						<div class="explore-search-wrap">
@@ -953,8 +1037,8 @@
 					</section>
 
 					<section class="settings-section">
-						<h2 class="settings-title">Profile Color</h2>
-						<p class="settings-desc">Your own color. It paints your avatar picture; everything else follows your theme.</p>
+						<h2 class="settings-title">Profile color</h2>
+						<p class="settings-desc">Sets your avatar color. The rest of the page follows your theme.</p>
 						<div class="accent-picker" id="profile-color-picker">
 							<button class="accent-swatch active" data-profile-color="greenyellow" aria-label="Green" style="background: greenyellow"></button>
 							<button class="accent-swatch" data-profile-color="#4fc3f7" aria-label="Light Blue" style="background: #4fc3f7"></button>
@@ -979,9 +1063,9 @@
 									Select a preset
 								</h3>
 								<div class="theme-filter" id="theme-filter" role="group" aria-label="Filter presets">
-									<button type="button" class="active" data-theme-filter="all">All</button>
-									<button type="button" data-theme-filter="dark">Dark</button>
-									<button type="button" data-theme-filter="light">Light</button>
+									<button type="button" class="active" data-theme-filter="all" aria-pressed="true">All</button>
+									<button type="button" data-theme-filter="dark" aria-pressed="false">Dark</button>
+									<button type="button" data-theme-filter="light" aria-pressed="false">Light</button>
 								</div>
 							</div>
 							<div class="preset-grid" id="preset-grid"></div>
@@ -994,7 +1078,7 @@
 					</section>
 
 					<section class="settings-section">
-						<h2 class="settings-title">Dock Position</h2>
+						<h2 class="settings-title">Dock position</h2>
 						<p class="settings-desc">Choose which edge the dock sits on.</p>
 						<div class="exit-options" id="dock-options">
 							<button class="exit-option active" data-dock-pos="left">
@@ -1022,7 +1106,7 @@
 					</section>
 
 					<section class="settings-section">
-						<h2 class="settings-title">Game Controls</h2>
+						<h2 class="settings-title">Game controls</h2>
 						<p class="settings-desc">Choose where the exit button takes you when you leave a game.</p>
 						<div class="exit-options" id="exit-pills"></div>
 					</section>
@@ -1053,9 +1137,9 @@
 
 
 					<section class="settings-section settings-danger">
-						<h2 class="settings-title">Danger Zone</h2>
+						<h2 class="settings-title">Danger zone</h2>
 						<p class="settings-desc">These actions can't be undone.</p>
-						<button class="settings-btn danger" id="clear-favorites-btn">Remove all favorites</button>
+						<button class="settings-btn danger" id="clear-favorites-btn">Remove all bookmarks</button>
 						<button class="settings-btn danger" id="reset-playtime-btn">Reset playtime</button>
 						<button class="settings-btn danger" id="signout-btn" type="button" hidden>Sign out</button>
 					</section>
@@ -1114,8 +1198,8 @@
 				<div class="movies-search">
 					<div class="explore-search-wrap">
 						<svg class="search-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" color="currentColor" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 17L21 21"></path><path d="M19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11C3 15.4183 6.58172 19 11 19C15.4183 19 19 15.4183 19 11Z"></path></svg>
-						<input type="text" id="movies-search" placeholder="Search movies..." autocomplete="off" />
-						<button class="explore-clear" id="movies-clear">&#10005;</button>
+						<input type="text" id="movies-search" placeholder="Search movies..." autocomplete="off" aria-label="Search movies" />
+						<button class="explore-clear" id="movies-clear" aria-label="Clear search">&#10005;</button>
 					</div>
 				</div>
 				<div class="movies-grid" id="movies-grid"></div>
@@ -1159,12 +1243,13 @@
 				if (!chip || !label || !count || !window.RCDNStreak) return;
 				function paint() {
 					const n = window.RCDNStreak.days();
-					label.textContent = n + " day streak";
+					const phrase = n === 0 ? "No streak yet" : n + "-day streak";
+					label.textContent = phrase;
 					count.textContent = n > 99 ? "99+" : String(n);
 					chip.classList.toggle("streak-empty", n === 0);
-					chip.setAttribute("aria-label", n + " day streak");
+					chip.setAttribute("aria-label", phrase);
 					chip.title = n
-						? n + " day streak. Send a message, join a call or play a minute today to extend it."
+						? phrase + ". Send a message, join a call or play a minute today to extend it."
 						: "Send a message, join a call or play a minute of a game to start a streak.";
 				}
 				window.addEventListener("rcdn-streak-change", paint);
@@ -1381,37 +1466,8 @@ window.escHtml = function escHtml(s) {
 				}
 				window.__smoothTheme = smoothTheme;
 
-				const THEME_PRESETS = [
-					{ id: "auto", name: "Auto", mode: "auto" },
-					{ id: "dark", name: "Dark", mode: "dark" },
-					{ id: "light", name: "Light", mode: "light" },
-					{ id: "og-shine", name: "OG Shine", mode: "dark" },
-					{ id: "alpine", name: "Alpine", mode: "dark" },
-					{ id: "dune", name: "Dune", mode: "light" },
-					{ id: "tide", name: "Tide", mode: "dark" },
-					{ id: "blossom", name: "Blossom", mode: "light" },
-					{ id: "orbit", name: "Orbit", mode: "dark" },
-					{ id: "after-rain", name: "After rain", mode: "light" },
-					{ id: "ember", name: "Ember", mode: "dark" },
-					{ id: "kanagawa", name: "Kanagawa", mode: "light" },
-					/* Second page of the picker. */
-					{ id: "aurora", name: "Aurora", mode: "dark", page: 2 },
-					{ id: "violet-hour", name: "Violet hour", mode: "light", page: 2 },
-					{ id: "phosphor", name: "Phosphor", mode: "dark", page: 2 },
-					{ id: "mirage", name: "Mirage", mode: "light", page: 2 },
-					{ id: "nebula", name: "Nebula", mode: "dark", page: 2 },
-					{ id: "frost", name: "Frost", mode: "light", page: 2 },
-					{ id: "paper", name: "Paper", mode: "light", page: 2 },
-					{ id: "carbon", name: "Carbon", mode: "dark", page: 2 },
-					{ id: "peach", name: "Peach", mode: "light", page: 3, group: "Gradients" },
-					{ id: "midnight", name: "Midnight", mode: "dark", page: 3, group: "Gradients" },
-					{ id: "lilac", name: "Lilac", mode: "light", page: 3, group: "Gradients" },
-					{ id: "dusk", name: "Dusk", mode: "dark", page: 3, group: "Gradients" },
-					{ id: "seafoam", name: "Seafoam", mode: "light", page: 3, group: "Gradients" },
-					{ id: "graphite", name: "Graphite", mode: "dark", page: 3, group: "Gradients" },
-					{ id: "daybreak", name: "Daybreak", mode: "light", page: 3, group: "Gradients" },
-					{ id: "sherbet", name: "Sherbet", mode: "light", page: 3, group: "Gradients" }
-				];
+				/* Defined in <head> so the theme can paint before the body parses. */
+				const THEME_PRESETS = window.THEME_PRESETS;
 				const themeMedia = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
 
 				function presetById(id) {
@@ -1433,6 +1489,15 @@ window.escHtml = function escHtml(s) {
 						el.setAttribute("aria-pressed", on ? "true" : "false");
 					});
 				}
+				/* Keep the document canvas (rubber-band scroll, overscroll, the
+				   instant before a repaint) in the same colour as the preset so a
+				   theme switch never exposes the browser default background. */
+				function syncRootCanvas(dark) {
+					document.documentElement.style.colorScheme = dark ? "dark" : "light";
+					let fade = "";
+					try { fade = getComputedStyle(body).getPropertyValue("--t-fade").trim(); } catch (e) {}
+					document.documentElement.style.backgroundColor = fade || (dark ? "#0c0c0f" : "#f1f2f5");
+				}
 				function applyThemePreset(id) {
 					const preset = presetById(id) || presetById("light");
 					const dark = preset.mode === "auto"
@@ -1444,6 +1509,7 @@ window.escHtml = function escHtml(s) {
 					body.classList.toggle("theme-night", dark);
 					body.classList.toggle("theme-day", !dark);
 					document.documentElement.classList.remove("theme-day", "theme-device", "theme-night");
+					syncRootCanvas(dark);
 					try {
 						localStorage.setItem("theme-preset", preset.id);
 						localStorage.setItem("theme-preference", mode);
@@ -1528,7 +1594,11 @@ window.escHtml = function escHtml(s) {
 						const buttons = filter.querySelectorAll("[data-theme-filter]");
 						buttons.forEach(b => b.addEventListener("click", () => {
 							activeFilter = b.dataset.themeFilter;
-							buttons.forEach(el => el.classList.toggle("active", el === b));
+							buttons.forEach(el => {
+								const on = el === b;
+								el.classList.toggle("active", on);
+								el.setAttribute("aria-pressed", on ? "true" : "false");
+							});
 							renderVisibility();
 						}));
 					}
@@ -1787,7 +1857,7 @@ window.escHtml = function escHtml(s) {
 						const p = localProfile();
 						if (!p || !p.username) {
 							setEnabled(false);
-							say("Create an account first — it only takes a name.", "");
+							say("Create an account to set a name and picture.", "");
 						} else {
 							setEnabled(true);
 							if (document.activeElement !== input) input.value = p.username;
@@ -1800,7 +1870,7 @@ window.escHtml = function escHtml(s) {
 						if (busy) return;
 						const name = input.value.trim().replace(/\s+/g, " ");
 						if (name.length < 3 || name.length > 20) return say("Names are 3 to 20 characters.", "error");
-						if (!/^[A-Za-z0-9 ._:-]+$/.test(name)) return say("Use letters, numbers, spaces, and . _ : - only.", "error");
+						if (!/^[A-Za-z0-9 ._:-]+$/.test(name)) return say("Use letters, numbers, spaces, and these symbols: . _ : -", "error");
 						if (!window.DB || !DB.updateProfile) return say("Accounts are unavailable right now.", "error");
 						const prev = (localProfile() || {}).username;
 						if (name === prev) return say("That's already your name.", "error");
@@ -1819,6 +1889,15 @@ window.escHtml = function escHtml(s) {
 						if (updated.username !== name) return say("Couldn't save that name. Try again.", "error");
 						input.value = updated.username;
 						say("Name changed to " + updated.username + ".", "ok");
+						/* The message line confirms it in words; the button itself
+						   echoes it for a moment so the save feels complete. */
+						saveBtn.textContent = "Saved";
+						saveBtn.classList.add("is-saved");
+						clearTimeout(saveBtn._savedTimer);
+						saveBtn._savedTimer = setTimeout(() => {
+							saveBtn.textContent = "Save";
+							saveBtn.classList.remove("is-saved");
+						}, 1600);
 						if (window.refreshAccountCard) window.refreshAccountCard();
 					}
 
@@ -1861,7 +1940,7 @@ window.escHtml = function escHtml(s) {
 							say("Picture updated.", "ok");
 						} catch (e) {
 							console.warn("[settings] avatar", e);
-							say("Couldn't save that picture. Check the avatars storage bucket.", "error");
+							say("Couldn't save that picture. Try again in a moment.", "error");
 						}
 						busy = false;
 						paintAvatar();
@@ -1989,12 +2068,12 @@ window.escHtml = function escHtml(s) {
 						if (carryBtn) carryBtn.textContent = "Carry over";
 						if (show && carryState) {
 							const t = window.fmtTime ? window.fmtTime(cand.totalPlaytime || 0) : (cand.totalPlaytime || 0) + "s";
-							carryState.textContent = cand.username + " - " + t + " played";
+							carryState.textContent = cand.username + ", " + t + " played";
 						}
 					}
 
 					linkGoogleBtn.addEventListener("click", async () => {
-						if (busy) return say("Still finishing the last request - try again in a moment.", "");
+						if (busy) return say("Still finishing the last request. Try again in a moment.", "");
 						if (!window.DB || !DB.linkGoogle) return say("Sign-in is unavailable right now.", "error");
 						busy = true;
 						say("Opening Google...");
@@ -2021,7 +2100,7 @@ window.escHtml = function escHtml(s) {
 					}
 
 					async function unlinkMethod(provider, label) {
-						if (busy) return say("Still finishing the last request - try again in a moment.", "");
+						if (busy) return say("Still finishing the last request. Try again in a moment.", "");
 						const targetBtn = provider === "google" ? unlinkGoogleBtn : unlinkEmailBtn;
 						if (armedUnlink !== provider) {
 							disarmUnlink();
@@ -2053,7 +2132,7 @@ window.escHtml = function escHtml(s) {
 					if (unlinkEmailBtn) unlinkEmailBtn.addEventListener("click", () => unlinkMethod("email", "email"));
 
 					if (carryBtn) carryBtn.addEventListener("click", async () => {
-						if (busy) return say("Still finishing the last request - try again in a moment.", "");
+						if (busy) return say("Still finishing the last request. Try again in a moment.", "");
 						const cand = (window.DB && DB.legacyCandidate) ? DB.legacyCandidate() : null;
 						if (!cand) return say("There's no older account on this browser.", "error");
 						if (!carryArmed) {
@@ -2114,7 +2193,7 @@ window.escHtml = function escHtml(s) {
 						pendingEmail = res.email || email;
 						if (codeFields) codeFields.hidden = false;
 						if (codeInput) { codeInput.value = ""; codeInput.focus(); }
-						say("Sent to " + pendingEmail + " from noreply@mail.app.supabase.io \u2014 click the link in it, or type the code if the email has one.", "ok");
+						say("Sent to " + pendingEmail + " from noreply@mail.app.supabase.io. Open the link, or type the code if the email includes one.", "ok");
 					});
 
 					if (codeVerifyBtn) codeVerifyBtn.addEventListener("click", async () => {
@@ -2131,7 +2210,7 @@ window.escHtml = function escHtml(s) {
 							busy = false;
 							codeVerifyBtn.disabled = false;
 							if (!signIn.ok) return say(signIn.reason, "error");
-							say("Linked - reloading...", "ok");
+							say("Signed in. Reloading...", "ok");
 							setTimeout(() => window.location.reload(), 700);
 							return;
 						}
@@ -2250,7 +2329,7 @@ window.escHtml = function escHtml(s) {
 						email = res.email || address;
 						if (step2) step2.hidden = false;
 						if (codeInput) { codeInput.value = ""; codeInput.focus(); }
-						say("Sent to " + email + " from noreply@mail.app.supabase.io \u2014 click the link in it, or type the code if the email has one.", "ok");
+						say("Sent to " + email + " from noreply@mail.app.supabase.io. Open the link, or type the code if the email includes one.", "ok");
 					});
 
 					if (verifyBtn) verifyBtn.addEventListener("click", async () => {
@@ -2264,7 +2343,7 @@ window.escHtml = function escHtml(s) {
 						busy = false;
 						verifyBtn.disabled = false;
 						if (!res.ok) return say(res.reason, "error");
-						say("Linked - reloading...", "ok");
+						say("Signed in. Reloading...", "ok");
 						setTimeout(() => window.location.reload(), 700);
 					});
 
@@ -2325,8 +2404,8 @@ window.escHtml = function escHtml(s) {
 						const s = stats();
 						if (levelEl) levelEl.textContent = "Lv " + s.level;
 						if (fillEl) fillEl.style.width = s.pct.toFixed(1) + "%";
-						const tip = s.xp + " XP — " + Math.round(s.pct) + "% to Lv " + (s.level + 1) +
-							" — " + s.played + (s.played === 1 ? " game tried" : " games tried");
+						const tip = s.xp + " XP. " + Math.round(s.pct) + "% to level " + (s.level + 1) +
+							". " + s.played + (s.played === 1 ? " game tried" : " games tried") + ".";
 						if (nameEl) nameEl.title = tip;
 						if (card) card.title = tip;
 					}
@@ -2723,7 +2802,7 @@ const favorites = new Set(getBookmarks());
 						}
 
 if (favGames.length) {
-							list.appendChild(divider("Favorited"));
+							list.appendChild(divider("Bookmarked"));
 							favGames.forEach(g => list.appendChild(buildRow(g, false)));
 						}
 						if (newGames.length) {
@@ -2732,7 +2811,7 @@ if (favGames.length) {
 						}
 						const modeRest = rest;
 						if (modeRest.length) {
-							list.appendChild(divider("All Games"));
+							list.appendChild(divider("All games"));
 							modeRest.forEach(g => list.appendChild(buildRow(g, false)));
 						}
 						if (window.lucide) lucide.createIcons();
@@ -2772,6 +2851,11 @@ if (document.startViewTransition) {
 				}
 				} catch (error) {
 					console.error("game-links ERROR:" + error);
+					/* A list that never loads should say so, not stay blank. */
+					const list = document.getElementById("game-links");
+					if (list && !list.children.length) {
+						list.innerHTML = '<div class="no-results" role="alert">Games could not load. Check your connection, then reload the page.</div>';
+					}
 				}
 			}
 		</script>
@@ -2877,7 +2961,13 @@ if (document.startViewTransition) {
 							camVideo.srcObject = stream;
 							camStatus.hidden = true;
 						} catch (err) {
-							camStatus.textContent = "Camera unavailable — " + ((err && err.message) || err);
+							console.warn("[camera]", err);
+							const why = err && err.name === "NotAllowedError"
+								? "Allow camera access in your browser, then try again."
+								: err && err.name === "NotFoundError"
+									? "No camera was found on this device."
+									: "Reload the page and try again.";
+							camStatus.textContent = "Camera unavailable. " + why;
 						}
 					}
 				}
@@ -3388,7 +3478,7 @@ const moviesView = document.getElementById("movies-view");
 						btn.innerHTML = `
 							<span class="movie-meta"><i data-lucide="${it.type === "folder" ? "folder" : "monitor-play"}"></i><span>${
 								it.type === "folder"
-									? `${it.node.folders.length} folder(s) — ${it.node.files.length} file(s)`
+									? `${it.node.folders.length} ${it.node.folders.length === 1 ? "folder" : "folders"}, ${it.node.files.length} ${it.node.files.length === 1 ? "file" : "files"}`
 									: "Play episode"
 							}</span></span>
 							<span class="movie-name">${escHtml(entityDecode(it.name))}</span>`;
@@ -3846,17 +3936,31 @@ const c = window.exploreGameCat(item.game);
 					list.innerHTML = "";
 
 					if (sub) {
-						if (!names.length) sub.textContent = "Bookmark a game while playing it and it will show up here.";
+						if (!names.length || !games.length) sub.textContent = "";
 						else {
 							sub.textContent = games.length + (games.length === 1 ? " game" : " games") +
-								(missing > 0 ? " — " + missing + " unavailable" : "");
+								(missing > 0 ? ", " + missing + " unavailable" : "");
 						}
 					}
 
 					if (!games.length) {
-						const empty = document.createElement("div");
-						empty.className = "home-empty";
-						empty.textContent = names.length ? "None of your bookmarks are available." : "No bookmarks yet.";
+						/* An empty screen should offer the way out of it: the
+						   empty state carries the explanation and one action. */
+						const empty = document.createElement("li");
+						empty.className = "empty-state";
+						empty.innerHTML = `
+							<span class="empty-state-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22.0002C7.75736 22.0002 5.63604 22.0002 4.31802 20.5358C3 19.0713 3 16.7143 3 12.0002C3 7.28617 3 4.92915 4.31802 3.46468C5.63604 2.00022 7.75736 2.00022 12 2.00022C16.2426 2.00022 18.364 2.00022 19.682 3.46468C21 4.92915 21 7.28617 21 12.0002C21 16.7143 21 19.0713 19.682 20.5358C18.364 22.0002 16.2426 22.0002 12 22.0002Z"/><path d="M8 2.5V9.82621C8 11.0733 8 11.6969 8.38642 11.9201C9.13473 12.3523 10.5384 10.9103 11.205 10.4761C11.5916 10.2243 11.7849 10.0984 12 10.0984C12.2151 10.0984 12.4084 10.2243 12.795 10.4761C13.4616 10.9103 14.8653 12.3523 15.6136 11.9201C16 11.6969 16 11.0733 16 9.82621V2.5"/></svg></span>
+							<span class="empty-state-title">${names.length ? "Bookmarks unavailable" : "Nothing saved yet"}</span>
+							<span class="empty-state-text">${names.length ? (names.length === 1 ? "This game is not in the catalogue right now." : "These games are not in the catalogue right now.") : "Bookmark a game from its toolbar and it shows up here."}</span>
+							<a class="empty-state-cta" href="index.html?view=explore">Browse games</a>
+						`;
+						const cta = empty.querySelector(".empty-state-cta");
+						if (cta) cta.addEventListener("click", (e) => {
+							e.preventDefault();
+							const exploreBtn = document.querySelector('.dock-btn[data-view="explore"]');
+							if (exploreBtn) exploreBtn.click();
+							else location.href = "index.html?view=explore";
+						});
 						list.appendChild(empty);
 						return;
 					}
@@ -3884,7 +3988,9 @@ const c = window.exploreGameCat(item.game);
 							const i = bm.indexOf(clean);
 							if (i > -1) bm.splice(i, 1);
 							localStorage.setItem("bookmarks", JSON.stringify(bm));
-							window.buildBookmarksView();
+							/* Let the chip leave before the list is rebuilt around it. */
+							a.classList.add("is-removing");
+							setTimeout(() => window.buildBookmarksView(), 170);
 						});
 						list.appendChild(a);
 					});
@@ -4152,16 +4258,13 @@ const c = window.exploreGameCat(item.game);
 				return lbLevel(r.totalPlaytime);
 			}
 
-			function lbEmptyRow(list, label) {
-				const row = document.createElement("div");
-				row.className = "lb-row";
-				row.style.setProperty("--i", list.children.length);
-				row.innerHTML = `
-					<span class="lb-rank">—</span>
-					<span class="lb-medal"><i data-lucide="circle"></i></span>
-					<span class="lb-name">${lbEscAttr(label)}</span>
-					<span class="lb-time">—</span>`;
-				list.appendChild(row);
+			/* An empty board reads as a message, not a fake last place. */
+			function lbEmptyRow(list, label, hint) {
+				const block = document.createElement("div");
+				block.className = "lb-empty-block";
+				block.innerHTML = `<span class="lb-empty-title">${lbEscAttr(label)}</span>` +
+					(hint ? `<span class="lb-empty-text">${lbEscAttr(hint)}</span>` : "");
+				list.appendChild(block);
 			}
 
 			/* Left column, bottom: this browser's most-played games. */
@@ -4180,7 +4283,7 @@ const c = window.exploreGameCat(item.game);
 
 				const RANK_ICONS = ["trophy", "medal", "medal"];
 				if (!entries.length) {
-					lbEmptyRow(gl, "No games played yet");
+					lbEmptyRow(gl, "No games played yet", "Play a game and it appears here.");
 					if (window.lucide) lucide.createIcons();
 					return;
 				}
@@ -4218,14 +4321,15 @@ const c = window.exploreGameCat(item.game);
 
 				if (lbFailed) {
 					const local = window.DB && DB.getMode && DB.getMode() !== "supabase";
-					lbEmptyRow(list, local ? "Not connected" : "Load failed");
+					lbEmptyRow(list, local ? "Not connected" : "Load failed",
+						local ? "The leaderboard needs an account connection." : "Reload the page to try again.");
 					renderLbPager(0);
 					if (window.lucide) lucide.createIcons();
 					return;
 				}
 
 				if (!lbRows.length) {
-					lbEmptyRow(list, "No accounts yet");
+					lbEmptyRow(list, "No accounts yet", "Sign in and play a game to join the board.");
 					renderLbPager(0);
 					if (window.lucide) lucide.createIcons();
 					return;
@@ -4385,7 +4489,7 @@ const c = window.exploreGameCat(item.game);
 					if (!s) xpEl.textContent = "";
 					else {
 						const left = Math.max(0, 60 * level * level - s.xp);
-						xpEl.textContent = s.xp + " XP — " + left + " to Level " + (level + 1);
+						xpEl.textContent = s.xp + " XP, " + left + " to level " + (level + 1);
 					}
 				}
 
@@ -4700,12 +4804,15 @@ const c = window.exploreGameCat(item.game);
 					status: "online",
 					avatar: { type: "icon", name: "ghost", color: "#8b5cf6" }
 				};
-				const GHOSTY_WELCOME = "Welcome to Phantom Messages - discover new games, make friends, and have fun!";
-				const GHOSTY_MSG_TS = 1700000000000;
-				const GHOSTY_UPDATE = "Messages update 1.01 out now!";
-				const GHOSTY_UPDATE_TS = 1735689600000;
-				const GHOSTY_UPDATE_102 = "Phantom Messages update 1.02 is complete! Featuring the ability to use the camera, replying, editing messages, and so much more";
-				const GHOSTY_UPDATE_102_TS = 1794614400000;
+				const GHOSTY_WELCOME = "Welcome to Phantom Messages. Say hello, or play a game with a friend.";
+				/* Recent, ascending days: fixed past dates rendered without a year
+				   made the seed thread look out of order. */
+				const GHOSTY_SEED_AT = Date.now();
+				const GHOSTY_MSG_TS = GHOSTY_SEED_AT - 3 * 86400000;
+				const GHOSTY_UPDATE = "Messages update 1.01 is out.";
+				const GHOSTY_UPDATE_TS = GHOSTY_SEED_AT - 2 * 86400000;
+				const GHOSTY_UPDATE_102 = "Messages update 1.02 adds the camera, message replies and editing.";
+				const GHOSTY_UPDATE_102_TS = GHOSTY_SEED_AT - 86400000;
 
 				function iconSvg(name) {
 					const map = {
@@ -5011,7 +5118,7 @@ const c = window.exploreGameCat(item.game);
 							</span>
 							${badges ? `<span class="msg-conv-badges">${badges}</span>` : ""}
 						</button>`;
-					}).join("") + `<div class="msg-reorder-hint">Drag conversations to reorder — your order saves automatically.</div>`;
+					}).join("") + `<div class="msg-reorder-hint">Drag conversations to reorder. Your order saves automatically.</div>`;
 					updateUnreadBadge();
 				}
 
@@ -7689,14 +7796,14 @@ const c = window.exploreGameCat(item.game);
 						   out of the current call and into this one. */
 						const pend = { call: incoming, peer };
 						pendingRing = pend;
-						const why = (peer.username || "Someone") + " is calling - answering ends this call";
+						const why = (peer.username || "Someone") + " is calling.";
 						showRingOverlay(peer, why);
 						if (window.DB && DB.getProfileById && !profileById(c.callerId)) {
 							DB.getProfileById(c.callerId).then(p => {
 								if (p && pendingRing === pend) {
 									pend.peer = p;
 									pend.call.peer = p;
-									showRingOverlay(p, (p.username || "Someone") + " is calling - answering ends this call");
+									showRingOverlay(p, (p.username || "Someone") + " is calling.");
 								}
 							}).catch(() => {});
 						}

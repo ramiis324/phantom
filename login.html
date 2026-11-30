@@ -52,10 +52,10 @@
 			right: 0;
 			margin: 0;
 			text-align: center;
-			font-size: clamp(14px, 1.6vw, 17px);
-			font-weight: 500;
-			letter-spacing: 0.16em;
-			text-transform: uppercase;
+			font-size: clamp(13px, 1.4vw, 16px);
+			font-weight: 600;
+			letter-spacing: 0.04em;
+			text-transform: none;
 			color: var(--ink);
 			opacity: 0;
 			pointer-events: none;
@@ -85,10 +85,10 @@
 		}
 
 		/* --- Card shell: owns the entrance choreography + perspective ---
-		   Timeline (4.6s total):
-		     0.0s -> 1.0s  rise from bottom-center + zoom into screen center
-		     1.0s -> 3.0s  dwell in the center, facing forward
-		     3.0s -> 4.6s  travel into its resting slot in the left half
+		   Timeline (2s total):
+		     0.0s -> 0.6s  rise from bottom-center + zoom into screen center
+		     0.6s -> 1.3s  dwell in the center, facing forward
+		     1.3s -> 2.0s  travel into its resting slot in the left half
 		   The card's resting slot is the left-half center, so every offset is
 		   measured from there: +25vw is screen center, +52vh is the bottom edge.
 		   No rotation anywhere in the entrance — it faces forward the whole time. */
@@ -97,34 +97,34 @@
 			width: var(--card-w);
 			aspect-ratio: var(--card-ar);
 			perspective: 1200px;
-			animation: floatIn 4600ms linear both;
+			animation: floatIn 2000ms linear both;
 		}
 
 		@keyframes floatIn {
-			/* --- rise + zoom, 0s -> 1s (21.739%) --- */
+			/* --- rise + zoom, 0s -> 0.6s (30%) --- */
 			0% {
 				transform: translate3d(25vw, 52vh, 0) scale(0.46);
 				opacity: 0;
 				animation-timing-function: cubic-bezier(0.22, 0.68, 0.24, 1);
 			}
 			4% { opacity: 1; }
-			21.739% {
+			30% {
 				transform: translate3d(25vw, 0, 0) scale(1.08);
 				opacity: 1;
 				animation-timing-function: ease-in-out;
 			}
 
-			/* --- dwell, 1s -> 3s (21.739% -> 65.217%) --- */
-			43.478% {
+			/* --- dwell, 0.6s -> 1.3s (30% -> 65%) --- */
+			46% {
 				transform: translate3d(25vw, -10px, 0) scale(1.1);
 				animation-timing-function: ease-in-out;
 			}
-			65.217% {
+			65% {
 				transform: translate3d(25vw, 0, 0) scale(1.08);
 				animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1);
 			}
 
-			/* --- travel to resting slot, 3s -> 4.6s --- */
+			/* --- travel to resting slot, 1.3s -> 2s --- */
 			100% {
 				transform: translate3d(0, 0, 0) scale(1);
 				opacity: 1;
@@ -240,7 +240,7 @@
 		   animationend so it can never replay */
 		.step.intro {
 			opacity: 0;
-			animation: fieldIn 1000ms cubic-bezier(0.16, 0.84, 0.28, 1) 4900ms forwards;
+			animation: fieldIn 600ms cubic-bezier(0.16, 0.84, 0.28, 1) 1500ms forwards;
 		}
 
 		@keyframes fieldIn {
@@ -248,7 +248,9 @@
 			to { opacity: 1; transform: translateY(0); }
 		}
 
-		.field label {
+		.field label,
+		.field-heading {
+			margin: 0;
 			font-size: clamp(28px, 3.3vw, 42px);
 			font-weight: 500;
 			color: var(--ink);
@@ -349,8 +351,10 @@
 			background: transparent;
 			color: var(--ink);
 			cursor: pointer;
-			transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+			transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease, transform 0.12s ease;
 		}
+
+		.btn:not(:disabled):active { transform: scale(0.98); }
 
 		.btn-primary { align-self: flex-start; background: var(--ink); color: #fff; }
 		.btn-primary:hover { background: var(--ink-active); border-color: var(--ink-active); }
@@ -389,11 +393,17 @@
 			justify-content: center;
 			overflow: hidden;
 			color: var(--ink);
-			transition: border-color 0.2s ease, box-shadow 0.2s ease;
+			cursor: pointer;
+			transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.12s ease;
 		}
 
 		.avatar-circle:focus-within,
 		.avatar-circle.has-image { border-color: var(--ink-active); }
+		.avatar-circle:focus-visible {
+			outline: 2px solid var(--ink);
+			outline-offset: 3px;
+		}
+		.avatar-circle:active { transform: scale(0.985); }
 
 		.avatar-circle.has-image { box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.06); }
 
@@ -424,16 +434,16 @@
 					animation-timing-function: cubic-bezier(0.22, 0.68, 0.24, 1);
 				}
 				4% { opacity: 1; }
-				21.739% {
+				30% {
 					transform: translate3d(0, -9vh, 0) scale(1.06);
 					opacity: 1;
 					animation-timing-function: ease-in-out;
 				}
-				43.478% {
+				46% {
 					transform: translate3d(0, calc(-9vh - 8px), 0) scale(1.08);
 					animation-timing-function: ease-in-out;
 				}
-				65.217% {
+				65% {
 					transform: translate3d(0, -9vh, 0) scale(1.06);
 					animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1);
 				}
@@ -495,7 +505,7 @@
 	</style>
 </head>
 <body>
-	<h1 class="page-title">Account Creation</h1>
+	<h1 class="page-title">Sign in</h1>
 	<div class="stage">
 		<div class="half half-left">
 			<div class="card-wrap" id="card-wrap">
@@ -515,7 +525,7 @@
 		<div class="half half-right">
 						<!-- Step 1: how to sign in -->
 			<div class="field step" id="step-choice">
-				<label>Welcome:</label>
+				<h2 class="field-heading">Welcome</h2>
 				<button type="button" class="btn btn-provider" id="google-btn">
 					<span class="provider-icon" aria-hidden="true">
 						<svg width="18" height="18" viewBox="0 0 48 48" focusable="false">
@@ -542,7 +552,7 @@
 
 			<!-- Step 1b: no email -->
 			<div class="field step" id="step-anon" hidden>
-				<label>Continue without email:</label>
+				<h2 class="field-heading">Continue without email</h2>
 				<p class="signin-hint">Your account will live only in this browser. Its data can't transfer to other sites, other browsers or devices, and clearing your browser data deletes it.</p>
 				<div class="btn-row">
 					<button type="button" class="btn btn-ghost" id="anon-back">Back</button>
@@ -552,9 +562,9 @@
 
 			<!-- Step 2: email -->
 			<div class="field step" id="step-email" hidden>
-				<label for="email">Your email:</label>
+				<label for="email">Your email</label>
 				<input type="email" id="email" name="email" autocomplete="email" spellcheck="false" placeholder=" " aria-describedby="email-msg" />
-				<p class="signin-hint">The code arrives as a plain email from <b>noreply@mail.app.supabase.io</b> - check spam if it isn't there in a minute.</p>
+				<p class="signin-hint">The code comes from <b>noreply@mail.app.supabase.io</b>. Check spam if it isn't there in a minute.</p>
 				<p class="msg" id="email-msg" role="status" aria-live="polite"></p>
 				<div class="btn-row">
 					<button type="button" class="btn btn-ghost" id="email-back">Back</button>
@@ -564,7 +574,7 @@
 
 			<!-- Step 3: six-digit code -->
 			<div class="field step" id="step-code" hidden>
-				<label for="code">Enter the code:</label>
+				<label for="code">Enter the code</label>
 				<p class="code-sub" id="code-sub">We emailed you a one-time code.</p>
 				<input type="text" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" spellcheck="false" placeholder=" " aria-describedby="code-msg" />
 				<p class="msg" id="code-msg" role="status" aria-live="polite"></p>
@@ -576,7 +586,7 @@
 
 			<!-- Step 4: name -->
 			<div class="field step" id="step-name" hidden>
-				<label for="username">Pick a name:</label>
+				<label for="username">Pick a name</label>
 				<input type="text" id="username" name="username" autocomplete="off"
 					spellcheck="false" autofocus
 					maxlength="20" placeholder=" " aria-describedby="name-msg" />
@@ -586,9 +596,9 @@
 
 			<!-- Step 2: picture -->
 			<div class="field step" id="step-pic" hidden>
-				<label>Choose a picture:</label>
+				<h2 class="field-heading">Choose a picture</h2>
 
-				<div class="avatar-circle" id="avatar-circle" aria-hidden="true">
+				<div class="avatar-circle" id="avatar-circle" role="button" tabindex="0" aria-label="Choose a picture">
 					<svg id="avatar-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24"
 						viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
 						stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-user-round preview-icon">
@@ -825,7 +835,7 @@ void main(){
 			window.addEventListener("resize", resize);
 			canvas.addEventListener("webglcontextlost", function (e) { e.preventDefault(); });
 
-			/* The card animates scale() for 4.6s, so the final layout size is
+			/* The card animates scale() for 2s, so the final layout size is
 			   not known at load. Re-measure whenever the box settles. */
 			if (window.ResizeObserver) {
 				new ResizeObserver(resize).observe(canvas);
@@ -1098,7 +1108,8 @@ var resolving = false;
 					return;
 				}
 				if (!sb) {
-					setMsg(nameMsg, "Database not configured.");
+					console.warn("[accounts] Supabase client is not configured");
+					setMsg(nameMsg, "Sign-in is unavailable right now. Reload the page and try again.");
 					return;
 				}
 
@@ -1116,10 +1127,9 @@ var resolving = false;
 					avatarUpload.focus();
 				}).catch(function (e) {
 					console.warn("[accounts] availability check", e);
-					/* Don't wave the user through on a failed check — that
-					   hides real problems (e.g. RLS) until the insert. */
-					var why = (e && (e.message || e.code)) || "Could not reach the database.";
-					setMsg(nameMsg, "Name check failed: " + why);
+					/* Don't wave the user through on a failed check; that
+					   hides real problems until the insert. */
+					setMsg(nameMsg, "We couldn't check that name. Try again in a moment.");
 					input.focus();
 				}).then(function () {
 					busy = false;
@@ -1131,8 +1141,6 @@ var resolving = false;
 
 			avatarUpload.addEventListener("click", function () { avatarFile.click(); });
 
-			avatarCircle.setAttribute("tabindex", "0");
-			avatarCircle.setAttribute("role", "button");
 			avatarCircle.addEventListener("click", function () { avatarFile.click(); });
 			avatarCircle.addEventListener("keydown", function (e) {
 				if (e.key === "Enter" || e.key === " ") { e.preventDefault(); avatarFile.click(); }
@@ -1178,7 +1186,8 @@ var resolving = false;
 					return;
 				}
 				if (!sb) {
-					setMsg(picMsg, "Database not configured.");
+					console.warn("[accounts] Supabase client is not configured");
+					setMsg(picMsg, "Sign-in is unavailable right now. Reload the page and try again.");
 					return;
 				}
 
@@ -1217,18 +1226,10 @@ var resolving = false;
 								showStep(stepName, stepPic);
 								setMsg(nameMsg, "That name is already taken.");
 							} else {
-								/* 42501 in practice means RLS is enabled with no
-								   policy for the anon key. Say so plainly instead
-								   of a generic retry message. */
+								/* The error itself goes to the console; the page keeps
+								   the next step, which is to try again. */
 								console.warn("[accounts] insert", r.error);
-								var code = r.error.code || "";
-								if (code === "42501" || /row-level security/i.test(r.error.message || "")) {
-									setMsg(picMsg, "Database is blocking this write (RLS). Run the updated supabase-schema.sql in Supabase > SQL Editor.");
-								} else if (code === "42703") {
-									setMsg(picMsg, "Database is missing a column. Run the updated supabase-schema.sql.");
-								} else {
-									setMsg(picMsg, "Could not create the account (" + code + "). " + (r.error.message || "Try again."));
-								}
+								setMsg(picMsg, "We couldn't create your account. Try again in a moment.");
 							}
 							return;
 						}
@@ -1263,14 +1264,7 @@ var resolving = false;
 					})
 					.catch(function (e) {
 						console.warn("[accounts] create", e);
-						var msg = (e && e.message) || "";
-						if (/row-level security/i.test(msg)) {
-							setMsg(picMsg, "Database is blocking this write (RLS). Run the updated supabase-schema.sql in Supabase > SQL Editor.");
-						} else if (/bucket not found/i.test(msg)) {
-							setMsg(picMsg, "Missing the 'avatars' storage bucket. Run the updated supabase-schema.sql.");
-						} else {
-							setMsg(picMsg, "Could not create the account: " + msg);
-						}
+						setMsg(picMsg, "We couldn't create your account. Try again in a moment.");
 					})
 					.then(function () {
 						busy = false;
@@ -1284,18 +1278,20 @@ var resolving = false;
 
 			function goIndex() { window.location.href = "index.html"; }
 
-			/* Supabase's messages are accurate but cryptic; the common setup
-			   ones get a sentence saying what to change in the dashboard. */
+			/* Supabase's messages are accurate but cryptic, and some describe
+			   dashboard settings the visitor cannot change. The detail goes to
+			   the console; the page keeps a next step. */
 			function authHintMsg(error) {
 				var msg = String((error && (error.message || error.error_description)) || "");
+				try { console.error("[auth] " + msg); } catch (e) {}
 				if (/provider is not enabled|unsupported provider/i.test(msg)) {
-					return "Google sign-in is off in Supabase (Authentication > Providers > Google).";
+					return "Google sign-in isn't available right now. Continue with email.";
 				}
 				if (/redirect|not allowed|invalid url/i.test(msg)) {
-					return "This link is not in Supabase's redirect list. Add " + location.origin + " under Authentication > URL Configuration.";
+					return "Sign-in couldn't start. Reload the page and try again.";
 				}
 				if (/error sending .*(confirmation|magic link|recovery|email) email/i.test(msg)) {
-					return "The mail server was reached but rejected the message. Usually the sender address isn't on a domain verified with your mail provider (look under Domains there), or the SMTP password is wrong. Supabase > Logs > Auth shows the exact error.";
+					return "We couldn't send the email. Try again in a moment.";
 				}
 				if (/only request this after|for security purposes/i.test(msg)) {
 					var secs = (msg.match(/(\d+)\s*(?:seconds?|s)\b/i) || [])[1];
@@ -1304,18 +1300,18 @@ var resolving = false;
 						" before asking for another.";
 				}
 				if (/email rate limit exceeded|over_email_send_rate_limit/i.test(msg)) {
-					return "Supabase's built-in sender allows 2 emails an hour for the whole project, and that allowance is used up. Enter a code you already received, or try again later (custom SMTP lifts the cap).";
+					return "Too many sign-in emails have gone out. Enter a code you already received, or try again later.";
 				}
 				if (/row-level security|permission denied for table/i.test(msg)) {
-					return "The database is refusing writes for signed-in users. Run the updated supabase-schema.sql - it adds the policies for signed-in requests.";
+					return "Your account couldn't be saved. Reload the page and try again.";
 				}
 				if (/email address not authorized/i.test(msg)) {
-					return "Supabase only emails addresses on your Supabase team while its built-in sender is in use. Add this address to the team, or set up custom SMTP.";
+					return "That email can't receive a sign-in code yet. Try another email, or continue without email.";
 				}
 				if (/rate limit|too many/i.test(msg)) {
 					return "Too many codes requested. Wait a minute, then try again.";
 				}
-				return msg || "Something went wrong. Try again.";
+				return "Something went wrong. Try again.";
 			}
 
 			function validEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v || "").trim()); }
@@ -1497,7 +1493,7 @@ var resolving = false;
 				setMsg(choiceMsg, "Opening Google...");
 				var enabled = await googleEnabled();
 				if (enabled === false) {
-					setMsg(choiceMsg, "Google sign-in isn't enabled in Supabase yet - turn it on in Authentication > Providers > Google, or continue with email.");
+					setMsg(choiceMsg, "Google sign-in isn't available right now. Continue with email, or try again later.");
 					busy = false;
 					googleBtn.disabled = false;
 					return;
@@ -1565,7 +1561,7 @@ var resolving = false;
 						return;
 					}
 					pendingEmail = email;
-					if (codeSub) codeSub.textContent = "Sent to " + email + " from noreply@mail.app.supabase.io - click the link in it, or type the code if the email has one.";
+					if (codeSub) codeSub.textContent = "Sent to " + email + " from noreply@mail.app.supabase.io. Open the link, or type the code if the email includes one.";
 					if (codeInput) codeInput.value = "";
 					setMsg(codeMsg, "");
 					showStep(stepCode, stepEmail);
@@ -1620,7 +1616,7 @@ var resolving = false;
 
 			(function boot() {
 				/* Hold the buttons back until the card has landed on the left
-				   (the .intro animation's 4.9s delay), then never again. */
+				   (the .intro animation: 600ms plus a 1500ms delay), then never again. */
 				if (stepChoice && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
 					stepChoice.classList.add("intro");
 					stepChoice.addEventListener("animationend", function done(e) {
@@ -1631,7 +1627,8 @@ var resolving = false;
 					});
 				}
 				if (!sb || !sb.auth) {
-					setMsg(choiceMsg, "Sign-in is unavailable: the database is not configured.");
+					console.warn("[accounts] Supabase client is not configured");
+					setMsg(choiceMsg, "Sign-in is unavailable right now. Reload the page and try again.");
 					if (googleBtn) googleBtn.disabled = true;
 					if (emailBtn) emailBtn.disabled = true;
 					if (anonBtn) anonBtn.disabled = true;

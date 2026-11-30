@@ -613,6 +613,15 @@
                 name: "Krillion",
                 url: "https://krillion.io/",
                 hosts: ["krillion.io", "www.krillion.io"]
+            },
+            noillirk: {
+                name: "Noillirk",
+                url: "https://noillirk.com/",
+                hosts: ["noillirk.com", "www.noillirk.com", "noillirk.io", "www.noillirk.io"],
+                /* Under 900px wide the site swaps its live scene for a 360px
+                   poster stretched over the hero, which reads as blurry. Keep
+                   the frame on its desktop layout and scale it to fit. */
+                minWidth: 900
             }
         };
         /* Scramjet keeps its worker paths under the page's own folder, so the
@@ -678,6 +687,30 @@
         var site = SITES[siteKey];
         var siteController = null;
         var siteFrame = null;
+        /* Sites that go soft in their own narrow layout get a viewport of at
+           least minWidth and are zoomed down to the stage instead. */
+        function fitSiteFrame() {
+            var el = siteFrame && siteFrame.element;
+            if (!el || !el.parentElement) return;
+            var stage = el.parentElement;
+            var w = stage.clientWidth, h = stage.clientHeight;
+            if (!w || !h) return;
+            if (!site || !site.minWidth || w >= site.minWidth) {
+                el.style.width = "";
+                el.style.height = "";
+                el.style.zoom = "";
+                return;
+            }
+            var scale = w / site.minWidth;
+            el.style.width = site.minWidth + "px";
+            el.style.height = Math.round(h / scale) + "px";
+            el.style.zoom = scale;
+        }
+        window.addEventListener("resize", fitSiteFrame);
+        (function () {
+            var stageEl = document.getElementById("site-stage");
+            if (stageEl && window.ResizeObserver) new ResizeObserver(fitSiteFrame).observe(stageEl);
+        })();
         var siteBlocked = document.getElementById("site-blocked");
         var loadingEl = document.getElementById("loading");
         window.PHANTOM = {
@@ -699,6 +732,34 @@
                 return h === a || h.endsWith("." + a);
             });
         }
+        /* Noillirk was renamed Crowdict and its pages link across to the new
+           domain. That one hop is allowed out of the site: it opens in this
+           same tab, and the tab takes the new name with it. It is deliberately
+           not a browser card - the only way in is a link on the site. */
+        var HANDOFFS = {
+            noillirk: [{ name: "Crowdict", hosts: ["crowdict.com", "www.crowdict.com"] }]
+        };
+        function handoffFor(host) {
+            var list = (siteKey && HANDOFFS[siteKey]) || [];
+            var h = String(host || "").toLowerCase().replace(/^www\./, "");
+            for (var i = 0; i < list.length; i++) {
+                for (var j = 0; j < list[i].hosts.length; j++) {
+                    var a = list[i].hosts[j].toLowerCase().replace(/^www\./, "");
+                    if (h === a || h.endsWith("." + a)) return list[i];
+                }
+            }
+            return null;
+        }
+        /* Same frame, new identity: only the displayed name and the allowed
+           hosts change, so the hop is not reported as an unlisted site. */
+        function switchSite(hop) {
+            if (!site || !hop || site.name === hop.name) return;
+            site.name = hop.name;
+            site.hosts = site.hosts.concat(hop.hosts);
+            document.title = hop.name;
+            if (window.PHANTOM) window.PHANTOM.title = hop.name;
+            if (window.grainient && window.grainient.setup) window.grainient.setup({ label: hop.name });
+        }
         function decodeScramUrl(href) {
             try {
                 var path = new URL(href).pathname;
@@ -707,6 +768,42 @@
                 var rest = path.slice(i + SJ_MARK.length).split("/").slice(2).join("/");
                 return decodeURIComponent(rest);
             } catch (e) { return href; }
+        }
+        /* A link to the new domain would leave this tab (target=_blank opens a
+           popup, and any new tab has no loader around it). Catch the click and
+           drive the frame to the same place instead. The proxied document is
+           same-origin here, so its anchors are readable. */
+        function frameLinkTarget(a) {
+            var raw = a.getAttribute("href") || "";
+            var abs;
+            try { abs = new URL(raw, a.ownerDocument.baseURI).href; } catch (e) { return null; }
+            try { return new URL(decodeScramUrl(abs)); } catch (e) { return null; }
+        }
+        function onFrameClick(e) {
+            if (e.defaultPrevented || e.button !== 0) return;
+            var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+            if (!a) return;
+            /* An ordinary link already navigates in the frame, so leave it to
+               the site; only one that would open a popup, a named frame or a
+               window away from here has to be taken over. */
+            var t = String(a.target || "").toLowerCase();
+            if (!t || t === "_self") return;
+            var target = frameLinkTarget(a);
+            var hop = target && handoffFor(target.hostname);
+            if (!hop) return;
+            e.preventDefault();
+            e.stopPropagation();
+            switchSite(hop);
+            if (siteFrame && siteFrame.go) siteFrame.go(target.href);
+        }
+        function guardFrameLinks() {
+            var el = siteFrame && siteFrame.element;
+            if (!el) return;
+            var doc = null;
+            try { doc = el.contentDocument; } catch (e) { return; }
+            if (!doc || doc.__phantomLinks) return;
+            doc.__phantomLinks = true;
+            doc.addEventListener("click", onFrameClick, true);
         }
         function showBlocked(url) {
             if (!siteBlocked) return;
@@ -733,6 +830,7 @@
                 if (!href || href.indexOf(SJ_MARK) === -1) return;
                 var real = decodeScramUrl(href);
                 var host = new URL(real).hostname;
+                switchSite(handoffFor(host));
                 if (siteHostAllowed(host)) { if (siteBlocked && !siteBlocked.hidden) hideBlocked(); }
                 else showBlocked(host);
             } catch (e) {}
@@ -777,9 +875,11 @@
                 siteFrame.element.setAttribute("allow", "fullscreen; autoplay; clipboard-write");
                 siteFrame.element.setAttribute("allowfullscreen", "");
                 document.getElementById("site-stage").appendChild(siteFrame.element);
+                fitSiteFrame();
                 siteFrame.go(site.url);
                 siteFrame.element.addEventListener("load", function () {
                     loadingEl.style.display = "none";
+                    guardFrameLinks();
                     window.dispatchEvent(new CustomEvent("phantom-site-ready"));
                 });
                 setTimeout(function () { loadingEl.style.display = "none"; }, 12000);
@@ -812,8 +912,18 @@
                 window.dispatchEvent(new CustomEvent("phantom-site-ready"));
             }
             window.addEventListener("message", onReady);
+            /* The hosted page follows the same link handoffs, so it tells this
+               page when the tab's name changed. */
+            window.addEventListener("message", function (e) {
+                if (!e.data || e.data.phantomSiteNameKey !== siteKey || !e.data.phantomSiteName) return;
+                var name = String(e.data.phantomSiteName);
+                document.title = name;
+                if (window.PHANTOM) window.PHANTOM.title = name;
+                if (window.grainient && window.grainient.setup) window.grainient.setup({ label: name });
+            });
             document.getElementById("site-stage").appendChild(frame);
             siteFrame = { element: frame };
+            fitSiteFrame();
             loadingEl.textContent = "Opening " + name + "\u2026";
             setTimeout(function () {
                 if (loadingEl.style.display === "none") return;
