@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Phantom</title>
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #000;
+            font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        }
+        #site-stage { position: fixed; inset: 0; background: #000; }
+        #site-frame { width: 100%; height: 100%; border: none; display: block; }
+        #note {
+            position: fixed; inset: 0; z-index: 150;
+            display: flex; align-items: center; justify-content: center;
+            padding: 24px; text-align: center; font-size: 14px; line-height: 1.5;
+            color: #9ca3af;
+        }
+        #note[hidden] { display: none; }
+        #site-blocked {
+            position: fixed; inset: 0; z-index: 300;
+            display: flex; align-items: center; justify-content: center;
+            background: rgba(8, 9, 12, 0.92); color: #e5e7eb;
+            padding: 24px; text-align: center;
+        }
+        #site-blocked[hidden] { display: none; }
+        .site-blocked-box { max-width: 420px; }
+        .site-blocked-title { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+        .site-blocked-text { font-size: 14px; line-height: 1.55; color: #9ca3af; }
+    </style>
+    <script src="scramjet/scramjet.js"></script>
+    <script src="controller/controller.api.js"></script>
+</head>
+<body>
+    <div id="site-stage"></div>
+    <div id="note">Opening the site…</div>
+    <div id="site-blocked" hidden>
+        <div class="site-blocked-box">
+            <div class="site-blocked-title">Only approved sites open here</div>
+            <div class="site-blocked-text" id="site-blocked-text"></div>
+        </div>
+    </div>
+    <script>
+        /* Pairs with siteloader.html. That page drives Scramjet directly when
+           its own origin can serve a service worker; when it can't (the mirror
+           hosts answer every path with their loader page), it frames this page
+           from the repo, where the worker is served as real JavaScript. Same
+           allow-list, same wisp transport, no chrome - just the site. */
+        (function () {
+            "use strict";
+
+            var SITE_WISP = "wss://rvpn.opik.net/wisp/";
+            var SITES = {
+                krillion: {
+                    name: "Krillion",
+                    url: "https://krillion.io/",
+                    hosts: ["krillion.io", "www.krillion.io"]
+                }
+            };
+            /* Same folder-relative worker paths as the loader. */
+            var BASE = new URL(".", location.href).pathname;
+            var SJ_MARK = BASE + "~/sj/";
+            var siteKey = (new URLSearchParams(location.search)).get("s") || "krillion";
+            var site = SITES[siteKey];
+            var siteFrame = null;
+            var note = document.getElementById("note");
+            var siteBlocked = document.getElementById("site-blocked");
+
+            function siteHostAllowed(host) {
+                var h = String(host || "").toLowerCase().replace(/^www\./, "");
+                return (site ? site.hosts : []).some(function (allowed) {
+                    var a = allowed.toLowerCase().replace(/^www\./, "");
+                    return h === a || h.endsWith("." + a);
+                });
+            }
+            function decodeScramUrl(href) {
+                try {
+                    var path = new URL(href).pathname;
+                    var i = path.indexOf(SJ_MARK);
+                    if (i === -1) return href;
+                    var rest = path.slice(i + SJ_MARK.length).split("/").slice(2).join("/");
+                    return decodeURIComponent(rest);
+                } catch (e) { return href; }
+            }
+            function showBlocked(url) {
+                if (!siteBlocked) return;
+                var text = document.getElementById("site-blocked-text");
+                if (text) text.textContent = "This loader only opens " + (site ? site.name : "the listed site") + ". " + url + " is not on the list yet.";
+                siteBlocked.hidden = false;
+                if (siteFrame && siteFrame.element) siteFrame.element.style.visibility = "hidden";
+            }
+            function hideBlocked() {
+                if (!siteBlocked) return;
+                siteBlocked.hidden = true;
+                if (siteFrame && siteFrame.element) siteFrame.element.style.visibility = "visible";
+            }
+
+            /* The proxied document stays same-origin with this page, so its real
+               target is readable and every hop can be checked. */
+            setInterval(function () {
+                if (!siteFrame) return;
+                try {
+                    var href = (siteFrame.element && siteFrame.element.contentWindow || {}).location.href;
+                    if (!href || href.indexOf(SJ_MARK) === -1) return;
+                    var real = decodeScramUrl(href);
+                    var host = new URL(real).hostname;
+                    if (siteHostAllowed(host)) { if (siteBlocked && !siteBlocked.hidden) hideBlocked(); }
+                    else showBlocked(host);
+                } catch (e) {}
+            }, 700);
+
+            (async function () {
+                if (!site) {
+                    note.textContent = "No site specified.";
+                    return;
+                }
+                document.title = site.name;
+                try {
+                    var swUrl = new URL("siteloader-sw.js", location.href).href;
+                    var reg = await navigator.serviceWorker.register(swUrl);
+                    await navigator.serviceWorker.ready;
+                    var start = Date.now();
+                    while (!navigator.serviceWorker.controller && Date.now() - start < 4000) {
+                        var r = await navigator.serviceWorker.getRegistration();
+                        if (r && r.waiting) r.waiting.postMessage("SKIP_WAITING");
+                        await new Promise(function (ok) { setTimeout(ok, 250); });
+                    }
+                    if (!navigator.serviceWorker.controller) throw new Error("service worker could not take control");
+                    var sw = navigator.serviceWorker.controller || reg.active;
+                    var mod = await import("./libcurl/index.js");
+                    var transport = new mod.default({ wisp: SITE_WISP });
+                    await transport.init();
+                    var controller = new $scramjetController.Controller({
+                        serviceworker: sw,
+                        transport: transport,
+                        config: {
+                            prefix: SJ_MARK,
+                            scramjetPath: BASE + "scramjet/scramjet.js",
+                            injectPath: BASE + "controller/controller.inject.js",
+                            wasmPath: BASE + "scramjet/scramjet.wasm"
+                        }
+                    });
+                    await controller.ready;
+                    siteFrame = controller.createFrame();
+                    siteFrame.element.id = "site-frame";
+                    siteFrame.element.setAttribute("allow", "fullscreen; autoplay; clipboard-write");
+                    siteFrame.element.setAttribute("allowfullscreen", "");
+                    document.getElementById("site-stage").appendChild(siteFrame.element);
+                    siteFrame.go(site.url);
+                    siteFrame.element.addEventListener("load", function () {
+                        note.hidden = true;
+                        /* The loader page frames this one; tell it the site is
+                           really up so it can drop its own opening note. */
+                        if (window.parent !== window) window.parent.postMessage({ phantomSiteReady: siteKey }, "*");
+                    });
+                    setTimeout(function () { note.hidden = true; }, 12000);
+                } catch (err) {
+                    console.warn("[sitehost]", err);
+                    note.textContent = "Could not open " + site.name + " from this connection.";
+                }
+            })();
+        })();
+    </script>
+</body>
+</html>

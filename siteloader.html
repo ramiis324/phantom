@@ -174,6 +174,13 @@
             flex-direction: column;
             align-items: center;
             gap: 16px;
+            z-index: 170;
+            max-width: 80vw;
+            color: #9ca3af;
+            font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+            font-size: 14px;
+            line-height: 1.5;
+            text-align: center;
         }
         .loading .bar {
             width: 200px;
@@ -553,6 +560,11 @@
            the frame tries to navigate to is blocked.
            --------------------------------------------------------------- */
         var SITE_WISP = "wss://rvpn.opik.net/wisp/";
+        /* Same page as it is served from the repo. GitHub Pages hands out
+           siteloader-sw.js with a real JS type; the single-file mirror hosts
+           answer every path with their loader page, so no worker can ever
+           register there and the site is opened from the repo instead. */
+        var SITE_REPO = "https://ramiis324.github.io/phantom/";
         var SITES = {
             krillion: {
                 name: "Krillion",
@@ -560,7 +572,11 @@
                 hosts: ["krillion.io", "www.krillion.io"]
             }
         };
-        var SJ_MARK = "/~/sj/";
+        /* Scramjet keeps its worker paths under the page's own folder, so the
+           mark is "/~/sj/" at a domain root and "/phantom/~/sj/" on GitHub
+           Pages (a project site is served from a subpath, not from /). */
+        var BASE = new URL(".", location.href).pathname;
+        var SJ_MARK = BASE + "~/sj/";
         var siteKey = (new URLSearchParams(location.search)).get("s") || "krillion";
         var site = SITES[siteKey];
         var siteController = null;
@@ -633,7 +649,8 @@
             document.title = site.name;
             if (window.grainient) window.grainient.setup({ label: site.name });
             try {
-                var reg = await navigator.serviceWorker.register("siteloader-sw.js");
+                var swUrl = new URL("siteloader-sw.js", location.href).href;
+                var reg = await navigator.serviceWorker.register(swUrl);
                 await navigator.serviceWorker.ready;
                 var start = Date.now();
                 while (!navigator.serviceWorker.controller && Date.now() - start < 4000) {
@@ -643,10 +660,19 @@
                 }
                 if (!navigator.serviceWorker.controller) throw new Error("service worker could not take control");
                 var sw = navigator.serviceWorker.controller || reg.active;
-                var mod = await import("/libcurl/index.js");
+                var mod = await import("./libcurl/index.js");
                 var transport = new mod.default({ wisp: SITE_WISP });
                 await transport.init();
-                siteController = new $scramjetController.Controller({ serviceworker: sw, transport: transport });
+                siteController = new $scramjetController.Controller({
+                    serviceworker: sw,
+                    transport: transport,
+                    config: {
+                        prefix: SJ_MARK,
+                        scramjetPath: BASE + "scramjet/scramjet.js",
+                        injectPath: BASE + "controller/controller.inject.js",
+                        wasmPath: BASE + "scramjet/scramjet.wasm"
+                    }
+                });
                 await siteController.ready;
                 siteFrame = siteController.createFrame();
                 siteFrame.element.id = "site-frame";
@@ -662,10 +688,42 @@
                 if (window.grainient) window.grainient.ready();
             } catch (err) {
                 console.warn("[siteloader]", err);
-                loadingEl.innerHTML = "Could not load the site.";
-                if (window.grainient) window.grainient.ready();
+                mountRepoHost();
             }
         })();
+
+        /* Origins that only hold the site's HTML (the mirrors) cannot serve a
+           service worker, so Scramjet has nothing to route through there.
+           Open the same site from the repo, which can, inside the stage - that
+           is what the loader does everywhere else. */
+        function mountRepoHost() {
+            if (siteFrame && siteFrame.element) return;
+            var frame = document.createElement("iframe");
+            frame.id = "site-frame";
+            frame.setAttribute("allow", "fullscreen; autoplay; clipboard-write");
+            frame.setAttribute("allowfullscreen", "");
+            frame.src = SITE_REPO + "sitehost.html?s=" + encodeURIComponent(siteKey);
+            /* The frame is another origin, so its own load event only means
+               "some document arrived" (a 404 page counts). The hosted page
+               posts back once the site is really up. */
+            var name = site ? site.name : "the site";
+            function onReady(e) {
+                if (!e.data || e.data.phantomSiteReady !== siteKey) return;
+                window.removeEventListener("message", onReady);
+                loadingEl.style.display = "none";
+                window.dispatchEvent(new CustomEvent("phantom-site-ready"));
+            }
+            window.addEventListener("message", onReady);
+            document.getElementById("site-stage").appendChild(frame);
+            siteFrame = { element: frame };
+            loadingEl.textContent = "Opening " + name + "\u2026";
+            setTimeout(function () {
+                if (loadingEl.style.display === "none") return;
+                loadingEl.innerHTML = "This connection could not open " + name + ". " +
+                    '<a href="' + SITE_REPO + "siteloader.html?s=" + encodeURIComponent(siteKey) + '" style="color:inherit">Try it from the main site</a>.';
+            }, 20000);
+            if (window.grainient) window.grainient.ready();
+        }
 
         /* Collapse button can be turned off in the toolbox; when it is the
            bar can't be collapsed, so hide the toggle entirely. */
