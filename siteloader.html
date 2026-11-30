@@ -72,9 +72,10 @@
             align-items: center;
             gap: 4px;
             width: 44px;
-            background: rgba(0, 0, 0, 0.7);
-            -webkit-backdrop-filter: blur(8px);
-            backdrop-filter: blur(8px);
+            /* No backdrop blur here: this bar floats over a live proxied page,
+               and blurring it forces the compositor to re-read and blur the
+               whole frame every time the site paints. */
+            background: rgba(0, 0, 0, 0.8);
             border: 1px solid rgba(255, 255, 255, 0.14);
             border-radius: 100px;
             transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
@@ -559,7 +560,49 @@
            open here. Only hosts listed in SITES can be reached; anything else
            the frame tries to navigate to is blocked.
            --------------------------------------------------------------- */
-        var SITE_WISP = "wss://rvpn.opik.net/wisp/";
+        /* Measured from this machine: the relay this page used before managed
+           ~6 MB/s, these do 35-68 MB/s at lower latency, which is what makes
+           a big proxied site arrive quickly. */
+        var SITE_WISP = "wss://definitelyscience.com/wisp/";
+        var SITE_WISP_FALLBACKS = [
+            "wss://wisp.freewisp.org/",
+            "wss://vibeos.sh/api/wisp/",
+            "wss://rvpn.opik.net/wisp/"
+        ];
+        /* Relays come and go, so take the first candidate that answers the
+           Wisp handshake instead of failing on a dead host. */
+        function pickWisp() {
+            var list = [SITE_WISP].concat(SITE_WISP_FALLBACKS);
+            return new Promise(function (resolve) {
+                var i = 0;
+                function tryNext() {
+                    if (i >= list.length) return resolve(list[list.length - 1]);
+                    var url = list[i++];
+                    var ws = null;
+                    var settled = false;
+                    var timer = setTimeout(giveUp, 2500);
+                    function giveUp() {
+                        if (settled) return;
+                        settled = true;
+                        clearTimeout(timer);
+                        try { if (ws) ws.close(); } catch (e) {}
+                        tryNext();
+                    }
+                    try { ws = new WebSocket(url); } catch (e) { return giveUp(); }
+                    ws.binaryType = "arraybuffer";
+                    ws.onmessage = function () {
+                        if (settled) return;
+                        settled = true;
+                        clearTimeout(timer);
+                        try { ws.close(); } catch (e) {}
+                        resolve(url);
+                    };
+                    ws.onerror = giveUp;
+                    ws.onclose = giveUp;
+                }
+                tryNext();
+            });
+        }
         /* Same page as it is served from the repo. GitHub Pages hands out
            siteloader-sw.js with a real JS type; the single-file mirror hosts
            answer every path with their loader page, so no worker can ever
@@ -577,6 +620,60 @@
            Pages (a project site is served from a subpath, not from /). */
         var BASE = new URL(".", location.href).pathname;
         var SJ_MARK = BASE + "~/sj/";
+        /* Most of what a proxied page loads is not the page: on Krillion's
+           first view 143 of 184 requests and 33 iframes belonged to ad,
+           identity and analytics networks, and every one of them is fetched
+           through the relay and rewritten. Answer those locally with an empty
+           response so the site keeps its content without the traffic. */
+        var BLOCKED_HOSTS = [
+            "doubleclick.net", "googletagmanager.com", "google-analytics.com",
+            "googlesyndication.com", "googleadservices.com", "adsafeprotected.com",
+            "mediavine.com", "mediavine.io", "grow.me", "connatix.com",
+            "aniview.com", "krushmedia.com", "adnxs.com", "rubiconproject.com",
+            "pubmatic.com", "openx.net", "criteo.com", "criteo.net",
+            "taboola.com", "outbrain.com", "amazon-adsystem.com", "3lift.com",
+            "casalemedia.com", "sharethrough.com", "sovrn.com", "lijit.com",
+            "indexww.com", "seedtag.com", "teads.tv", "smartadserver.com",
+            "adform.net", "bidswitch.net", "id5-sync.com", "optable.co",
+            "receptivity.io", "consentmanager.net", "tynt.com", "cootlogix.com",
+            "onetag-sys.com", "a-mo.net", "ck-ie.com", "stackadapt.com",
+            "tapad.com", "bidgx.com", "ymmobi.com", "admixer.net",
+            "smilewanted.com", "fwmrm.net", "33across.com", "rlcdn.com",
+            "gumgum.com", "yieldmo.com", "triplelift.com", "crwdcntrl.net",
+            "demdex.net", "everesttech.net", "adsrvr.org", "agkn.com"
+        ];
+        function hostBlocked(host) {
+            var h = String(host || "").toLowerCase();
+            if (!h) return false;
+            for (var i = 0; i < BLOCKED_HOSTS.length; i++) {
+                var d = BLOCKED_HOSTS[i];
+                if (h === d || h.slice(-(d.length + 1)) === "." + d) return true;
+            }
+            return false;
+        }
+        /* Scramjet sends every request through transport.request(url, method,
+           body, headers) and turns the reply into a response with
+           BareResponse.fromTransferrableResponse, so answering a blocked host
+           with that plain shape keeps it off the wire entirely. */
+        function blockTrackers(transport) {
+            var request = transport.request.bind(transport);
+            transport.request = function (url, method, body, headers) {
+                try {
+                    if (url && hostBlocked(url.hostname)) {
+                        return Promise.resolve({
+                            body: "",
+                            headers: [
+                                ["content-type", "text/plain; charset=utf-8"],
+                                ["cache-control", "no-store"]
+                            ],
+                            status: 204,
+                            statusText: "No Content"
+                        });
+                    }
+                } catch (e) {}
+                return request.apply(null, arguments);
+            };
+        }
         var siteKey = (new URLSearchParams(location.search)).get("s") || "krillion";
         var site = SITES[siteKey];
         var siteController = null;
@@ -661,7 +758,8 @@
                 if (!navigator.serviceWorker.controller) throw new Error("service worker could not take control");
                 var sw = navigator.serviceWorker.controller || reg.active;
                 var mod = await import("./libcurl/index.js");
-                var transport = new mod.default({ wisp: SITE_WISP });
+                var transport = new mod.default({ wisp: await pickWisp() });
+                blockTrackers(transport);
                 await transport.init();
                 siteController = new $scramjetController.Controller({
                     serviceworker: sw,

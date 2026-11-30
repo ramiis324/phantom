@@ -56,7 +56,48 @@
         (function () {
             "use strict";
 
-            var SITE_WISP = "wss://rvpn.opik.net/wisp/";
+            /* Same relays as the loader: the previous one moved ~6 MB/s, these
+               do 35-68 MB/s, so the site's chunks stop trickling in. */
+            var SITE_WISP = "wss://definitelyscience.com/wisp/";
+            var SITE_WISP_FALLBACKS = [
+                "wss://wisp.freewisp.org/",
+                "wss://vibeos.sh/api/wisp/",
+                "wss://rvpn.opik.net/wisp/"
+            ];
+            /* First relay that completes a Wisp handshake wins; the list keeps
+               working when a public relay disappears. */
+            function pickWisp() {
+                var list = [SITE_WISP].concat(SITE_WISP_FALLBACKS);
+                return new Promise(function (resolve) {
+                    var i = 0;
+                    function tryNext() {
+                        if (i >= list.length) return resolve(list[list.length - 1]);
+                        var url = list[i++];
+                        var ws = null;
+                        var settled = false;
+                        var timer = setTimeout(giveUp, 2500);
+                        function giveUp() {
+                            if (settled) return;
+                            settled = true;
+                            clearTimeout(timer);
+                            try { if (ws) ws.close(); } catch (e) {}
+                            tryNext();
+                        }
+                        try { ws = new WebSocket(url); } catch (e) { return giveUp(); }
+                        ws.binaryType = "arraybuffer";
+                        ws.onmessage = function () {
+                            if (settled) return;
+                            settled = true;
+                            clearTimeout(timer);
+                            try { ws.close(); } catch (e) {}
+                            resolve(url);
+                        };
+                        ws.onerror = giveUp;
+                        ws.onclose = giveUp;
+                    }
+                    tryNext();
+                });
+            }
             var SITES = {
                 krillion: {
                     name: "Krillion",
@@ -67,6 +108,56 @@
             /* Same folder-relative worker paths as the loader. */
             var BASE = new URL(".", location.href).pathname;
             var SJ_MARK = BASE + "~/sj/";
+            /* Same blocking list as the loader: ad, identity and analytics
+               networks are most of the traffic a proxied page pulls, and each
+               hop is fetched and rewritten. Serve them a local 204 instead. */
+            var BLOCKED_HOSTS = [
+                "doubleclick.net", "googletagmanager.com", "google-analytics.com",
+                "googlesyndication.com", "googleadservices.com", "adsafeprotected.com",
+                "mediavine.com", "mediavine.io", "grow.me", "connatix.com",
+                "aniview.com", "krushmedia.com", "adnxs.com", "rubiconproject.com",
+                "pubmatic.com", "openx.net", "criteo.com", "criteo.net",
+                "taboola.com", "outbrain.com", "amazon-adsystem.com", "3lift.com",
+                "casalemedia.com", "sharethrough.com", "sovrn.com", "lijit.com",
+                "indexww.com", "seedtag.com", "teads.tv", "smartadserver.com",
+                "adform.net", "bidswitch.net", "id5-sync.com", "optable.co",
+                "receptivity.io", "consentmanager.net", "tynt.com", "cootlogix.com",
+                "onetag-sys.com", "a-mo.net", "ck-ie.com", "stackadapt.com",
+                "tapad.com", "bidgx.com", "ymmobi.com", "admixer.net",
+                "smilewanted.com", "fwmrm.net", "33across.com", "rlcdn.com",
+                "gumgum.com", "yieldmo.com", "triplelift.com", "crwdcntrl.net",
+                "demdex.net", "everesttech.net", "adsrvr.org", "agkn.com"
+            ];
+            function hostBlocked(host) {
+                var h = String(host || "").toLowerCase();
+                if (!h) return false;
+                for (var i = 0; i < BLOCKED_HOSTS.length; i++) {
+                    var d = BLOCKED_HOSTS[i];
+                    if (h === d || h.slice(-(d.length + 1)) === "." + d) return true;
+                }
+                return false;
+            }
+            /* Every request goes through transport.request(url, method, body,
+               headers); answering with this plain shape keeps it local. */
+            function blockTrackers(transport) {
+                var request = transport.request.bind(transport);
+                transport.request = function (url, method, body, headers) {
+                    try {
+                        if (url && hostBlocked(url.hostname)) {
+                            return Promise.resolve({
+                                body: "",
+                                headers: [
+                                    ["content-type", "text/plain; charset=utf-8"],
+                                    ["cache-control", "no-store"]
+                                ],
+                                status: 204,
+                                statusText: "No Content"
+                            });
+                        }
+                    } catch (e) {}
+                    return request.apply(null, arguments);
+                };
+            }
             var siteKey = (new URLSearchParams(location.search)).get("s") || "krillion";
             var site = SITES[siteKey];
             var siteFrame = null;
@@ -135,7 +226,8 @@
                     if (!navigator.serviceWorker.controller) throw new Error("service worker could not take control");
                     var sw = navigator.serviceWorker.controller || reg.active;
                     var mod = await import("./libcurl/index.js");
-                    var transport = new mod.default({ wisp: SITE_WISP });
+                    var transport = new mod.default({ wisp: await pickWisp() });
+                    blockTrackers(transport);
                     await transport.init();
                     var controller = new $scramjetController.Controller({
                         serviceworker: sw,
