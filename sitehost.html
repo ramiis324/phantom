@@ -111,6 +111,19 @@
                     /* Its own narrow layout stretches a 360px poster over the
                        hero; keep the desktop layout and zoom it to the stage. */
                     minWidth: 900
+                },
+                codzombies: {
+                    name: "COD Zombies",
+                    url: "https://nzp.gay/",
+                    hosts: ["nzp.gay", "www.nzp.gay"]
+                },
+                skate: {
+                    name: "Skate",
+                    url: "https://skate.aaddpp.lol/",
+                    hosts: ["skate.aaddpp.lol"],
+                    /* Same seed as the loader: the engine asks its own origin
+                       for its files, which here is this shell. */
+                    seed: { "skate3-source-origin": "{origin}" }
                 }
             };
             /* Same folder-relative worker paths as the loader. */
@@ -219,6 +232,23 @@
                 var stageEl = document.getElementById("site-stage");
                 if (stageEl && window.ResizeObserver) new ResizeObserver(fitSiteFrame).observe(stageEl);
             })();
+            /* A proxied page resolves its own origin to this shell, so a site
+               that reads its files from that origin needs the real one put
+               back before it boots. Scramjet namespaces storage as host@key. */
+            function seedSiteStorage() {
+                if (!site || !site.seed || !siteFrame || !siteFrame.element) return;
+                var origin, host;
+                try {
+                    var u = new URL(site.url);
+                    origin = u.origin;
+                    host = u.host;
+                } catch (e) { return; }
+                Object.keys(site.seed).forEach(function (key) {
+                    try {
+                        localStorage.setItem(host + "@" + key, String(site.seed[key]).replace("{origin}", origin));
+                    } catch (e) {}
+                });
+            }
 
             function siteHostAllowed(host) {
                 var h = String(host || "").toLowerCase().replace(/^www\./, "");
@@ -338,6 +368,7 @@
                     document.getElementById("site-stage").appendChild(siteFrame.element);
                     fitSiteFrame();
                     siteFrame.go(site.url);
+                    seedSiteStorage();
                     siteFrame.element.addEventListener("load", function () {
                         note.hidden = true;
                         guardFrameLinks();

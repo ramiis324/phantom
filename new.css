@@ -6127,6 +6127,51 @@ body.theme-day .brw-card:hover { background: #f6f7f9; }
   letter-spacing: -0.01em;
   text-transform: none;
 }
+/* Hitmarker is the display face of the Call of Duty franchise; this is its
+   condensed bold cut, kept alongside the page so the wordmark needs no
+   webfont request. The normal cut sets nearly twice as wide as Inter, which
+   would not fit a card, so the condensed one carries the name at 36px. */
+@font-face {
+  font-family: "Hitmarker";
+  src: url("hitmarker.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+.brw-name-hitmarker {
+  font-family: "Hitmarker", "Inter", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 36px;
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+}
+/* This mark is a hexagon with the MWZ lockup under it, not a flat tile, so it
+   gets the extra room it needs to read at card size. */
+.brw-card-codzombies .brw-logo img {
+  width: 44px;
+  height: 44px;
+  border-radius: 0;
+}
+/* Skate: Selecta is the face, a retail grotesque from Maxitype that is not
+   distributed as a webfont, so Space Grotesk carries the name until a
+   licensed selecta.woff2 is dropped in and its @font-face added here. */
+.brw-name-skate {
+  font-family: "Selecta", "Space Grotesk", "Inter", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 46px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-transform: none;
+  white-space: nowrap;
+}
+/* Its mark is a wide lockup on white, not a square tile. */
+.brw-card-skate .brw-logo img {
+  width: 46px;
+  height: 36px;
+  border-radius: 6px;
+}
 /* ============================================================
    POLISH PASS
    Finishing states shared by the shell: one focus ring, press

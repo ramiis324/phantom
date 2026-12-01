@@ -622,6 +622,21 @@
                    poster stretched over the hero, which reads as blurry. Keep
                    the frame on its desktop layout and scale it to fit. */
                 minWidth: 900
+            },
+            codzombies: {
+                name: "COD Zombies",
+                url: "https://nzp.gay/",
+                hosts: ["nzp.gay", "www.nzp.gay"]
+            },
+            skate: {
+                name: "Skate",
+                url: "https://skate.aaddpp.lol/",
+                hosts: ["skate.aaddpp.lol"],
+                /* The engine fetches its files from its own origin, which a
+                   proxied page resolves to this shell, not to the site; it
+                   keeps that address in localStorage, so give it back before
+                   it boots and the Proxy can route the fetches. */
+                seed: { "skate3-source-origin": "{origin}" }
             }
         };
         /* Scramjet keeps its worker paths under the page's own folder, so the
@@ -711,6 +726,26 @@
             var stageEl = document.getElementById("site-stage");
             if (stageEl && window.ResizeObserver) new ResizeObserver(fitSiteFrame).observe(stageEl);
         })();
+        /* A site can keep the address it reads its files from in
+           localStorage, and a proxied page works that address out from its own
+           origin - which here is this shell, so "/manifest.json" lands on the
+           shell instead of on the site. Seed the keys with the site's real
+           origin before it boots; the Proxy then routes those fetches.
+           Scramjet namespaces a proxied page's storage as host@key. */
+        function seedSiteStorage() {
+            if (!site || !site.seed || !siteFrame || !siteFrame.element) return;
+            var origin, host;
+            try {
+                var u = new URL(site.url);
+                origin = u.origin;
+                host = u.host;
+            } catch (e) { return; }
+            Object.keys(site.seed).forEach(function (key) {
+                try {
+                    localStorage.setItem(host + "@" + key, String(site.seed[key]).replace("{origin}", origin));
+                } catch (e) {}
+            });
+        }
         var siteBlocked = document.getElementById("site-blocked");
         var loadingEl = document.getElementById("loading");
         window.PHANTOM = {
@@ -877,6 +912,7 @@
                 document.getElementById("site-stage").appendChild(siteFrame.element);
                 fitSiteFrame();
                 siteFrame.go(site.url);
+                seedSiteStorage();
                 siteFrame.element.addEventListener("load", function () {
                     loadingEl.style.display = "none";
                     guardFrameLinks();
