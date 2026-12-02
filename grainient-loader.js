@@ -255,7 +255,8 @@ void main(){
 		style.textContent = [
 			/* The gradient is painted under the canvas, so a refused or lost WebGL
 			   context can never leave a blank page behind the wordmark. */
-			"#grainient{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:150;pointer-events:none;background:" + fallbackLayers + ";background-size:170% 170%;}",
+			"#grainient{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:150;pointer-events:none;background:" + fallbackLayers + ";background-size:170% 170%;transition:opacity .5s ease;}",
+			"#grainient.is-off{opacity:0;}",
 			"#grainient.is-fallback{animation:grain-drift 18s ease-in-out infinite alternate;}",
 			"@keyframes grain-drift{0%{background-position:0% 0%,100% 100%,50% 60%,0% 0%;}100%{background-position:35% 25%,65% 60%,40% 30%,0% 0%;}}",
 			".grainient-content{position:fixed;inset:0;z-index:151;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;pointer-events:none;opacity:0;transition:opacity .5s ease;}",
@@ -375,18 +376,25 @@ void main(){
 
 	function fadeNow() {
 		overlay.classList.remove("is-on");
-		cancelAnimationFrame(rafId);
-		cancelAnimationFrame(barRaf);
-		/* Release the WebGL context immediately. Removing the canvas alone
-		   leaves the context alive until GC, and a dev session with many
-		   reloads exhausts the browser's WebGL context pool (FEATURE_FAILURE_
-		   EGL_POT / EXHAUSTED_GL_DRIVERS) which kills every other effect. */
-		if (gl) {
-			var lose = gl.getExtension("WEBGL_lose_context");
-			if (lose) lose.loseContext();
-			gl = null;
-		}
+		/* Fade the canvas on the same curve as the wordmark and bar. The
+		   shader keeps drawing for the length of the fade, so what fades out
+		   is the effect itself: dropping the context here would blank the
+		   canvas instantly and leave only the static CSS gradient painted
+		   under it, which then sat there until the node was removed. */
+		if (canvas) canvas.classList.add("is-off");
 		setTimeout(function () {
+			cancelAnimationFrame(rafId);
+			cancelAnimationFrame(barRaf);
+			/* Release the WebGL context now that the fade is over. Removing
+			   the canvas alone leaves the context alive until GC, and a dev
+			   session with many reloads exhausts the browser's WebGL context
+			   pool (FEATURE_FAILURE_EGL_POT / EXHAUSTED_GL_DRIVERS) which
+			   kills every other effect. */
+			if (gl) {
+				var lose = gl.getExtension("WEBGL_lose_context");
+				if (lose) lose.loseContext();
+				gl = null;
+			}
 			var c = document.getElementById("grainient");
 			if (c && c.parentNode) c.parentNode.removeChild(c);
 			if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);

@@ -111,15 +111,28 @@ body.dock-light .movies-view { left: 0; }
   left: 0;
   width: 46px;
   height: 46px;
-  border-radius: 50%;
+  /* A capsule, not an ellipse: 50% would bulge into an oval while the
+     pill is stretched between two tabs. This is clamped to half the
+     shorter side, so at rest it is still a perfect circle. */
+  border-radius: 999px;
   background: #e4e6ea;
   pointer-events: none;
   z-index: 0;
   transform: translate(8px, 8px);
-  transition: transform 0.3s cubic-bezier(0.34, 1.4, 0.64, 1),
-              width 0.3s cubic-bezier(0.34, 1.4, 0.64, 1),
-              height 0.3s cubic-bezier(0.34, 1.4, 0.64, 1);
+  transition: transform 0.26s cubic-bezier(0.34, 1.4, 0.64, 1),
+              width 0.26s cubic-bezier(0.34, 1.4, 0.64, 1),
+              height 0.26s cubic-bezier(0.34, 1.4, 0.64, 1);
   will-change: transform, width, height;
+}
+
+/* Tab changes: JS stretches the pill to bridge the old and new tab, then
+   drops this class after the stretch so it retracts on the base transition
+   above. The stretch itself is short and eases out hard, which makes the
+   shape snap across before it settles. */
+.dock-indicator.is-stretching {
+  transition: transform 0.1s cubic-bezier(0.22, 1, 0.36, 1),
+              width 0.1s cubic-bezier(0.22, 1, 0.36, 1),
+              height 0.1s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .dock-btn {
@@ -295,6 +308,7 @@ body.dock-right .dock-btn:focus-visible::before {
 @media (prefers-reduced-motion: reduce) {
   .dock-btn,
   .dock-indicator,
+  .dock-indicator.is-stretching,
   body.dock-light .main,
   .exit-option { transition: none; }
 }
@@ -1763,14 +1777,14 @@ body.nav-top .main {
 #games-view .game-pop,
 #bookmarks-view .game-pop {
   position: absolute;
-  left: 10px;
+  left: 50%;
   top: calc(100% + 6px);
   display: flex;
   align-items: center;
   gap: 5px;
   width: max-content;
   opacity: 0;
-  transform: translateY(-5px);
+  transform: translateX(-50%) translateY(-5px);
   transition: opacity 0.15s ease, transform 0.2s ease;
   z-index: 20;
 }
@@ -1779,7 +1793,7 @@ body.nav-top .main {
 #bookmarks-view .game-row:hover .game-pop,
 #bookmarks-view .game-row:focus-visible .game-pop {
   opacity: 1;
-  transform: translateY(0);
+  transform: translateX(-50%) translateY(0);
 }
 #games-view .game-meta,
 #games-view .game-trash,
@@ -1815,6 +1829,33 @@ body.nav-top .main {
 #bookmarks-view .playtime svg {
   display: block;
   color: #fff;
+}
+#games-view .fav-count,
+#bookmarks-view .fav-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #ccc;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#games-view .fav-count[hidden],
+#bookmarks-view .fav-count[hidden] {
+  display: none;
+}
+#games-view .fav-count svg,
+#bookmarks-view .fav-count svg {
+  display: block;
+  color: #fff;
+}
+body.theme-day #games-view .game-row .fav-count,
+body.theme-day #bookmarks-view .game-row .fav-count {
+  color: #555;
+}
+body.theme-day #games-view .game-row .fav-count svg,
+body.theme-day #bookmarks-view .game-row .fav-count svg {
+  color: #111;
 }
 .fav-trash {
   display: inline-flex;
@@ -6510,4 +6551,411 @@ body[data-theme][data-theme] .brw-card:hover {
   .preset-card.active .preset-check,
   .accent-swatch.active { animation: none; }
   .game-row.is-removing { transition: none; }
+}
+
+/* ============================================================
+   Movies tab (v2)
+   A single full-screen surface for the grid, the Drive folder
+   browser and the player. Layering is explicit so nothing can
+   cover something else again:
+     40   page surface (under the dock, which stays at 60)
+     350  folder browser
+     400  player (above dock + account chrome)
+   ============================================================ */
+body.movies-mode { overflow: hidden; }
+/* Keep the site logo, account card and other top chrome visible and
+   above the Movies surface. The search row below is padded down so
+   they never sit on top of it. */
+
+body.movies-mode[data-theme] .movies-view {
+  position: fixed;
+  inset: 0;
+  /* No z-index here: a stacking context would trap the player's and
+     folder browser's higher z-index, letting the dock paint over them. */
+  z-index: auto;
+  display: flex;
+  flex-direction: column;
+  /* left/right from inset own the width; a width:100% here would
+     over-constrain it and push the right edge past the viewport. */
+  width: auto;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: transparent;
+}
+body.movies-mode[data-theme] .movies-view[hidden] { display: none !important; }
+/* Let the grid run under the floating dock and dissolve on the dock's
+   edge, the same way cards fade behind the dock on Explore/Home. */
+body.movies-mode[data-theme] .movies-view > .movies-grid {
+  -webkit-mask-image: linear-gradient(to top, transparent 0, #000 120px);
+  mask-image: linear-gradient(to top, transparent 0, #000 120px);
+}
+body.movies-mode.dock-left[data-theme] .movies-view > .movies-grid {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 90px);
+  mask-image: linear-gradient(to right, transparent 0, #000 90px);
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
+}
+body.movies-mode.dock-right[data-theme] .movies-view > .movies-grid {
+  -webkit-mask-image: linear-gradient(to left, transparent 0, #000 90px);
+  mask-image: linear-gradient(to left, transparent 0, #000 90px);
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
+}
+
+/* Top search row */
+body.movies-mode[data-theme] .movies-search {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+  padding: 20px 20px 10px;
+  /* Start below the fixed logo + account card at the top of the page. */
+  padding-top: calc(84px + env(safe-area-inset-top));
+  background: transparent;
+}
+body.movies-mode[data-theme] .movies-search .explore-search-wrap {
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: 620px;
+  min-width: 0;
+  margin: 0 auto;
+}
+body.movies-mode[data-theme] #movies-search {
+  width: 100%;
+  padding: 13px 44px;
+  background: var(--t-surface, var(--panel-bg, #151515));
+  border: 1px solid var(--t-line, var(--border, #333));
+  border-radius: 12px;
+  color: var(--t-text, #fff);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  box-shadow: none;
+  outline: none;
+  box-sizing: border-box;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+body.movies-mode[data-theme] #movies-search::placeholder {
+  color: var(--t-text-2, #9ca3af);
+  opacity: 1;
+}
+body.movies-mode[data-theme] #movies-search:focus {
+  background: var(--t-surface-2, var(--panel-bg, #222));
+  border-color: var(--t-accent, var(--accent, greenyellow));
+  box-shadow: none;
+  color: var(--t-text, #fff);
+}
+body.movies-mode[data-theme] .movies-search .search-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 19px;
+  height: 19px;
+  color: var(--t-text-2, #9ca3af);
+  pointer-events: none;
+  z-index: 3;
+}
+body.movies-mode[data-theme] .movies-search .explore-clear {
+  display: none;
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 31px;
+  height: 31px;
+  padding: 0;
+  margin: 0;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  color: var(--t-text-2, #9ca3af);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+body.movies-mode[data-theme] .movies-search .explore-search-wrap.has-query .explore-clear {
+  display: inline-flex;
+}
+body.movies-mode[data-theme] .movies-search .explore-clear:hover {
+  color: var(--t-text, #fff);
+  background: var(--t-surface-2, rgba(128, 128, 128, 0.2));
+}
+
+/* Grid: the only scroll container of the tab */
+body.movies-mode[data-theme] .movies-view > .movies-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  align-content: start;
+  align-items: stretch;
+  gap: 12px;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 6px 20px calc(140px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  box-sizing: border-box;
+}
+
+/* Cards: name + metadata flow inline, so nothing has to float
+   above its neighbours and nothing can be clipped by them. */
+body.movies-mode[data-theme] .movie-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 4px;
+  width: 100% !important;
+  height: auto !important;
+  min-width: 0;
+  min-height: 64px;
+  max-width: none;
+  margin: 0;
+  padding: 12px 14px;
+  color: var(--t-text, #fff);
+  background: var(--t-surface, var(--panel-bg, #222));
+  border: 1px solid var(--t-line, transparent);
+  border-radius: 12px;
+  box-shadow: none;
+  box-sizing: border-box;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  overflow: hidden;
+  opacity: 1;
+  transform: none;
+  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+body.movies-mode[data-theme] .movie-card:hover,
+body.movies-mode[data-theme] .movie-card:focus-visible {
+  background: var(--t-surface-2, #292929);
+  border-color: var(--t-accent, var(--accent, greenyellow));
+  transform: translateY(-1px);
+}
+body.movies-mode[data-theme] .movie-card:focus-visible {
+  outline: 2px solid var(--t-accent, var(--accent, greenyellow));
+  outline-offset: 2px;
+}
+body.movies-mode[data-theme] .movie-name {
+  max-width: 100%;
+  color: var(--t-text, #fff);
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body.movies-mode[data-theme] .movie-meta {
+  position: static;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  padding: 0;
+  color: var(--t-text-2, #9ca3af);
+  background: none;
+  border: 0;
+  box-shadow: none;
+  opacity: 1;
+  transform: none;
+  pointer-events: none;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body.movies-mode[data-theme] .movie-meta svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+}
+body.movies-mode[data-theme] .movies-empty {
+  grid-column: 1 / -1;
+  padding: 56px 20px;
+  color: var(--t-text-2, #9ca3af);
+  font-size: 14px;
+  text-align: center;
+}
+
+/* Shared back button (player bar + folder bar) */
+body.movies-mode[data-theme] .movie-back {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: auto;
+  height: 36px;
+  min-width: 0;
+  padding: 0 12px;
+  color: var(--t-text, #fff);
+  background: var(--t-surface-2, #222);
+  border: 1px solid var(--t-line, #333);
+  border-radius: 999px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.18s ease, border-color 0.18s ease;
+}
+body.movies-mode[data-theme] .movie-back:hover {
+  color: var(--t-accent, var(--accent, greenyellow));
+  border-color: var(--t-accent, var(--accent, greenyellow));
+}
+
+/* Drive folder browser */
+body.movies-mode[data-theme] .folder-view {
+  position: fixed;
+  inset: 0;
+  z-index: 350;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--t-fade, var(--panel-bg, #111));
+}
+body.movies-mode[data-theme] .folder-view[hidden] { display: none !important; }
+body.movies-mode[data-theme] .folder-view-bar {
+  position: relative;
+  top: auto;
+  z-index: 1;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  padding-top: calc(10px + env(safe-area-inset-top));
+  background: var(--t-surface, #151515);
+  border-bottom: 1px solid var(--t-line, #333);
+}
+body.movies-mode[data-theme] .folder-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--t-text, #fff);
+  font-size: 14.5px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body.movies-mode[data-theme] .folder-view > .movies-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  align-content: start;
+  gap: 12px;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 16px 20px calc(112px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  box-sizing: border-box;
+}
+
+/* Player: always the topmost layer */
+body.movies-mode[data-theme] .movie-player {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: #000;
+}
+body.movies-mode[data-theme] .movie-player[hidden] { display: none !important; }
+body.movies-mode[data-theme] .movie-player-bar {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  padding-top: calc(10px + env(safe-area-inset-top));
+  background: var(--t-surface, #151515);
+  border-bottom: 1px solid var(--t-line, #333);
+}
+body.movies-mode[data-theme] .movie-player-bar .movie-back {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+}
+body.movies-mode[data-theme] .movie-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--t-text, #fff);
+  font-size: 14.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body.movies-mode[data-theme] .movie-open {
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding: 8px 12px;
+  color: var(--t-accent, var(--accent, greenyellow));
+  border: 1px solid var(--t-line, #333);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+body.movies-mode[data-theme] .movie-open:hover {
+  color: var(--t-accent-2, var(--accent2, #111));
+  background: var(--t-accent, var(--accent, greenyellow));
+  border-color: var(--t-accent, var(--accent, greenyellow));
+}
+body.movies-mode[data-theme] .movie-open[hidden] { display: none !important; }
+body.movies-mode[data-theme] .movie-player > video,
+body.movies-mode[data-theme] .movie-player > iframe {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  border: 0;
+  background: #000;
+}
+body.movies-mode[data-theme] .movie-player > video {
+  object-fit: contain;
+}
+body.movies-mode[data-theme] .movie-player > [hidden] { display: none !important; }
+
+@media (max-width: 560px) {
+  body.movies-mode[data-theme] .movies-search {
+    padding: 16px 12px 8px;
+    padding-top: calc(76px + env(safe-area-inset-top));
+  }
+  body.movies-mode[data-theme] .movies-view > .movies-grid,
+  body.movies-mode[data-theme] .folder-view > .movies-grid {
+    grid-template-columns: 1fr;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  body.movies-mode[data-theme] .movie-title {
+    font-size: 13.5px;
+  }
+  body.movies-mode[data-theme] .movie-open {
+    display: none;
+  }
 }

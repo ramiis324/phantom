@@ -1143,6 +1143,42 @@
     return changed;
   }
 
+  /* --- Favorite totals ------------------------------------------------ *
+     The hover card on a game row shows how many accounts favorited that
+     game. Counting has to happen in Postgres: profile_data.bookmarks is
+     one array per account, and the app can't read the other accounts'
+     arrays (and shouldn't). game_favorite_counts() aggregates them and
+     returns only per-game totals. Returns null when the RPC isn't
+     installed, RLS refuses it or we're in local mode, so the UI can leave
+     the counter out instead of drawing a false 0. */
+  let favCountCache = null;
+  let favCountAt = 0;
+  const FAV_COUNT_TTL = 5 * 60 * 1000;
+
+  async function getGameFavoriteCounts(force) {
+    if (MODE !== "supabase" || !sb) return null;
+    if (!force && favCountCache && Date.now() - favCountAt < FAV_COUNT_TTL) return favCountCache;
+    try {
+      const { data, error } = await sb.rpc("game_favorite_counts");
+      if (error) {
+        console.warn("[db] game_favorite_counts — run favorites-counts-migration.sql", error.message || error);
+        return favCountCache;
+      }
+      const map = {};
+      (data || []).forEach((row) => {
+        const clean = row && typeof row.clean === "string" ? row.clean : null;
+        if (!clean) return;
+        map[clean] = Number(row.favorites) || 0;
+      });
+      favCountCache = map;
+      favCountAt = Date.now();
+      return map;
+    } catch (e) {
+      console.warn("[db] getGameFavoriteCounts", e);
+      return favCountCache;
+    }
+  }
+
   function watchProgress() {
     if (progressWatching || MODE !== "supabase") return;
     progressWatching = true;
@@ -2166,6 +2202,7 @@
     pullProgress: pullProgress,
     pushProgress: pushProgress,
     startProgressSync: startProgressSync,
+    getGameFavoriteCounts: getGameFavoriteCounts,
 
     getLocalPlaytimeTotal: localPlaytimeTotal,
     flushPlaytime: ptFlush,

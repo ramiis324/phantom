@@ -342,8 +342,18 @@
   color: #fff;
   font: 800 15px/1 ui-monospace, monospace;
   text-align: center;
+  /* Display only: it sits over the drag handle's slot, so it must never
+     catch the pointer (a click there used to end the bar's :hover). */
+  pointer-events: none;
+  transition: margin-top 0.2s ease;
 }
 #fps-counter.on { display: flex; }
+
+/* The controls bar's drag handle pops out exactly where the counter sits,
+   so while the bar is hovered the counter steps down out of its way. Each
+   keeps its own background, so they read as two separate pills. */
+#controls:hover ~ #fps-counter,
+#controls.is-dragging ~ #fps-counter { margin-top: 52px; }
 
 /* Incoming-call pill (player page): a bar at the top with the same shape as
    the in-call card, so a call never covers the game. */

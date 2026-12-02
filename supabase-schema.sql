@@ -375,3 +375,34 @@ create policy "profile_data auth all" on public.profile_data
   for all to authenticated using (true) with check (true);
 
 grant select, insert, update, delete on public.profile_data to anon, authenticated;
+
+-- =====================================================================
+-- Per-game favorite totals
+--
+-- The hover card on a game row shows how many accounts have that game in
+-- their favorites list. bookmarks is one jsonb array per account, so the
+-- total is an aggregate across the whole table: the app cannot add that
+-- up from the rows it is allowed to read, and it shouldn't read the other
+-- accounts' arrays anyway. This function returns only the per-game counts
+-- (security definer, so it works whether or not RLS is on), never which
+-- account favorited what.
+-- =====================================================================
+create or replace function public.game_favorite_counts()
+returns table (clean text, favorites bigint)
+language sql
+security definer
+set search_path = public
+stable
+as $$
+  select b.value #>> '{}' as clean,
+         count(distinct pd.user_id)::bigint as favorites
+    from public.profile_data pd
+    cross join lateral jsonb_array_elements(
+      case when jsonb_typeof(pd.bookmarks) = 'array' then pd.bookmarks else '[]'::jsonb end
+    ) as b(value)
+   where jsonb_typeof(b.value) = 'string'
+     and b.value #>> '{}' <> ''
+   group by 1;
+$$;
+
+grant execute on function public.game_favorite_counts() to anon, authenticated;
