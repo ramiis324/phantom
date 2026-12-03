@@ -206,7 +206,9 @@ void main(){
 		seafoam: ["#D3FBEE", "#4FBFA6", "#1E5E4E"],
 		graphite: ["#F0F0F3", "#B9BAC2", "#4A4C52"],
 		daybreak: ["#D6E6FF", "#5A8AF0", "#1E3C7A"],
-		sherbet: ["#FFD3E2", "#F0709A", "#8A2050"]
+		sherbet: ["#FFD3E2", "#F0709A", "#8A2050"],
+		"jolly-light": ["#FFF6E6", "#D2453F", "#1F7A4D"],
+		"jolly-dark": ["#FFD9A8", "#D64545", "#1C5C3C"]
 	};
 
 	/* Presets whose page is light: white ink would vanish on the pale wash,
@@ -214,7 +216,7 @@ void main(){
 	var THEME_DAY = {
 		dune: 1, blossom: 1, "after-rain": 1, kanagawa: 1, "violet-hour": 1,
 		mirage: 1, frost: 1, paper: 1, peach: 1, lilac: 1, seafoam: 1,
-		daybreak: 1, sherbet: 1
+		daybreak: 1, sherbet: 1, "jolly-light": 1
 	};
 
 	function contrastText(hex) {
