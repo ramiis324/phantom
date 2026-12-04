@@ -13,13 +13,19 @@
     <script>
         /* Some inbound links arrive with tracking junk tacked on, e.g.
            player.html?helixjump&i=1. The game lookup reads the whole query
-           as the name, so put the URL back in canonical form first. */
+           as the name, so put the URL back in canonical form first. A relay
+           choice (?wisp=) is ours and is kept with the name, which is what
+           lets pickWisp() see it before the address is cut back. */
         (function () {
             var q = location.search;
             if (q.indexOf("&") === -1) return;
             var name = q.slice(1).split("&")[0];
             if (!name) return;
-            location.replace(location.pathname + "?" + name + (location.hash || ""));
+            var wisp = new URLSearchParams(q.slice(1)).get("wisp");
+            var next = location.pathname + "?" + name +
+                (wisp ? "&wisp=" + encodeURIComponent(wisp) : "") + (location.hash || "");
+            if (next === location.pathname + q + (location.hash || "")) return;
+            location.replace(next);
         })();
     </script>
     <link rel="stylesheet" href="toolbox.css?v=23" />
@@ -62,6 +68,50 @@
             color: #fff; border-radius: 999px; padding: 10px 22px; font-size: 14px; cursor: pointer;
         }
         .site-blocked-btn:hover { background: rgba(255, 255, 255, 0.14); }
+        /* A page that stalls says nothing; the requests behind it do. This log
+           sits in the corner, closed until it is asked for. */
+        #net-log-btn {
+            position: fixed; right: 14px; bottom: 14px; z-index: 400;
+            width: 34px; height: 34px; border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            background: rgba(8, 9, 12, 0.78); color: #6b7280;
+            font: 600 15px/1 system-ui, sans-serif; cursor: pointer;
+        }
+        #net-log-btn.has-log { color: #fbbf24; border-color: rgba(251, 191, 36, 0.45); }
+        #net-log {
+            position: fixed; right: 14px; bottom: 58px; z-index: 401;
+            width: min(440px, calc(100vw - 28px)); max-height: 46vh;
+            display: flex; flex-direction: column;
+            background: rgba(8, 9, 12, 0.95); color: #e5e7eb;
+            border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 12px;
+            font: 11px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
+            overflow: hidden;
+        }
+        #net-log[hidden] { display: none; }
+        .net-log-head {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 8px 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            font: 600 12px/1 system-ui, sans-serif; color: #cbd5e1;
+        }
+        .net-log-clear {
+            border: none; background: none; color: #9ca3af;
+            font: 600 11px/1 system-ui, sans-serif; cursor: pointer;
+        }
+        #net-log-body { margin: 0; padding: 8px 10px; overflow: auto; white-space: pre-wrap; word-break: break-word; }
+        /* The site's own dialog says "try again" and names no wait. When the
+           service starts refusing starts outright, say how long it is likely
+           to last and that pressing Play again will not help. */
+        #attempts-note {
+            position: fixed; left: 50%; top: 14px; transform: translateX(-50%);
+            z-index: 402; max-width: min(520px, calc(100vw - 32px));
+            background: rgba(8, 9, 12, 0.94); color: #fde68a;
+            border: 1px solid rgba(251, 191, 36, 0.35); border-radius: 12px;
+            padding: 10px 14px; text-align: center;
+            font: 12px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+            cursor: pointer;
+        }
+        #attempts-note[hidden] { display: none; }
+        #attempts-note b { color: #fff; font-weight: 600; }
         #controls {
             position: fixed;
             left: 12px;
@@ -400,6 +450,15 @@
         <div class="bar"><div class="bar-fill"></div></div>
     </div>
     <div id="site-stage"></div>
+    <div id="attempts-note" hidden></div>
+    <button id="net-log-btn" type="button" title="Network log" aria-label="Network log">!</button>
+    <div id="net-log" hidden>
+        <div class="net-log-head">
+            <span>Requests that failed or stalled</span>
+            <button class="net-log-clear" id="net-log-clear" type="button">Clear</button>
+        </div>
+        <pre id="net-log-body"></pre>
+    </div>
     <div id="site-blocked" hidden>
         <div class="site-blocked-box">
             <div class="site-blocked-title">Only approved sites open here</div>
@@ -571,8 +630,31 @@
         ];
         /* Relays come and go, so take the first candidate that answers the
            Wisp handshake instead of failing on a dead host. */
+        /* A relay of your own sends a proxied page out from its own address
+           instead of the public relay everyone on this build shares. That
+           shared address is why a site like TikTok reads a first sign-in as
+           "maximum attempts reached": the limit counts everyone else's tries
+           from the same place. Pass ?wisp= once and it is kept for later
+           loads on this browser; ?wisp=default goes back to the public one. */
+        var WISP_KEY = "phantom.wisp";
+
+        function siteWispOverride() {
+            var picked = null;
+            try {
+                var asked = new URL(location.href).searchParams.get("wisp");
+                if (asked) {
+                    if (asked === "default") localStorage.removeItem(WISP_KEY);
+                    else if (/^wss?:\/\//.test(asked)) localStorage.setItem(WISP_KEY, asked.replace(/\/?$/, "/"));
+                }
+                picked = localStorage.getItem(WISP_KEY);
+            } catch (e) {}
+            /* The client rejects a relay address that does not end in a slash. */
+            return picked && /^wss?:\/\//.test(picked) ? picked.replace(/\/?$/, "/") : null;
+        }
+
         function pickWisp() {
-            var list = [SITE_WISP].concat(SITE_WISP_FALLBACKS);
+            var mine = siteWispOverride();
+            var list = (mine ? [mine] : []).concat([SITE_WISP], SITE_WISP_FALLBACKS);
             return new Promise(function (resolve) {
                 var i = 0;
                 function tryNext() {
@@ -609,6 +691,17 @@
            register there and the site is opened from the repo instead. */
         var SITE_REPO = "https://ramiis324.github.io/phantom/";
         var SITES = {
+            tiktok: {
+                name: "TikTok",
+                url: "https://www.tiktok.com/",
+                /* Its pages, API and media are spread across the network's
+                   own domains, so keep the whole set in one place. */
+                hosts: [
+                    "tiktok.com", "tiktokv.com", "tiktokcdn.com",
+                    "tiktokcdn-us.com", "ttlivecdn.com", "ttvnw.net",
+                    "byteoversea.com", "ibytedtos.com", "ibyteimg.com"
+                ]
+            },
             krillion: {
                 name: "Krillion",
                 url: "https://krillion.io/",
@@ -622,6 +715,46 @@
                    poster stretched over the hero, which reads as blurry. Keep
                    the frame on its desktop layout and scale it to fit. */
                 minWidth: 900
+            },
+            espn: {
+                name: "ESPN",
+                url: "https://www.espn.com/",
+                /* Its own assets, plus what its sign-in and player open:
+                   WatchESPN playback and the Widevine licence run through
+                   bamgrid.com and the Disney streaming CDN, and sign-in
+                   hops to Disney OneID. */
+                hosts: [
+                    "espn.com", "espncdn.com", "espn.co.uk", "espn.net",
+                    "bamgrid.com", "dssott.com", "dssedge.com",
+                    "disney.com", "go.com"
+                ]
+            },
+            geforcenow: {
+                name: "GeForce Now",
+                /* The app lives under /mall/ - the bare domain answers 302
+                   to it, and a page booted at the bare domain resolves its
+                   own chunk and image URLs against the root instead, which
+                   CloudFront answers with 403. Start at the app's own base. */
+                url: "https://play.geforcenow.com/mall/",
+                /* The app, the streaming network it pulls games and video
+                   from, and the NVIDIA accounts its sign-in opens. */
+                hosts: [
+                    "geforcenow.com", "nvidia.com", "nvidiagrid.net",
+                    "nvgs.nvidia.com", "nvgs.nvidia.cn",
+                    /* Its account signs in with Google, so the hand-off to
+                       Google's own pages is allowed too: google.com for
+                       accounts.google.com and the account chooser,
+                       gstatic.com for the sign-in script, googleapis.com
+                       for the token exchange and googleusercontent.com for
+                       the avatar. Without these the sign-in hop reads as
+                       an unlisted site and the loader covers the frame. */
+                    "google.com", "gstatic.com", "googleapis.com",
+                    "googleusercontent.com"
+                ],
+                /* Its loading screen plays an IMA ad while it queues, so
+                   the ad networks are not answered with the blocker's
+                   empty 204 (see hostBlocked). */
+                allowAds: true
             },
             codzombies: {
                 name: "COD Zombies",
@@ -667,6 +800,11 @@
             "demdex.net", "everesttech.net", "adsrvr.org", "agkn.com"
         ];
         function hostBlocked(host) {
+            /* A site whose own loading screen waits on an ad keeps its ad
+               traffic. GeForce Now plays an IMA ad while it queues, and
+               answering that video with an empty reply leaves the queue
+               screen sitting at one position instead of moving. */
+            if (site && site.allowAds) return false;
             var h = String(host || "").toLowerCase();
             if (!h) return false;
             for (var i = 0; i < BLOCKED_HOSTS.length; i++) {
@@ -698,6 +836,872 @@
                 return request.apply(null, arguments);
             };
         }
+        /* Every proxied request passes through this transport, so a request
+           that fails or never answers can be named here, and a page that sits
+           at one position after loading has a body of evidence behind it. */
+        var netLogEntries = [];
+        var netLogSeen = {};
+        var netLogBtn = document.getElementById("net-log-btn");
+        var netLogPanel = document.getElementById("net-log");
+        var netLogBody = document.getElementById("net-log-body");
+        function netLogRender() {
+            var lines = [];
+            for (var i = 0; i < netLogEntries.length; i++) {
+                var entry = netLogEntries[i];
+                lines.push(entry.stamp + "  " + entry.text + (entry.count > 1 ? "  (x" + entry.count + ")" : ""));
+            }
+            if (netLogBody) netLogBody.textContent = lines.join("\n");
+            if (netLogBtn) netLogBtn.classList.add("has-log");
+        }
+        function netLog(line) {
+            var text = String(line);
+            /* The site's own telemetry rejects its own payloads with a 400 all
+               through a start; in a panel this small those would push the one
+               line that matters out of it. */
+            if (text.indexOf("events.telemetry.data.nvidia.com") !== -1) return;
+            var seen = netLogSeen[text];
+            if (seen) {
+                /* The same failed asset is asked for on every redraw, and the
+                   same start is refused on every retry: keep one line and
+                   count it, so a second attempt still shows. */
+                seen.count++;
+                netLogRender();
+                return;
+            }
+            var d = new Date();
+            var stamp = ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+            var entry = { stamp: stamp, text: text, count: 1 };
+            netLogEntries.unshift(entry);
+            if (netLogEntries.length > 80) delete netLogSeen[netLogEntries.pop().text];
+            netLogSeen[text] = entry;
+            netLogRender();
+        }
+        function netLogHost(url) {
+            try {
+                return String((url instanceof URL ? url.hostname : new URL(String(url)).hostname) || "");
+            } catch (e) { return String(url || ""); }
+        }
+        function netLogPath(url) {
+            try {
+                var u = url instanceof URL ? url : new URL(String(url));
+                var p = u.pathname || "/";
+                return p.length > 44 ? p.slice(0, 44) + "\u2026" : p;
+            } catch (e) { return ""; }
+        }
+        /* GeForce Now holds its place in the queue until the client has
+           watched the ad the queue screen asks for. Its player is Google's
+           IMA SDK, which renders the creative in its own frame and never
+           gets one through the proxy, so the ad never starts, the queue is
+           never released and the session request behind it is refused. The
+           SDK is replaced with one that finishes the ad straight away, which
+           is the same choice the site offers with "skip". */
+        var IMA_STUB = [
+            "(function () {",
+            "    if (window.google && google.ima) return;",
+            "    var noop = function () {};",
+            "    function bus() {",
+            "        var map = {};",
+            "        return {",
+            "            addEventListener: function (type, fn) { (map[type] = map[type] || []).push(fn); },",
+            "            removeEventListener: function (type, fn) {",
+            "                var list = map[type]; if (!list) return;",
+            "                var i = list.indexOf(fn); if (i >= 0) list.splice(i, 1);",
+            "            },",
+            "            emit: function (type, event) {",
+            "                var list = map[type] || [];",
+            "                for (var i = 0; i < list.length; i++) { try { list[i](event); } catch (e) {} }",
+            "            }",
+            "        };",
+            "    }",
+            "    var names = ['AD_BREAK_FETCH_ERROR','AD_BREAK_READY','AD_BUFFERING','AD_CAN_PLAY','AD_METADATA','AD_PROGRESS','ALL_ADS_COMPLETED','CLICK','COMPLETE','CONTENT_PAUSE_REQUESTED','CONTENT_RESUME_REQUESTED','DURATION_CHANGE','FIRST_QUARTILE','IMPRESSION','INTERACTION','LINEAR_CHANGED','LOADED','LOG','MIDPOINT','PAUSED','RESUMED','SKIPPABLE_STATE_CHANGED','SKIPPED','STARTED','THIRD_QUARTILE','USER_CLOSE','VIDEO_CLICKED','VIDEO_ENTERED_FULLSCREEN','VIDEO_EXITED_FULLSCREEN','VOLUME_CHANGED','VOLUME_MUTED'];",
+            "    var types = {};",
+            "    for (var n = 0; n < names.length; n++) types[names[n]] = names[n];",
+            "    var ima = {",
+            "        AdEvent: { Type: types },",
+            "        AdsManagerLoadedEvent: { Type: { ADS_MANAGER_LOADED: 'ADS_MANAGER_LOADED' } },",
+            "        AdErrorEvent: { Type: { AD_ERROR: 'AD_ERROR' } },",
+            "        AdDisplayContainer: function (container, video) {",
+            "            this.container = container; this.video = video; this.initialize = noop;",
+            "        },",
+            "        AdsRenderingSettings: function () {",
+            "            this.restoreCustomPlaybackStateOnAdBreakComplete = false; this.uiElements = [];",
+            "        },",
+            "        AdsRequest: function () { this.adTagUrl = ''; this.adsResponse = null; },",
+            "        ImaSdkSettings: function () {}",
+            "    };",
+            "    ima.AdsLoader = function () {",
+            "        var link = bus();",
+            "        var ad = {",
+            "            adId: 'phantom-no-ad', duration: 0,",
+            "            getAdId: function () { return 'phantom-no-ad'; },",
+            "            getDuration: function () { return 0; },",
+            "            getTitle: function () { return ''; },",
+            "            getContentType: function () { return 'video/mp4'; },",
+            "            getMediaUrl: function () { return ''; },",
+            "            isSkippable: function () { return false; },",
+            "            getSkipTimeOffset: function () { return 0; }",
+            "        };",
+            "        function manager() {",
+            "            return {",
+            "                init: noop, start: noop, pause: noop, resume: noop, destroy: noop,",
+            "                resize: noop, skip: noop, focus: noop, collapse: noop, setVolume: noop,",
+            "                getVolume: function () { return 0; },",
+            "                getCuePoints: function () { return []; },",
+            "                updateAdsRenderingSettings: noop,",
+            "                addEventListener: link.addEventListener,",
+            "                removeEventListener: link.removeEventListener",
+            "            };",
+            "        }",
+            "        this.addEventListener = link.addEventListener;",
+            "        this.removeEventListener = link.removeEventListener;",
+            "        this.getSettings = function () { return new ima.ImaSdkSettings(); };",
+            "        this.getVersion = function () { return '3.0.0-phantom'; };",
+            "        this.contentComplete = noop;",
+            "        this.destroy = noop;",
+            "        this.requestAds = function () {",
+            "            var ads = manager();",
+            "            link.emit('ADS_MANAGER_LOADED', {",
+            "                type: 'ADS_MANAGER_LOADED',",
+            "                getAdsManager: function () { return ads; },",
+            "                getAdsRenderingSettings: function () { return new ima.AdsRenderingSettings(); }",
+            "            });",
+            "            var steps = ['CONTENT_PAUSE_REQUESTED','LOADED','STARTED','IMPRESSION','FIRST_QUARTILE','MIDPOINT','THIRD_QUARTILE','COMPLETE','CONTENT_RESUME_REQUESTED','ALL_ADS_COMPLETED'];",
+            "            setTimeout(function () {",
+            "                for (var i = 0; i < steps.length; i++) {",
+            "                    link.emit(steps[i], { type: steps[i], ad: ad, getAd: function () { return ad; } });",
+            "                }",
+            "            }, 120);",
+            "        };",
+            "    };",
+            "    window.google = window.google || {};",
+            "    window.google.ima = ima;",
+            "})();"
+        ].join("\n");
+        function imaStubFor(url) {
+            try {
+                var u = url instanceof URL ? url : new URL(String(url));
+                if (u.hostname !== "imasdk.googleapis.com") return null;
+                if (u.pathname.indexOf("ima3") === -1) return null;
+                return {
+                    body: IMA_STUB,
+                    headers: [
+                        ["content-type", "application/javascript; charset=utf-8"],
+                        ["cache-control", "no-store"]
+                    ],
+                    status: 200,
+                    statusText: "OK"
+                };
+            } catch (e) { return null; }
+        }
+        /* The dialog only says the session did not start. The reply that
+           refused it says why, so the start of that reply goes in the log
+           too - the site answers a refusal with its reason in JSON. */
+        /* A session reply names its own state and error; those two fields
+           are the difference between "queued", "already running" and
+           "refused", which the dialog does not say. */
+        function netLogSessionDigest(text) {
+            try {
+                var data = JSON.parse(text);
+                var session = (data && data.session) || data || {};
+                var bits = [];
+                if (session.state) bits.push("state " + session.state);
+                if (session.sessionId) bits.push("id " + session.sessionId);
+                if (session.status !== undefined && session.status !== null) bits.push("status " + session.status);
+                if (session.errorCode !== undefined) bits.push("errorCode " + session.errorCode);
+                if (session.sessionAdsRequired !== undefined) bits.push("ads required " + session.sessionAdsRequired);
+                if (session.sessionControlInfo && session.sessionControlInfo.ip) {
+                    bits.push("ip " + session.sessionControlInfo.ip);
+                }
+                if (session.sessionAds) bits.push("ads " + JSON.stringify(session.sessionAds).slice(0, 80));
+                /* The service's own verdict: 1 is success, anything else is a
+                   named refusal (the description says which). */
+                var asked = data && data.requestStatus;
+                if (asked) {
+                    bits.push("request " + asked.statusCode + " " + (asked.statusDescription || "") +
+                        (asked.unifiedErrorCode ? " " + asked.unifiedErrorCode : ""));
+                }
+                var others = data && data.otherUserSessions;
+                if (others && others.length) bits.push("other sessions " + others.length);
+                var err = session.error || (data && data.error);
+                if (err) bits.push("error " + JSON.stringify(err).slice(0, 120));
+                if (bits.length) netLog("  reply  " + bits.join(" | "));
+            } catch (e) {}
+        }
+        function netLogReply(where, res, limit, digest, keep) {
+            var body = res && res.body;
+            var cap = limit || 180;
+            function show(text) {
+                text = String(text || "").replace(/\s+/g, " ").trim();
+                /* An empty body is still a refusal, and the gate has to count
+                   it, so this runs before the early return. */
+                if (keep) { try { keep(text); } catch (e) {} }
+                if (!text) return;
+                if (digest) netLogSessionDigest(text);
+                if (text.length <= cap) { netLog("  " + where + "  \u2192 " + text); return; }
+                /* A long reply keeps its reason at the end as often as the
+                   start, so both ends are worth having. */
+                netLog("  " + where + "  \u2192 " + text.slice(0, cap) + "\u2026");
+                netLog("  " + where + "  \u2026 " + text.slice(-cap));
+            }
+            try {
+                if (typeof body === "string") { show(body); return; }
+                if (body && typeof body.getReader === "function") {
+                    /* tee() locks the stream it is called on, so the branch
+                       the page needs goes back on the response before any of
+                       this reads the other one. */
+                    var branches = body.tee();
+                    res.body = branches[0];
+                    var reader = branches[1].getReader();
+                    var text = "";
+                    var want = digest ? 60000 : cap * 2.2;
+                    function more() {
+                        reader.read().then(function (chunk) {
+                            if (chunk && chunk.value) text += new TextDecoder().decode(chunk.value);
+                            if (chunk && !chunk.done && text.length < want) { more(); return; }
+                            show(text);
+                            try { reader.cancel(); } catch (e) {}
+                        }, function () { show(text); });
+                    }
+                    more();
+                    return;
+                }
+                if (body && typeof body.text === "function") body.text().then(show, function () {});
+            } catch (e) {}
+        }
+        /* A start that is accepted still names its session and whether an ad
+           is owed. Only the first chunk is read, because a queued start's
+           reply keeps streaming while the position moves. */
+        function netLogSessionPeek(res) {
+            var body = res && res.body;
+            try {
+                if (typeof body === "string") { netLogSessionDigest(body); return; }
+                if (body && typeof body.getReader === "function") {
+                    /* The page keeps one branch; this reads the other. */
+                    var branches = body.tee();
+                    res.body = branches[0];
+                    var reader = branches[1].getReader();
+                    reader.read().then(function (chunk) {
+                        if (chunk && chunk.value) netLogSessionDigest(new TextDecoder().decode(chunk.value));
+                        try { reader.cancel(); } catch (e) {}
+                    }, function () {});
+                }
+            } catch (e) {}
+        }
+        /* What a refused session request carried is half of why it was
+           refused: the site sends a different body for a start, a resume and
+           a queue poll. */
+        function netLogSent(body) {
+            try {
+                var text = "";
+                if (typeof body === "string") text = body;
+                else if (body && typeof body.byteLength === "number" && body.byteLength) {
+                    text = new TextDecoder().decode(new Uint8Array(body));
+                }
+                text = String(text || "").replace(/\s+/g, " ").trim();
+                if (!text) return;
+                if (text.length > 400) text = text.slice(0, 400) + "\u2026";
+                netLog("  sent  " + text);
+            } catch (e) {}
+        }
+        /* The transport hands headers over as a pair array or as a Headers
+           object depending on which side built them; one shape covers all. */
+        function headerPairs(headers) {
+            var list = [];
+            try {
+                if (headers && typeof headers.forEach === "function" && !Array.isArray(headers)) {
+                    headers.forEach(function (value, key) { list.push([String(key), String(value)]); });
+                } else {
+                    var given = headers || [];
+                    for (var i = 0; i < given.length; i++) {
+                        var pair = given[i] || [];
+                        list.push([String(pair[0]), String(pair[1])]);
+                    }
+                }
+            } catch (e) {}
+            return list;
+        }
+        /* Whether the request carried what the refused API checks for; the
+           token and cookies are only counted, never copied into the log. */
+        function netLogHeaders(headers) {
+            try {
+                var pairs = headerPairs(headers);
+                var keep = ["origin", "referer", "content-type", "authorization",
+                    "nv-client-type", "nv-client-streamer", "nv-browser-type",
+                    "cookie", "sec-fetch-site"];
+                var out = [];
+                for (var i = 0; i < pairs.length; i++) {
+                    var pair = pairs[i] || [];
+                    var name = String(pair[0] || "").toLowerCase();
+                    var value = String(pair[1] || "");
+                    if (keep.indexOf(name) === -1) continue;
+                    if (name === "authorization" || name === "cookie") {
+                        out.push(name + ": " + (value ? "yes, " + value.length + " chars" : "none"));
+                        continue;
+                    }
+                    if (value.length > 90) value = value.slice(0, 90) + "\u2026";
+                    out.push(name + ": " + value);
+                }
+                if (!out.length) return;
+                netLog("  headers  " + out.join(" | "));
+            } catch (e) {}
+        }
+        /* Session control calls answer with JSON, and the site maps a refused
+           one to a code it shows as "there was a problem starting your
+           session". Their order is the whole story of a start. */
+        function netLogIsSession(url) {
+            try {
+                var u = url instanceof URL ? url : new URL(String(url));
+                if (String(u.hostname).indexOf("nvidiagrid.net") === -1) return false;
+                return (u.pathname || "").indexOf("/v2/session") === 0;
+            } catch (e) { return false; }
+        }
+        function netLogFull(url) {
+            var text = String(url || "");
+            return text.length > 150 ? text.slice(0, 150) + "\u2026" : text;
+        }
+        /* A session request answered with a page instead of JSON is what the
+           site reports as "invalid server response" (0x1F8): it parses the
+           reply first, so a healthy status hides the mix-up. Only writes are
+           checked here - the pages themselves are pages. */
+        function netLogReplyIsPage(where, method, res) {
+            if (!res || res.status >= 400) return;
+            if (String(method || "").toUpperCase() !== "POST") return;
+            var type = "";
+            var list = headerPairs(res.headers);
+            for (var i = 0; i < list.length; i++) {
+                if (String(list[i][0]).toLowerCase() === "content-type") type = String(list[i][1]);
+            }
+            if (!/html|xml/i.test(type)) return;
+            netLog("\u2715 " + res.status + "  " + where + "  answered with " +
+                (/xml/i.test(type) ? "an XML error" : "a page") + ", not a session reply");
+        }
+        /* Whether a stream could start here at all: the streamer needs a
+           secure page and WebRTC, and refuses a browser that decodes the
+           video in software. That refusal arrives as the same generic
+           session error, so the pieces are named once, up front. */
+        function logStreamSupport() {
+            var missing = [];
+            if (!window.isSecureContext) missing.push("a secure address");
+            if (typeof RTCPeerConnection !== "function") missing.push("WebRTC");
+            var renderer = "";
+            try {
+                var gl = document.createElement("canvas").getContext("webgl");
+                var info = gl && gl.getExtension("WEBGL_debug_renderer_info");
+                if (info) renderer = String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL) || "");
+                else if (gl) renderer = String(gl.getParameter(gl.RENDERER) || "");
+            } catch (e) {}
+            if (!renderer) missing.push("graphics");
+            if (missing.length) {
+                netLog("\u2715 a stream cannot start here: no " + missing.join(", "));
+                return;
+            }
+            netLog("\u2713 page ready to stream, graphics: " + renderer);
+            if (!navigator.mediaCapabilities || !navigator.mediaCapabilities.decodingInfo) return;
+            navigator.mediaCapabilities.decodingInfo({
+                type: "file",
+                video: {
+                    contentType: "video/mp4; codecs=\"avc1.42E01E\"",
+                    width: 1920, height: 1080, bitrate: 8000000, framerate: 60
+                }
+            }).then(function (support) {
+                netLog(support.powerEfficient
+                    ? "\u2713 video is decoded on the GPU"
+                    : "\u2715 video is decoded in software, which the site refuses to stream");
+            }, function () {});
+        }
+        /* CloudFront serves this app only under /mall/: a file the app asks
+           for at the domain root answers 403 AccessDenied even though the
+           same file one level down is served (its fonts and the streamer's
+           background do exactly that). Ask the /mall/ path once instead -
+           only for reads, so a start is never sent twice. */
+        function mallFallback(url, method) {
+            try {
+                if (String(method || "GET").toUpperCase() !== "GET") return null;
+                var u = url instanceof URL ? url : new URL(String(url));
+                if (u.hostname !== "play.geforcenow.com") return null;
+                if ((u.pathname || "").indexOf("/mall/") === 0) return null;
+                var alt = new URL(u.href);
+                alt.pathname = "/mall" + alt.pathname;
+                return alt;
+            } catch (e) { return null; }
+        }
+        /* NVIDIA counts the starts it is asked for and stops answering once a
+           few of them fail, so an app that retries on its own can lock the
+           account out of playing for minutes. These keep that count down: one
+           start in flight at a time, a pause after a refusal, and the wait the
+           service itself asks for. Nothing here invents a reply - a press is
+           sent once, made to wait, or answered with NVIDIA's own last words,
+           so the app never sees an error this loader made up. */
+        var startGate = {
+            inFlight: {},
+            sent: 0,
+            holdUntil: 0,
+            holdWhy: "",
+            lastStatus: 0,
+            lastText: "",
+            lastKey: "",
+            replyDone: null,
+            replyDoneResolve: 0,
+            ticket: 0,
+            refusals: 0
+        };
+        var START_PAUSE = 4;         /* seconds after a second refusal in a row */
+        var START_LIMIT_PAUSE = 180; /* seconds when the service names a limit */
+        var START_MAX_PAUSE = 600;   /* never hold longer than this */
+        var START_MAX_STORED = 1200; /* and never trust a stored wait beyond it */
+        var START_STALL = 12000;     /* not coming back before the app gives up */
+        /* The app gives a session request 13 seconds before it times out and
+           retries, so a held press must be answered well inside that: this is
+           how long the app is left loading before the answer goes in. */
+        var START_DEFER = 5;
+        /* The wait belongs to the site that earned it: the loader carries
+           every site, and an NVIDIA cooldown must not follow anyone home. */
+        function startHoldKey() {
+            var name = "";
+            try { name = new URLSearchParams(location.search).get("s") || ""; } catch (e) {}
+            return "phantom-start-hold:" + (name || "default");
+        }
+        var startNoteTimer = 0;
+
+        /* The start itself is the bare /v2/session write. Everything after it
+           carries the session id and is not what the service counts. */
+        function isStartCall(url, method) {
+            if (String(method || "GET").toUpperCase() !== "POST") return false;
+            try {
+                var u = url instanceof URL ? url : new URL(String(url));
+                if (String(u.hostname).indexOf("nvidiagrid.net") === -1) return false;
+                return (u.pathname || "") === "/v2/session";
+            } catch (e) { return false; }
+        }
+        /* The app also opens a session that names no game (its connectivity
+           test). That one is not a launch, and holding it back only makes the
+           page load with an error, so it is left alone. */
+        function isTestStart(body) {
+            try {
+                var text = "";
+                if (typeof body === "string") text = body;
+                else if (body && typeof body.byteLength === "number" && body.byteLength) {
+                    text = new TextDecoder().decode(new Uint8Array(body));
+                }
+                if (!text) return false;
+                var data = JSON.parse(text);
+                var asked = (data && data.sessionRequestData) || data || {};
+                return asked.appId !== undefined && asked.appId !== null && Number(asked.appId) === 0;
+            } catch (e) { return false; }
+        }
+        function startWaitSeconds() {
+            return Math.max(0, Math.ceil((startGate.holdUntil - Date.now()) / 1000));
+        }
+        function hideStartNote() {
+            if (startNoteTimer) { clearInterval(startNoteTimer); startNoteTimer = 0; }
+            var note = document.getElementById("attempts-note");
+            if (note) note.hidden = true;
+            try { localStorage.removeItem(startHoldKey()); } catch (e) {}
+        }
+        function startNote(lead) {
+            var note = document.getElementById("attempts-note");
+            if (!note) return;
+            note.hidden = false;
+            if (startNoteTimer) { clearInterval(startNoteTimer); startNoteTimer = 0; }
+            /* A message with no clock behind it stays put. */
+            if (startWaitSeconds() <= 0) { note.textContent = lead; return; }
+            var clock = function (secs) {
+                return Math.floor(secs / 60) + ":" + ("0" + (secs % 60)).slice(-2);
+            };
+            /* The time is there from the first frame, not half a second in. */
+            note.textContent = lead + " " + clock(startWaitSeconds());
+            startNoteTimer = setInterval(function () {
+                var left = startWaitSeconds();
+                if (left <= 0) { hideStartNote(); return; }
+                note.textContent = lead + " " + clock(left);
+            }, 500);
+        }
+        /* One wording for the same wait, wherever it is shown. */
+        function showStartWait() {
+            startNote((startGate.holdWhy || "NVIDIA is limiting start attempts") + " \u2014 next try in");
+        }
+        /* NVIDIA's own last refusal, word for word. This is the only refusal
+           the gate hands back: the app already knows how to show it, while a
+           reply made up here is what turns a wait into an instant error. */
+        function startReplayReply() {
+            var text = safeSessionReply(startGate.lastText);
+            if (!text) return null;
+            var left = Math.max(1, startWaitSeconds() || 1);
+            var bytes = new TextEncoder().encode(text);
+            return {
+                body: new ReadableStream({
+                    start: function (c) { c.enqueue(bytes); c.close(); }
+                }),
+                headers: [["content-type", "application/json"], ["retry-after", String(left)]],
+                status: startGate.lastStatus || 429,
+                statusText: "held back"
+            };
+        }
+        function startAccepted() {
+            startGate.sent = 0;
+            startGate.refusals = 0;
+            startGate.holdUntil = 0;
+            startGate.lastText = "";
+            startGate.lastStatus = 0;
+            startGate.lastKey = "";
+            if (startGate.replyDoneResolve) {
+                startGate.replyDoneResolve();
+                startGate.replyDoneResolve = 0;
+            }
+            hideStartNote();
+        }
+        /* The refusal a start that was already out got, once its body has
+           been read. A press that lands in that gap shares it instead of
+           spending an attempt of its own. */
+        function startSharedRefusal(key) {
+            if (startGate.lastKey !== key) return Promise.resolve(null);
+            if (startGate.lastText) return Promise.resolve(startReplayReply());
+            var read = startGate.replyDone || Promise.resolve();
+            var cap = new Promise(function (ok) { setTimeout(ok, 2500); });
+            return Promise.race([read, cap]).then(function () {
+                if (startGate.lastText) return startReplayReply();
+                /* The body never turned into a reply; stop waiting on it. */
+                startGate.replyDoneResolve = 0;
+                return null;
+            });
+        }
+        /* A replay has to be a reply the app can parse. Anything else is the
+           "invalid server response" the network path used to produce. */
+        function safeSessionReply(text) {
+            var body = String(text || "").slice(0, 60000);
+            try { JSON.parse(body); return body; } catch (e) { return ""; }
+        }
+        /* A limit outlives the page: reloading to try again is the first thing
+           anyone does, and it must not look like a fresh allowance. */
+        function saveStartHold() {
+            try {
+                localStorage.setItem(startHoldKey(), JSON.stringify({
+                    until: startGate.holdUntil,
+                    why: startGate.holdWhy,
+                    status: startGate.lastStatus,
+                    text: startGate.lastText
+                }));
+            } catch (e) {}
+        }
+        function loadStartHold() {
+            try {
+                var raw = localStorage.getItem(startHoldKey());
+                if (!raw) return;
+                var data = JSON.parse(raw);
+                if (!data || !(data.until > Date.now())) {
+                    localStorage.removeItem(startHoldKey());
+                    return;
+                }
+                /* A wait longer than this is a clock or a header gone wrong,
+                   and a wait nobody can clear is worse than none. */
+                startGate.holdUntil = Math.min(data.until, Date.now() + START_MAX_STORED * 1000);
+                startGate.holdWhy = data.why || "NVIDIA is limiting start attempts";
+                /* A press held in this page must replay the refusal the last
+                   page got, not a stand-in the app has never seen. */
+                startGate.lastText = safeSessionReply(data.text);
+                /* A stored wait that came from a session conflict is not a
+                   wait at all; drop it instead of blocking the page. */
+                if (/SESSION_LIMIT/i.test(startGate.lastText)) {
+                    startGate.holdUntil = 0;
+                    startGate.holdWhy = "";
+                    startGate.lastText = "";
+                    localStorage.removeItem(startHoldKey());
+                    netLog("\u2715 a stored wait that came from a session conflict was dropped");
+                    return;
+                }
+                startGate.lastStatus = data.status || 429;
+                showStartWait();
+                netLog("\u23f8 still waiting out a limit from before this reload");
+            } catch (e) {}
+        }
+        /* How long the service wants to be left alone: it says so in the
+           header when it is a rate limit, and in words in the body when it is
+           a session already holding the seat. */
+        function startRefused(res, text, key) {
+            /* A press that arrived while this refusal was being read is
+               waiting on this. */
+            var arrived = startGate.replyDoneResolve;
+            startGate.replyDoneResolve = 0;
+            if (arrived) arrived();
+            var body = String(text || "");
+            var parsed = null;
+            try { parsed = JSON.parse(body); } catch (e) {}
+            /* Only the service's own JSON counts as a verdict. An edge cache
+               answering 429 with a page is somebody else's limit, and a 600 s
+               NVIDIA wait invented from it would be a lockout of our own. */
+            var verdict = !!(parsed && (parsed.requestStatus || parsed.session));
+            var secs = 0;
+            if (verdict) {
+                var list = headerPairs(res && res.headers);
+                for (var i = 0; i < list.length; i++) {
+                    if (String(list[i][0]).toLowerCase() === "retry-after") {
+                        secs = parseInt(list[i][1], 10) || 0;
+                    }
+                }
+                if (!secs && res && res.status === 429) secs = START_LIMIT_PAUSE;
+                if (!secs && /TOO_MANY|RATE_?LIMIT|LIMIT_REACHED/i.test(body)) {
+                    secs = START_LIMIT_PAUSE;
+                }
+            }
+            if (secs > START_MAX_PAUSE) secs = START_MAX_PAUSE;
+            startGate.refusals++;
+            startGate.lastStatus = (res && res.status) || 429;
+            startGate.lastText = safeSessionReply(text);
+            startGate.lastKey = key || "";
+            /* Another session already holds the seat. That is not a rate
+               limit: waiting will not free it, and the app has its own
+               resume-or-end answer to show. */
+            var seated = /SESSION_LIMIT/i.test(body) ||
+                !!(parsed && parsed.requestStatus && parsed.requestStatus.statusCode === 11);
+            if (seated) {
+                netLog("\u2715 another session is still open \u2014 resume or end it; waiting will not free it");
+                return;
+            }
+            /* One refusal can be a blip, and the app's own retry deserves to
+               go out; the second one is the press that burns the budget. */
+            var wait = secs || (startGate.refusals >= 2 ? START_PAUSE : 0);
+            if (!wait) {
+                netLog("\u2715 start refused " + startGate.refusals + " time(s), no pause yet");
+                return;
+            }
+            startGate.holdUntil = Date.now() + wait * 1000;
+            startGate.holdWhy = secs
+                ? "NVIDIA is limiting start attempts"
+                : "The last start was refused";
+            netLog("\u23f8 pausing " + wait + "s before another start" +
+                (secs ? " (the service asked for it)" : ""));
+            if (secs) saveStartHold();
+            showStartWait();
+        }
+        /* One way out of a wait, so a wrong header can never lock the page. */
+        function clearStartHold() {
+            startGate.holdUntil = 0;
+            startGate.lastText = "";
+            startGate.lastStatus = 0;
+            startGate.lastKey = "";
+            startGate.holdWhy = "";
+            netLog("wait cleared by hand; the next press asks NVIDIA again");
+            hideStartNote();
+        }
+        var attemptsNote = document.getElementById("attempts-note");
+        if (attemptsNote) {
+            attemptsNote.title = "Click to clear the wait";
+            attemptsNote.addEventListener("click", clearStartHold);
+        }
+        function watchNetwork(transport) {
+            var request = transport.request.bind(transport);
+            transport.request = function (url, method, body, headers) {
+                var stub = imaStubFor(url);
+                if (stub) {
+                    netLog("\u2713 ad player replaced, the ad counts as watched");
+                    return Promise.resolve(stub);
+                }
+                var sessionCall = netLogIsSession(url);
+                var startCall = isStartCall(url, method) && !isTestStart(body);
+                var startKey = startCall ? String(url && url.href ? url.href : url) : "";
+                var where = String(method || "GET") + " " + netLogHost(url) + netLogPath(url);
+                /* The transport's own arguments, passed on untouched; a press
+                   that has to wait reuses this exact call later. */
+                var asking = Array.prototype.slice.call(arguments);
+
+                /* A start is the only call NVIDIA counts, so it is the only
+                   one held, paused, or answered from the service's own last
+                   refusal. It never makes up a reply of its own. */
+                function sendStart(deferred) {
+                    var pending = startGate.inFlight[startKey];
+                    /* Answered separately: two readers on one stream is how a
+                       reply turns into a parse error. */
+                    if (!deferred && pending && Date.now() - pending.at < START_STALL) {
+                        netLog("\u2261 that same start is still out, so this press waits for it");
+                        return pending.promise.then(function () {
+                            return startSharedRefusal(startKey);
+                        }, function () {
+                            return null;
+                        }).then(function (shared) {
+                            /* NVIDIA's own refusal is handed on rather than
+                               spending a second attempt. */
+                            return shared || sendStart();
+                        });
+                    }
+                    /* A refusal for this very start is still being read: a
+                       press in that gap is answered from it, not sent again.
+                       replyDoneResolve is cleared once the body is in, so this
+                       only covers the gap - not every press after it. */
+                    if (!deferred && !startGate.lastText && startGate.lastKey === startKey && startGate.replyDoneResolve) {
+                        return startSharedRefusal(startKey).then(function (shared) {
+                            return shared || sendStart();
+                        });
+                    }
+                    /* A relay that never answers must not look busy forever. */
+                    delete startGate.inFlight[startKey];
+                    var left = startWaitSeconds();
+                    if (left > 0 && !deferred) {
+                        /* The app is kept in its own loading state either way:
+                           an error that appears before anything has loaded is
+                           what made a wait look like a broken start. */
+                        var replay = startReplayReply();
+                        var wait = Math.min(left, START_DEFER);
+                        netLog("\u23f8 holding this press for " + wait + "s, no attempt spent");
+                        showStartWait();
+                        /* Registered while it waits, so a second press rides
+                           this one out instead of queueing a start of its own. */
+                        var waiting = new Promise(function (ok) {
+                            setTimeout(ok, wait * 1000 + 50);
+                        }).then(function () {
+                            if (startGate.inFlight[startKey] === waitEntry) delete startGate.inFlight[startKey];
+                            /* Still waiting: answer with the service's own last
+                               refusal, which is what it would say right now. */
+                            if (startWaitSeconds() > 0 && replay) {
+                                netLog("\u23f8 NVIDIA is still limiting starts; answering with its own last reply");
+                                /* Named, so a press waiting on this one shares
+                                   the same answer instead of asking again. */
+                                if (!startGate.lastKey) startGate.lastKey = startKey;
+                                return replay;
+                            }
+                            return sendStart(true);
+                        });
+                        var waitEntry = { at: Date.now(), promise: waiting };
+                        startGate.inFlight[startKey] = waitEntry;
+                        var wake = function () {
+                            if (startGate.inFlight[startKey] === waitEntry) delete startGate.inFlight[startKey];
+                        };
+                        waiting.then(wake, wake);
+                        return waiting;
+                    }
+                    if (left > 0) {
+                        /* Longer than the app can stay loading, and nothing
+                           authentic to replay: ask rather than hang forever. */
+                        netLog("\u23f8 the wait is longer than a press can stay loading, asking anyway");
+                    }
+                    startGate.sent++;
+                    /* Each start gets a number: a very late answer from an
+                       attempt already given up on must not rewrite the state
+                       a newer one owns. */
+                    startGate.ticket++;
+                    netLog("\u25b6 start attempt " + startGate.sent);
+                    var out = ask(startGate.ticket);
+                    var entry = { at: Date.now(), promise: out };
+                    startGate.inFlight[startKey] = entry;
+                    var done = function () {
+                        if (startGate.inFlight[startKey] === entry) delete startGate.inFlight[startKey];
+                    };
+                    out.then(done, done);
+                    return out;
+                }
+
+                function ask(ticket) {
+                    var started = Date.now();
+                    var notice = setTimeout(function () {
+                        netLog("\u2026 no reply after " + Math.round((Date.now() - started) / 1000) + "s  " + where);
+                    }, 6000);
+                    var sent = request.apply(null, asking);
+                    return sent.then(function (res) {
+                        clearTimeout(notice);
+                        var alt = res && res.status === 403 ? mallFallback(url, method) : null;
+                        if (alt) {
+                            netLog("\u21ba " + netLogPath(url) + " is under /mall/, asking there");
+                            var retryArgs = asking.slice();
+                            retryArgs[0] = alt;
+                            return request.apply(null, retryArgs).then(function (retried) {
+                                if (!retried || retried.status >= 400) {
+                                    netLog("\u2715 " + (retried ? retried.status : "?") + "  " + where + "  " + netLogFull(url));
+                                    if (retried) netLogReply(where, retried, 180, false);
+                                }
+                                return retried || res;
+                            }, function () {
+                                netLog("\u2715 failed  " + where + "  " + netLogFull(url));
+                                return res;
+                            });
+                        }
+                        if (res && res.status >= 400) {
+                            netLog("\u2715 " + res.status + "  " + where + "  " + netLogFull(url));
+                            if (startCall && ticket === startGate.ticket) {
+                                /* Recorded as the reply lands, before its body
+                                   has been read, so a press in that gap shares
+                                   this refusal instead of sending a second
+                                   start. */
+                                startGate.lastKey = startKey;
+                                startGate.lastStatus = res.status;
+                                startGate.lastText = "";
+                                startGate.replyDone = new Promise(function (ok) {
+                                    startGate.replyDoneResolve = ok;
+                                });
+                            }
+                            if (sessionCall) {
+                                netLogSent(body);
+                                netLogHeaders(asking[3]);
+                                /* A refused start is the moment the panel is
+                                   worth showing without being asked for. */
+                                if (netLogPanel) netLogPanel.hidden = false;
+                            }
+                            netLogReply(where, res, sessionCall ? 4000 : 180, sessionCall,
+                                startCall ? function (text) {
+                                    /* A newer attempt already owns the state. */
+                                    if (ticket === startGate.ticket) startRefused(res, text, startKey);
+                                } : null);
+                        } else if (sessionCall) {
+                            netLog("\u2713 " + res.status + "  " + where);
+                            if (startCall && ticket === startGate.ticket) startAccepted();
+                            netLogSessionPeek(res);
+                        } else {
+                            netLogReplyIsPage(where, method, res);
+                        }
+                        return res;
+                    }, function (err) {
+                        clearTimeout(notice);
+                        /* A dead relay is not an attempt NVIDIA saw, so it is
+                           not counted as one. */
+                        if (startCall && ticket === startGate.ticket) startGate.sent = Math.max(0, startGate.sent - 1);
+                        netLog("\u2715 failed  " + where + "  " + ((err && err.message) || err));
+                        throw err;
+                    });
+                }
+
+                return startCall ? sendStart() : ask();
+            };
+            if (typeof transport.connect !== "function") return;
+            var connect = transport.connect.bind(transport);
+            transport.connect = function (url, protocols, requestHeaders, onopen, onmessage, onclose, onerror) {
+                var where = "WS " + netLogHost(url) + netLogPath(url);
+                return connect(url, protocols, requestHeaders, function () {
+                    netLog("\u2713 opened  " + where);
+                    if (onopen) onopen.apply(null, arguments);
+                }, onmessage, function (code, reason) {
+                    netLog("\u2715 closed " + where + "  " + code + (reason ? " " + reason : ""));
+                    if (onclose) onclose.apply(null, arguments);
+                }, function () {
+                    netLog("\u2715 dropped  " + where);
+                    if (onerror) onerror.apply(null, arguments);
+                });
+            };
+        }
+        if (netLogBtn && netLogPanel) {
+            netLogBtn.addEventListener("click", function () {
+                netLogPanel.hidden = !netLogPanel.hidden;
+            });
+            var netLogClear = document.getElementById("net-log-clear");
+            if (netLogClear) netLogClear.addEventListener("click", function () {
+                netLogEntries = [];
+                netLogSeen = {};
+                if (netLogBody) netLogBody.textContent = "";
+                netLogBtn.classList.remove("has-log");
+            });
+        }
+        window.addEventListener("error", function (e) {
+            netLog("\u2715 script  " + ((e && e.message) || "error"));
+        });
+        window.addEventListener("unhandledrejection", function (e) {
+            var r = e && e.reason;
+            netLog("\u2715 promise  " + ((r && r.message) || r));
+        });
+        /* The worker's own addresses start at this shell, not at the site, so
+           its session request lands on the shell's 404 instead of the site.
+           The worker cannot be answered from here; naming the address is
+           what says which request went to the wrong origin. */
+        window.addEventListener("message", function (e) {
+            if (!e.data || !e.data.phantomStrayRequest) return;
+            netLog("\u2715 a worker asked this shell for " + netLogFull(e.data.phantomStrayRequest));
+        });
         var siteKey = (new URLSearchParams(location.search)).get("s") || "krillion";
         var site = SITES[siteKey];
         var siteController = null;
@@ -893,6 +1897,9 @@
                 var mod = await import("./libcurl/index.js");
                 var transport = new mod.default({ wisp: await pickWisp() });
                 blockTrackers(transport);
+                watchNetwork(transport);
+                loadStartHold();
+                if (siteKey === "geforcenow") logStreamSupport();
                 await transport.init();
                 siteController = new $scramjetController.Controller({
                     serviceworker: sw,
@@ -907,7 +1914,10 @@
                 await siteController.ready;
                 siteFrame = siteController.createFrame();
                 siteFrame.element.id = "site-frame";
-                siteFrame.element.setAttribute("allow", "fullscreen; autoplay; clipboard-write");
+                /* encrypted-media lets a live stream play through DRM (ESPN's
+                   player uses Widevine), and PiP plus a wake lock keep a game
+                   running when it is popped out or watched for a while. */
+                siteFrame.element.setAttribute("allow", "fullscreen; autoplay; encrypted-media; picture-in-picture; screen-wake-lock; clipboard-write");
                 siteFrame.element.setAttribute("allowfullscreen", "");
                 document.getElementById("site-stage").appendChild(siteFrame.element);
                 fitSiteFrame();
@@ -934,7 +1944,7 @@
             if (siteFrame && siteFrame.element) return;
             var frame = document.createElement("iframe");
             frame.id = "site-frame";
-            frame.setAttribute("allow", "fullscreen; autoplay; clipboard-write");
+            frame.setAttribute("allow", "fullscreen; autoplay; encrypted-media; picture-in-picture; screen-wake-lock; clipboard-write");
             frame.setAttribute("allowfullscreen", "");
             frame.src = SITE_REPO + "sitehost.html?s=" + encodeURIComponent(siteKey);
             /* The frame is another origin, so its own load event only means

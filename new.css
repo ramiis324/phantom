@@ -48,7 +48,10 @@ html body textarea {
 }
 
 /* Page views */
-main { box-sizing: border-box; }
+/* overflow-x: clip lets the tab slide in without a horizontal
+   scrollbar. Unlike hidden it does not make main a scroll container,
+   so sticky rows inside a view keep working. */
+main { box-sizing: border-box; overflow-x: clip; }
 
 main .view {
   display: none;
@@ -59,7 +62,30 @@ main .view {
   gap: 16px;
 }
 
-main .view.active { display: flex; }
+/* A tab change slides the page in from the side the tab came from
+   (goView sets data-tab-dir on body), so a step right enters from the
+   right. Only the `from` frame is written, so the landing frame is the
+   page's own styles and nothing is left applied once it ends. */
+@keyframes view-slide-next {
+  from { opacity: 0; transform: translateX(28px); }
+}
+@keyframes view-slide-prev {
+  from { opacity: 0; transform: translateX(-28px); }
+}
+@keyframes view-fade {
+  from { opacity: 0; }
+}
+
+main .view.active {
+  display: flex;
+  animation: view-slide-next 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+body[data-tab-dir="prev"] main .view.active { animation-name: view-slide-prev; }
+body[data-tab-dir="here"] main .view.active { animation-name: view-fade; }
+
+@media (prefers-reduced-motion: reduce) {
+  main .view.active { animation: none; }
+}
 
 /* ============================================================
    Floating bottom dock (replaces the left sidebar)
@@ -6240,6 +6266,85 @@ body.theme-day .brw-card:hover { background: #f6f7f9; }
   width: 46px;
   height: 36px;
   border-radius: 6px;
+}
+/* ESPN: SF Sports Night by ShyFoundry is the face ESPN's wordmark is
+   usually rebuilt with (free for personal use). Its Regular cut is
+   already the slanted one, so no italic is synthesised on top. */
+@font-face {
+  font-family: "SF Sports Night";
+  src: url("sf-sports-night.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+.brw-name-espn {
+  font-family: "SF Sports Night", "Inter", system-ui, sans-serif;
+  font-weight: 400;
+  font-style: normal;
+  font-size: 48px;
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+/* TikTok: its own TikTok Sans, open-licensed and served by Google Fonts,
+   sets the name. The wordmark is heavy and tightly tracked, so the cut
+   sits a little smaller than the other food names to read the same size. */
+.brw-name-tiktok {
+  font-family: "TikTok Sans", "Inter", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 42px;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  text-transform: none;
+  white-space: nowrap;
+}
+/* Its mark is the app icon: a note on a black tile, smooth rather than
+   pixel-scaled, and dark enough to keep its own corners. */
+.brw-card-tiktok .brw-logo img {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  image-rendering: auto;
+}
+/* Its mark is a square red lockup on a white tile, so it keeps the smooth
+   scaling the pixel-logos opt out of. */
+.brw-card-espn .brw-logo img {
+  width: 38px;
+  height: 38px;
+  border-radius: 6px;
+  image-rendering: auto;
+}
+/* GeForce NOW: NVIDIA Sans is the face the service ships with since its 2022
+   rebrand, but it is NVIDIA's own and not distributed as a webfont, so Chakra
+   Petch, a squared tech grotesque, carries the name until a licensed
+   nvidia-sans.woff2 is dropped in and its @font-face added here. The lockup
+   sets GeForce over NOW, so the name stacks in two lines instead of running
+   across the card. */
+.brw-name-geforce-now {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  font-family: "NVIDIA Sans", "Chakra Petch", "Inter", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 27px;
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  white-space: nowrap;
+}
+.brw-name-geforce-now .brw-name-now {
+  font-size: 25px;
+  letter-spacing: 0.12em;
+}
+/* Its mark is the green eye tile: smooth rather than pixel-scaled, and dark
+   enough to keep its own corners on the card. */
+.brw-card-geforce-now .brw-logo img {
+  width: 38px;
+  height: 38px;
+  border-radius: 6px;
+  image-rendering: auto;
 }
 /* ============================================================
    POLISH PASS

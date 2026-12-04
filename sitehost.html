@@ -66,8 +66,32 @@
             ];
             /* First relay that completes a Wisp handshake wins; the list keeps
                working when a public relay disappears. */
+            /* A relay of your own sends a proxied page out from its own
+               address instead of the public relay everyone on this build
+               shares. That shared address is why a site like TikTok reads a
+               first sign-in as "maximum attempts reached": the limit counts
+               everyone else's tries from the same place. Pass ?wisp= once and
+               it is kept for later loads on this browser; ?wisp=default goes
+               back to the public one. */
+            var WISP_KEY = "phantom.wisp";
+
+            function siteWispOverride() {
+                var picked = null;
+                try {
+                    var asked = new URL(location.href).searchParams.get("wisp");
+                    if (asked) {
+                        if (asked === "default") localStorage.removeItem(WISP_KEY);
+                        else if (/^wss?:\/\//.test(asked)) localStorage.setItem(WISP_KEY, asked.replace(/\/?$/, "/"));
+                    }
+                    picked = localStorage.getItem(WISP_KEY);
+                } catch (e) {}
+                /* The client rejects a relay address that does not end in a slash. */
+                return picked && /^wss?:\/\//.test(picked) ? picked.replace(/\/?$/, "/") : null;
+            }
+
             function pickWisp() {
-                var list = [SITE_WISP].concat(SITE_WISP_FALLBACKS);
+                var mine = siteWispOverride();
+                var list = (mine ? [mine] : []).concat([SITE_WISP], SITE_WISP_FALLBACKS);
                 return new Promise(function (resolve) {
                     var i = 0;
                     function tryNext() {
@@ -99,6 +123,15 @@
                 });
             }
             var SITES = {
+                tiktok: {
+                    name: "TikTok",
+                    url: "https://www.tiktok.com/",
+                    hosts: [
+                        "tiktok.com", "tiktokv.com", "tiktokcdn.com",
+                        "tiktokcdn-us.com", "ttlivecdn.com", "ttvnw.net",
+                        "byteoversea.com", "ibytedtos.com", "ibyteimg.com"
+                    ]
+                },
                 krillion: {
                     name: "Krillion",
                     url: "https://krillion.io/",
@@ -111,6 +144,37 @@
                     /* Its own narrow layout stretches a 360px poster over the
                        hero; keep the desktop layout and zoom it to the stage. */
                     minWidth: 900
+                },
+                espn: {
+                    name: "ESPN",
+                    url: "https://www.espn.com/",
+                    /* Same list as the loader: its own domains, the player's
+                       bamgrid.com/Disney streaming CDNs and Disney OneID. */
+                    hosts: [
+                        "espn.com", "espncdn.com", "espn.co.uk", "espn.net",
+                        "bamgrid.com", "dssott.com", "dssedge.com",
+                        "disney.com", "go.com"
+                    ]
+                },
+                geforcenow: {
+                    name: "GeForce Now",
+                    /* The app lives under /mall/ - the bare domain answers 302
+                       to it, and a page booted at the bare domain resolves its
+                       own chunk and image URLs against the root instead, which
+                       CloudFront answers with 403. Start at the app's own base. */
+                    url: "https://play.geforcenow.com/mall/",
+                    /* Same list as the loader: the app, the streaming
+                       network and the NVIDIA sign-in domains. */
+                    hosts: [
+                        "geforcenow.com", "nvidia.com", "nvidiagrid.net",
+                        "nvgs.nvidia.com", "nvgs.nvidia.cn",
+                        /* Same list as the loader: GeForce Now's account
+                           signs in with Google, so the hand-off to
+                           accounts.google.com, gstatic.com, googleapis.com
+                           and googleusercontent.com is allowed too. */
+                        "google.com", "gstatic.com", "googleapis.com",
+                        "googleusercontent.com"
+                    ]
                 },
                 codzombies: {
                     name: "COD Zombies",
@@ -363,7 +427,9 @@
                     await controller.ready;
                     siteFrame = controller.createFrame();
                     siteFrame.element.id = "site-frame";
-                    siteFrame.element.setAttribute("allow", "fullscreen; autoplay; clipboard-write");
+                    /* encrypted-media for DRM (Widevine) live streams, plus
+                       PiP and a wake lock so a game keeps playing. */
+                    siteFrame.element.setAttribute("allow", "fullscreen; autoplay; encrypted-media; picture-in-picture; screen-wake-lock; clipboard-write");
                     siteFrame.element.setAttribute("allowfullscreen", "");
                     document.getElementById("site-stage").appendChild(siteFrame.element);
                     fitSiteFrame();

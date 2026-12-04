@@ -34,6 +34,8 @@
 		<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet" />
 		<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet" />
 		<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap" rel="stylesheet" />
+		<link href="https://fonts.googleapis.com/css2?family=TikTok+Sans:opsz,wght@12..36,300..900&display=swap" rel="stylesheet" />
+		<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet" />
 		<link href="https://fonts.cdnfonts.com/css/google-sans" rel="stylesheet" />
 		<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&display=swap" rel="stylesheet" />
 		<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet" />
@@ -789,6 +791,10 @@
 					<section id="browser-view" class="view">
 				<div class="mode-page-head"><h2>Browser</h2></div>
 				<div class="brw-grid" id="brw-grid">
+					<a class="brw-card brw-card-tiktok" href="siteloader.html?s=tiktok">
+						<span class="brw-logo"><img src="tiktok.webp" alt="" /></span>
+						<span class="brw-name brw-name-tiktok">TikTok</span>
+					</a>
 					<a class="brw-card" href="siteloader.html?s=krillion">
 						<span class="brw-logo"><img src="krillion.webp" alt="" /></span>
 						<span class="brw-name">Krillion</span>
@@ -804,6 +810,10 @@
 						</span>
 						<span class="brw-name brw-name-ui">Noillirk</span>
 					</a>
+					<a class="brw-card brw-card-espn" href="siteloader.html?s=espn">
+						<span class="brw-logo"><img src="espn.webp" alt="" /></span>
+						<span class="brw-name brw-name-espn">ESPN</span>
+					</a>
 					<a class="brw-card brw-card-codzombies" href="siteloader.html?s=codzombies">
 						<span class="brw-logo"><img src="codzombies.webp" alt="" /></span>
 						<span class="brw-name brw-name-hitmarker">COD Zombies</span>
@@ -811,6 +821,10 @@
 					<a class="brw-card brw-card-skate" href="siteloader.html?s=skate">
 						<span class="brw-logo"><img src="skate.webp" alt="" /></span>
 						<span class="brw-name brw-name-skate">Skate</span>
+					</a>
+					<a class="brw-card brw-card-geforce-now" href="siteloader.html?s=geforcenow">
+						<span class="brw-logo"><img src="geforce-now.webp" alt="" /></span>
+						<span class="brw-name brw-name-geforce-now"><span>GeForce</span><span class="brw-name-now">NOW</span></span>
 					</a>
 				</div>
 			</section>
@@ -1535,6 +1549,13 @@ window.escHtml = function escHtml(s) {
 
 				function goView(key) {
 					if (!DOCK_VIEWS.includes(key)) return;
+					/* The page slides in from the side the tab came from (see
+					   the view-slide-* keyframes in new.css), so a step right
+					   enters from the right. Re-clicking the current tab only
+					   fades, since nothing moved. */
+					const from = DOCK_VIEWS.indexOf(activeView);
+					const to = DOCK_VIEWS.indexOf(key);
+					body.dataset.tabDir = from < 0 || from === to ? "here" : to > from ? "next" : "prev";
 					activeView = key;
 					/* The bottom-dock fade (Explore + Leaderboard) and the
 					   online pill (Explore only) are page effects. */
@@ -1564,6 +1585,101 @@ window.escHtml = function escHtml(s) {
 				};
 
 				dockBtns.forEach(b => b.addEventListener("click", () => goView(b.dataset.view)));
+
+				/* --- QoL: step between tabs from the keyboard or a trackpad ---
+				   A two-finger horizontal drag on a laptop arrives as wheel
+				   events with deltaX, so a swipe left/right (or a mouse's tilt
+				   wheel) steps to the next/previous tab. Left/Right arrows do
+				   the same, except while typing in a field.
+
+				   Tab order is DOCK_VIEWS, the dock's own left-to-right
+				   order, and the last tab wraps around to the first. */
+				function tabsBlocked() {
+					/* Games run in an iframe, which keeps its own keys and
+					   wheel gestures; nothing here can fire from inside one. */
+					if (window.__EMBEDDED) return true;
+					if (body.classList.contains("camera-mode")) return true;
+					const dockRect = dock.getBoundingClientRect();
+					if (dockRect.width < 1 || dockRect.height < 1) return true;
+					const toolbox = document.getElementById("phantom-toolbox");
+					if (toolbox && toolbox.classList.contains("open")) return true;
+					const player = document.getElementById("movie-player");
+					if (player && !player.hidden) return true;
+					const viewer = document.getElementById("video-viewer");
+					if (viewer && !viewer.hidden) return true;
+					const overlays = document.querySelectorAll(".acct-pop-overlay, .msg-overlay");
+					for (const ov of overlays) if (!ov.hidden) return true;
+					return false;
+				}
+
+				/* A list that scrolls sideways keeps the gesture: only swipes
+				   on the page itself change tab. */
+				function sidewaysScroller(el) {
+					for (let n = el; n && n !== document.body; n = n.parentElement) {
+						if (!n.scrollWidth || n.scrollWidth <= n.clientWidth + 2) continue;
+						const ox = getComputedStyle(n).overflowX;
+						if (ox === "auto" || ox === "scroll") return true;
+					}
+					return false;
+				}
+
+				function typingIn(el) {
+					if (!el) return false;
+					if (el.isContentEditable) return true;
+					const tag = (el.tagName || "").toLowerCase();
+					return tag === "input" || tag === "textarea" || tag === "select";
+				}
+
+				function stepView(dir) {
+					const i = DOCK_VIEWS.indexOf(activeView);
+					if (i < 0) return;
+					goView(DOCK_VIEWS[(i + dir + DOCK_VIEWS.length) % DOCK_VIEWS.length]);
+				}
+
+				/* One tab per swipe: a spent swipe only arms again after the
+				   fingers lift, i.e. a pause longer than the gap below. */
+				const SWIPE_GAP = 200;
+				const SWIPE_STEP = 40;
+				let swipeAcc = 0;
+				let swipeSpent = false;
+				let swipeLastAt = 0;
+
+				window.addEventListener("wheel", (e) => {
+					if (e.ctrlKey || e.defaultPrevented) return;
+					const dx = e.deltaX;
+					/* Vertical scrolling and diagonal pans are not swipes. */
+					if (!dx || Math.abs(dx) <= Math.abs(e.deltaY)) return;
+					if (tabsBlocked() || sidewaysScroller(e.target)) return;
+					const now = Date.now();
+					if (now - swipeLastAt > SWIPE_GAP) {
+						swipeAcc = 0;
+						swipeSpent = false;
+					}
+					swipeLastAt = now;
+					if (swipeSpent) {
+						e.preventDefault();
+						return;
+					}
+					/* A tilt wheel reports lines, not pixels. */
+					swipeAcc += e.deltaMode === 1 ? dx * 16 : dx;
+					if (Math.abs(swipeAcc) < SWIPE_STEP) return;
+					e.preventDefault();
+					swipeSpent = true;
+					/* Fingers left (deltaX > 0) move to the next tab, the way
+					   the browser's own tab strip swipes. */
+					stepView(swipeAcc > 0 ? 1 : -1);
+					swipeAcc = 0;
+				}, { passive: false });
+
+				document.addEventListener("keydown", (e) => {
+					if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+					const dir = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+					if (!dir) return;
+					if (typingIn(e.target) || typingIn(document.activeElement)) return;
+					if (tabsBlocked()) return;
+					e.preventDefault();
+					stepView(dir);
+				});
 
 				/* --- Theme presets --- A preset is a whole look: wallpaper,
 				   surface palette and accent. "Auto" follows the system
