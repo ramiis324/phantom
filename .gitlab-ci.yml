@@ -1,0 +1,23 @@
+# GitLab Pages copy of the site.
+#
+# GitHub Pages is the primary host. Importing this repo into GitLab and running
+# this pipeline publishes the same committed files at
+# https://<namespace>.gitlab.io/phantom/, which is a second origin the mirror
+# loader can fall back to when github.io is unreachable - and the only kind of
+# copy the site viewer can run from, because Scramjet needs a service worker and
+# a worker has to come from the page's own origin.
+#
+# Nothing here runs on GitHub: the file is inert outside GitLab.
+pages:
+  stage: deploy
+  image: alpine:latest
+  script:
+    - apk add --no-cache git
+    - mkdir -p public
+    # Exactly what is committed: no node_modules, no local test harnesses.
+    - git archive HEAD | tar -x -C public
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH

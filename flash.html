@@ -344,9 +344,9 @@
 		<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 		<script src="supabase-config.js?v=3"></script>
 		<script src="online.js?v=4"></script>
-		<script src="db.js?v=66"></script>
+		<script src="db.js?v=67"></script>
 		<script src="grainient-loader.js?v=23"></script>
-		<script src="streak.js?v=1"></script>
+		<script src="streak.js?v=2"></script>
         <script>
             /* The theme owns the accent in here too; the profile color only
                paints avatars, so it no longer shades the controls. */
@@ -405,6 +405,10 @@
                 const isGame = games.find((game) => clean(game.gameName) == flashName);
 
                 if (isGame) {
+                    if (window.DB && DB.recordGameActivity) {
+                        const cleanName = clean(isGame.gameName);
+                        DB.recordGameActivity({ clean: cleanName, name: isGame.gameName, link: "flash.html?" + cleanName });
+                    }
                     window.PHANTOM = {
                         cleanName: flashName,
                         title: isGame.gameName,

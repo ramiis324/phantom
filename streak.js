@@ -3,7 +3,8 @@
 
    A day counts once the visitor sends a message, joins a call, or
    plays at least a minute of a game. Everything is per browser, like
-   playtime and XP: rcdn-streak holds { days, last: "YYYY-MM-DD" },
+   playtime and XP: rcdn-streak holds { days, last: "YYYY-MM-DD" }.
+   A missed day only pauses the streak; it never resets the count.
    rcdn-streak-play holds the seconds played today.
 
    Pages call RCDNStreak.credit("message" | "call") or feed playtime
@@ -42,11 +43,14 @@
 		try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
 	}
 
-	/* Alive while the last counted day is today or yesterday. */
+	/* The count never resets: missing days simply pause it until the next
+	   credited action, which then extends the old count. */
 	function currentDays(s) {
-		if (!s.last) return 0;
-		if (s.last === dayKey() || s.last === yesterdayKey()) return Math.max(1, s.days);
-		return 0;
+		return Math.max(0, s.days || 0);
+	}
+
+	function paused(s) {
+		return s.days > 0 && !!s.last && s.last !== dayKey() && s.last !== yesterdayKey();
 	}
 
 	function announce(days, reason) {
@@ -65,7 +69,7 @@
 			if (s.days < 1) { s.days = 1; save(s); }
 			return currentDays(s);
 		}
-		s.days = s.last === yesterdayKey() ? Math.max(1, s.days) + 1 : 1;
+		s.days = s.last && s.days > 0 ? s.days + 1 : 1;
 		s.last = today;
 		save(s);
 		announce(s.days, reason);
@@ -91,6 +95,7 @@
 
 	global.RCDNStreak = {
 		days: function () { return currentDays(load()); },
+		paused: function () { return paused(load()); },
 		credit: credit,
 		play: play,
 		dayKey: dayKey

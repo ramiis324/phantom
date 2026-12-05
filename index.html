@@ -27,7 +27,7 @@
 		</script>
 		<link rel="stylesheet" href="style.css?v=5" />
 		<link rel="stylesheet" href="messenger.css?v=3" />
-		<link rel="stylesheet" href="new.css?v=173" />
+		<link rel="stylesheet" href="new.css?v=183" />
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet" />
@@ -324,43 +324,25 @@
 			</button>
 		</nav>
 
-		<!-- Right-hand cluster: streak button then the account card. The
-		     chip sits outside .acct-wrap on purpose, so hovering it does not
-		     open the quest dropdown the card owns. -->
+		<!-- Floating account card. Clicking it opens your own profile in Messages. -->
 		<div class="acct-bar">
-			<!-- Daily streak: square flame button left of the card, expands
-			     left on hover to spell out the count. -->
-			<button class="streak-chip" id="streak-chip" type="button" aria-label="Daily streak">
-				<span class="streak-count" id="streak-count">0</span>
-				<span class="streak-label" id="streak-label">No streak yet</span>
-				<span class="streak-icon" aria-hidden="true">
-					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" color="currentColor" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
-						<path d="M12 21.5008C16.4183 21.5008 20 17.9191 20 13.5008C20 10.5397 18.3912 6.60684 16 4.33478L14 6.99915L10.5 2.49915C7 4.99915 4 9.59526 4 13.5008C4 17.9191 7.58172 21.5008 12 21.5008Z"></path>
-						<path d="M12 18.4991C14.2091 18.4991 16 16.4844 16 13.9991C16 13.2081 15.8186 12.4648 15.5 11.8189L13.5 13.4991L10.5 9.49811C9.5 10.4981 8 12.1106 8 13.9991C8 16.4844 9.79086 18.4991 12 18.4991Z"></path>
-					</svg>
-				</span>
-			</button>
 			<div class="acct-wrap" id="acct-wrap">
-			<button class="account-card" type="button" aria-label="Account" aria-expanded="false">
+			<button class="account-card" type="button" aria-label="Open your profile">
 				<span class="account-avatar-wrap">
 					<span class="account-avatar" aria-hidden="true">
 						<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
 					</span>
-					<span class="account-status-dot" id="account-status-dot" aria-hidden="true"></span>
+				<span class="account-status-dot" id="account-status-dot" aria-hidden="true"></span>
 				</span>
 				<span class="account-meta">
 					<span class="account-head">
 						<span class="account-name" id="account-name">Guest</span>
 						<span class="account-level" id="account-level">Lv 1</span>
 					</span>
-					<span class="account-xp" id="account-xp" title="Playing games and trying new ones earns XP">
-						<span class="account-xp-fill" id="account-xp-fill"></span>
-					</span>
+					<span class="account-status" id="account-status">Online</span>
 				</span>
 			</button>
 
-			<!-- Detached hover panel: three quest rows, one progress bar each. -->
-			<div class="acct-drop" id="acct-drop" role="list" aria-label="Quests"></div>
 			</div>
 		</div>
 
@@ -371,13 +353,19 @@
 			<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" color="currentColor" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21.544 11.045C21.848 11.4713 22 11.6845 22 12C22 12.3155 21.848 12.5287 21.544 12.955C20.1779 14.8706 16.6892 19 12 19C7.31078 19 3.8221 14.8706 2.45604 12.955C2.15201 12.5287 2 12.3155 2 12C2 11.6845 2.15201 11.4713 2.45604 11.045C3.8221 9.12944 7.31078 5 12 5C16.6892 5 20.1779 9.12944 21.544 11.045Z"></path><path d="M15 12C15 10.3431 13.6569 9 12 9C10.3431 9 9 10.3431 9 12C9 13.6569 10.3431 15 12 15C13.6569 15 15 13.6569 15 12Z"></path></svg>
 			<span class="online-count" id="online-count">1</span>
 		</div>
-		<button class="home-customize-btn" id="home-customize-btn" type="button">
-			<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" color="currentColor" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-				<path d="M3.78181 16.3092L3 21L7.69086 20.2182C8.50544 20.0825 9.25725 19.6956 9.84119 19.1116L20.4198 8.53288C21.1934 7.75922 21.1934 6.5049 20.4197 5.73126L18.2687 3.58024C17.495 2.80658 16.2406 2.80659 15.4669 3.58027L4.88841 14.159C4.30447 14.7429 3.91757 15.4947 3.78181 16.3092Z"></path>
-				<path d="M14 6L18 10"></path>
-			</svg>
-			<span>Customize</span>
-		</button>
+		<!-- Daily streak: always expanded, bottom-right, on every view. -->
+		<div class="streak-card" id="streak-chip" role="status" aria-label="Daily streak">
+			<span class="streak-orb" aria-hidden="true">
+				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" color="currentColor" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+					<path d="M12 21.5008C16.4183 21.5008 20 17.9191 20 13.5008C20 10.5397 18.3912 6.60684 16 4.33478L14 6.99915L10.5 2.49915C7 4.99915 4 9.59526 4 13.5008C4 17.9191 7.58172 21.5008 12 21.5008Z"></path>
+					<path d="M12 18.4991C14.2091 18.4991 16 16.4844 16 13.9991C16 13.2081 15.8186 12.4648 15.5 11.8189L13.5 13.4991L10.5 9.49811C9.5 10.4981 8 12.1106 8 13.9991C8 16.4844 9.79086 18.4991 12 18.4991Z"></path>
+				</svg>
+			</span>
+			<span class="streak-meta">
+				<span class="streak-count" id="streak-count">0</span>
+				<span class="streak-label" id="streak-label">No streak yet</span>
+			</span>
+		</div>
 
 		<div class="explore-fade" aria-hidden="true"></div>
 
@@ -567,6 +555,14 @@
 								<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" color="currentColor" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.87038 6.13264L14.7327 4.19538C18.033 3.10476 19.6831 2.55945 20.5579 3.43426C21.4327 4.30907 20.8874 5.95922 19.7968 9.25953L17.8595 15.1218C16.6236 18.8619 16.0056 20.7319 14.8796 20.9603C14.6411 21.0087 14.3955 21.0129 14.1549 20.9727C13.019 20.7832 12.3132 18.9359 10.9016 15.2413C10.6328 14.5376 10.4983 14.1858 10.2574 13.9127C10.2018 13.8497 10.1424 13.7903 10.0795 13.7348C9.80638 13.4938 9.45455 13.3594 8.75089 13.0906C5.05627 11.679 3.20896 10.9732 3.01945 9.83727C2.97931 9.59669 2.98353 9.35108 3.03189 9.11259C3.26025 7.98657 5.13029 7.36859 8.87038 6.13264Z"></path><path d="M12.8008 11.1865L15.498 8.48926"></path></svg>
 							</button>
 						</form>
+						<div class="msg-chat-overlay" id="msg-friend-overlay" hidden role="region" aria-label="Add friends">
+							<div class="msg-chat-overlay-head">
+								<input class="msg-search-input" id="msg-friend-search" type="text" placeholder="Search by username..." autocomplete="off" />
+								<button class="msg-modal-close" type="button" data-close="msg-friend-overlay" aria-label="Close">&times;</button>
+							</div>
+							<div class="msg-chat-overlay-body" id="msg-friend-results"></div>
+						</div>
+						<div class="msg-profile-page" id="msg-profile-page" hidden></div>
 					</section>
 				</div>
 
@@ -625,20 +621,6 @@
 							<button class="msg-cam-btn" id="msg-cam-retake" type="button">Retake</button>
 							<button class="msg-cam-btn primary" id="msg-cam-send" type="button">Send</button>
 						</div>
-					</div>
-				</div>
-
-				<!-- Add friend popup -->
-				<div class="msg-overlay" id="msg-friend-overlay" hidden>
-					<div class="msg-modal" role="dialog" aria-modal="true" aria-labelledby="msg-friend-title">
-						<div class="msg-modal-head">
-							<h3 class="msg-modal-title" id="msg-friend-title">Add friends</h3>
-							<button class="msg-modal-close" type="button" data-close="msg-friend-overlay" aria-label="Close">&times;</button>
-						</div>
-						<div class="msg-modal-search">
-							<input class="msg-search-input" id="msg-friend-search" type="text" placeholder="Search by username..." autocomplete="off" />
-						</div>
-						<div class="msg-modal-body" id="msg-friend-results"></div>
 					</div>
 				</div>
 
@@ -752,12 +734,6 @@
 							<div class="lb-me-level" id="lb-me-level">Level 1</div>
 							<div class="lb-me-name" id="lb-me-name">Not signed in</div>
 							<div class="lb-me-xp" id="lb-me-xp"></div>
-						</div>
-						<div class="lb-panel">
-							<div class="lb-panel-head">
-								<h3 class="lb-panel-title">Quests</h3>
-							</div>
-							<div class="lb-quests" id="lb-quests"></div>
 						</div>
 						<div class="lb-panel">
 							<div class="lb-panel-head">
@@ -1254,12 +1230,12 @@
 		<script src="https://unpkg.com/lucide@latest"></script>
 		<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 		<script src="supabase-config.js?v=3"></script>
-			<script src="db.js?v=66"></script>
-			<script src="streak.js?v=1"></script>
+			<script src="db.js?v=67"></script>
+			<script src="streak.js?v=2"></script>
 			<script src="online.js?v=4"></script>
 		<script src="messenger.js?v=6"></script>
 		<script>
-			/* --- Daily streak chip --- Send a message, join a call or play a
+			/* --- Daily streak card --- Send a message, join a call or play a
 			   minute of a game to count the day. */
 			(function () {
 				const chip = document.getElementById("streak-chip");
@@ -1268,14 +1244,18 @@
 				if (!chip || !label || !count || !window.RCDNStreak) return;
 				function paint() {
 					const n = window.RCDNStreak.days();
+					const paused = !!(window.RCDNStreak.paused && window.RCDNStreak.paused());
 					const phrase = n === 0 ? "No streak yet" : n + "-day streak";
-					label.textContent = phrase;
+					label.textContent = n === 0 ? "No streak yet" : "day streak";
 					count.textContent = n > 99 ? "99+" : String(n);
 					chip.classList.toggle("streak-empty", n === 0);
-					chip.setAttribute("aria-label", phrase);
-					chip.title = n
-						? phrase + ". Send a message, join a call or play a minute today to extend it."
-						: "Send a message, join a call or play a minute of a game to start a streak.";
+					chip.classList.toggle("streak-paused", paused);
+					chip.setAttribute("aria-label", phrase + (paused ? " (paused)" : ""));
+					chip.title = n === 0
+						? "Send a message, join a call or play a minute of a game to start a streak."
+						: paused
+							? phrase + " (paused). Send a message, join a call or play a minute today to resume it."
+							: phrase + ". Send a message, join a call or play a minute today to extend it.";
 				}
 				window.addEventListener("rcdn-streak-change", paint);
 				document.addEventListener("visibilitychange", paint);
@@ -1938,10 +1918,12 @@ window.escHtml = function escHtml(s) {
 					if (p.avatar && p.avatar.type === "image") return p.avatar.data || p.avatar.url || null;
 					return null;
 				};
-				/* Presence badge on the card avatar. Also exported so the
+				/* Presence text + avatar badge. Also exported so the
 				   presence heartbeat (messenger.js) can flip it live without
 				   a full repaint. */
 				window.setAccountStatusDot = function setAccountStatusDot(st) {
+					const label = document.getElementById("account-status");
+					if (label) label.textContent = st === "away" || st === "inactive" ? "Idle" : "Online";
 					const dot = document.getElementById("account-status-dot");
 					const cls = st === "online" ? "active" : st === "away" ? "away" : "inactive";
 					if (dot) dot.className = "account-status-dot st-" + cls;
@@ -2578,35 +2560,19 @@ window.escHtml = function escHtml(s) {
 					setTimeout(() => { if (shouldShow()) overlay.hidden = false; }, 1400);
 				})();
 
-				/* --- Account levels + the quest dropdown ---
+				/* --- Account level ---
 				   XP = lifetime seconds played + a bonus per *different* game,
-				   so both grinding one game and trying new ones level you up. */
+				   so both grinding one game and trying new ones level you up.
+				   The card itself opens your own profile when clicked. */
 				(function accountLevels() {
-					const QUEST_KEY = "rcdn-quests";
-					const QUEST_SECONDS = 60;
-					const wrap = document.getElementById("acct-wrap");
 					const card = document.querySelector(".account-card");
 					const nameEl = document.getElementById("account-name");
 					const levelEl = document.getElementById("account-level");
-					const fillEl = document.getElementById("account-xp-fill");
-					const dropEl = document.getElementById("acct-drop");
-					if (!wrap || !card) return;
-
-					const esc = window.escHtml || (s => String(s).replace(/[&<>"]/g, c =>
-						({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])));
+					if (!card) return;
 
 					function ptMap() {
 						try { return JSON.parse(localStorage.getItem("rcdn-playtime") || "{}"); }
 						catch (e) { return {}; }
-					}
-					function games() {
-						return (window.allGames || []).map(g => ({
-							clean: window.cleanNameOf(g.gameName),
-							name: g.gameName
-						}));
-					}
-					function randomFrom(pool) {
-						return pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
 					}
 
 					/* Level curve: Lv N needs 60*(N-1)^2 total XP. */
@@ -2631,103 +2597,27 @@ window.escHtml = function escHtml(s) {
 					function renderLevel() {
 						const s = stats();
 						if (levelEl) levelEl.textContent = "Lv " + s.level;
-						if (fillEl) fillEl.style.width = s.pct.toFixed(1) + "%";
 						const tip = s.xp + " XP. " + Math.round(s.pct) + "% to level " + (s.level + 1) +
-							". " + s.played + (s.played === 1 ? " game tried" : " games tried") + ".";
+								". " + s.played + (s.played === 1 ? " game tried" : " games tried") + ".";
 						if (nameEl) nameEl.title = tip;
 						if (card) card.title = tip;
 					}
 
-					/* Three quests: "try <random game> for one minute". The set is
-					   stored so it survives reloads, and a finished quest is
-					   swapped for a fresh game on the next refresh. */
-					function loadQuests() {
-						const all = games();
-						if (!all.length) return null;
-						let saved = [];
-						try { saved = JSON.parse(localStorage.getItem(QUEST_KEY) || "[]"); } catch (e) {}
-						if (!Array.isArray(saved)) saved = [];
-						saved = saved.filter(q => q && typeof q.clean === "string").slice(0, 3);
-
-						const map = ptMap();
-						const byClean = new Map(all.map(g => [g.clean, g]));
-						saved = saved.filter(q => byClean.has(q.clean) && (map[q.clean] || 0) < QUEST_SECONDS);
-
-						const taken = new Set(saved.map(q => q.clean));
-						const pool = all.filter(g => !taken.has(g.clean));
-						while (saved.length < 3 && pool.length) {
-							saved.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
-						}
-						try { localStorage.setItem(QUEST_KEY, JSON.stringify(saved)); } catch (e) {}
-						return saved;
-					}
-
-					function questRowsHtml() {
-						const quests = loadQuests();
-						if (!quests) return null;
-						const map = ptMap();
-						return quests.map((q, i) => {
-							const got = Math.min(QUEST_SECONDS, +map[q.clean] || 0);
-							const pct = (got / QUEST_SECONDS) * 100;
-							const done = got >= QUEST_SECONDS;
-							return '<div class="quest-row' + (done ? " is-done" : "") + '" style="--i:' + i + '" role="listitem">' +
-								'<div class="quest-line">' +
-									'<span class="quest-title">Try a game</span>' +
-									'<span class="quest-pct">' + Math.round(pct) + "%</span>" +
-								"</div>" +
-								'<div class="quest-sub">Play <b>' + esc(q.name) + "</b> for 1 minute</div>" +
-								'<span class="quest-bar"><span class="quest-fill" style="width:' + pct.toFixed(1) + '%"></span></span>' +
-								"</div>";
-						}).join("");
-					}
-
-					function renderQuests() {
-						if (!dropEl) return;
-						const html = questRowsHtml();
-						if (html !== null) dropEl.innerHTML = html;
-					}
-
-					/* The leaderboard page shows the same three quests in the
-					   left column, and the account card's ring reads the same
-					   level numbers. */
-					window.renderQuestRows = function renderQuestRows(el) {
-						if (!el) return;
-						const html = questRowsHtml();
-						el.innerHTML = html || '<div class="lb-empty">Play a couple of games to unlock quests.</div>';
-					};
 					window.getAccountStats = stats;
-
 					window.renderAccountProgress = function () {
 						renderLevel();
-						renderQuests();
 					};
 
-					/* Touch devices have no hover, so the card toggles the panel. */
+					/* The profile card is the shortcut into your own page. */
 					card.addEventListener("click", () => {
-						const open = wrap.classList.toggle("acct-open");
-						card.setAttribute("aria-expanded", open ? "true" : "false");
-						if (open) renderQuests();
-					});
-					wrap.addEventListener("mouseenter", renderQuests);
-					document.addEventListener("click", e => {
-						if (!wrap.contains(e.target)) {
-							wrap.classList.remove("acct-open");
-							card.setAttribute("aria-expanded", "false");
-						}
-					});
-					document.addEventListener("keydown", e => {
-						if (e.key === "Escape") {
-							wrap.classList.remove("acct-open");
-							card.setAttribute("aria-expanded", "false");
-						}
+						if (window.openOwnProfile) window.openOwnProfile();
 					});
 
 					renderLevel();
-					renderQuests();
-					setInterval(() => { renderLevel(); renderQuests(); if (window.refreshLbLeft) window.refreshLbLeft(); }, 8000);
-					window.addEventListener("pageshow", () => { renderLevel(); renderQuests(); if (window.refreshLbLeft) window.refreshLbLeft(); });
+					setInterval(() => { renderLevel(); if (window.refreshLbLeft) window.refreshLbLeft(); }, 8000);
+					window.addEventListener("pageshow", () => { renderLevel(); if (window.refreshLbLeft) window.refreshLbLeft(); });
 					document.addEventListener("visibilitychange", () => {
-						if (!document.hidden) { renderLevel(); renderQuests(); }
+						if (!document.hidden) renderLevel();
 					});
 				})();
 
@@ -4834,12 +4724,11 @@ const c = window.exploreGameCat(item.game);
 				renderGlobalLb();
 			}
 
-			/* Keeps the ring and quest progress live while the page is open. */
+			/* Keeps the ring live while the page is open. */
 			window.refreshLbLeft = function refreshLbLeft() {
 				const view = document.getElementById("leaderboard-view");
 				if (!view || view.offsetParent === null) return;
 				renderMeCard(false);
-				if (window.renderQuestRows) window.renderQuestRows(document.getElementById("lb-quests"));
 			};
 
 			window.buildLeaderboard = async function buildLeaderboard() {
@@ -4847,7 +4736,6 @@ const c = window.exploreGameCat(item.game);
 				if (!list) return;
 
 				renderMeCard(true);
-				if (window.renderQuestRows) window.renderQuestRows(document.getElementById("lb-quests"));
 				renderGamesLb();
 
 				const tabs = document.getElementById("lb-tabs");
@@ -5112,6 +5000,8 @@ const c = window.exploreGameCat(item.game);
 				const GHOSTY_UPDATE_TS = GHOSTY_SEED_AT - 2 * 86400000;
 				const GHOSTY_UPDATE_102 = "Messages update 1.02 adds the camera, message replies and editing.";
 				const GHOSTY_UPDATE_102_TS = GHOSTY_SEED_AT - 86400000;
+				const GHOSTY_UPDATE_103 = "Messages update 1.03 brings profile pages, a new friend finder, and many QoL features.";
+				const GHOSTY_UPDATE_103_TS = GHOSTY_SEED_AT;
 
 				function iconSvg(name) {
 					const map = {
@@ -5271,7 +5161,7 @@ const c = window.exploreGameCat(item.game);
 				}
 				function ghostyDm() {
 					const pinTs = 1893456000000; // keep Ghosty pinned high in the list
-					const msg = { id: "ghosty_update_102", convId: GHOSTY_CONV, senderId: GHOSTY_ID, content: GHOSTY_UPDATE_102, type: "text", ts: GHOSTY_UPDATE_102_TS };
+					const msg = { id: "ghosty_update_103", convId: GHOSTY_CONV, senderId: GHOSTY_ID, content: GHOSTY_UPDATE_103, type: "text", ts: GHOSTY_UPDATE_103_TS };
 					return { convId: GHOSTY_CONV, other: GHOSTY_PROFILE, last: msg, updatedAt: pinTs };
 				}
 				function ensureGhosty() {
@@ -5306,6 +5196,570 @@ const c = window.exploreGameCat(item.game);
 					}
 					return null;
 				}
+
+				/* ------------------------------------------------------------------ *
+				 *  User profile page
+				 *  Opened from the DM title or a group member row. Covers the
+				 *  messages shell, using the profile's own accent colour for the
+				 *  banner and the playtime map for the games sections.
+				 * ------------------------------------------------------------------ */
+				const profilePageEl = document.getElementById("msg-profile-page");
+				let profilePageId = null;
+				let profilePageData = null;
+
+				const PROFILE_ICONS = {
+					clock: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+					calendar: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 9h18"/></svg>',
+					"arrow-left": '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>',
+					copy: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+					check: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+					pencil: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.78 16.31 3 21l4.69-.78c.81-.14 1.57-.52 2.15-1.11L20.42 8.53a1.9 1.9 0 0 0 0-2.8L18.27 3.58a1.9 1.9 0 0 0-2.8 0L4.89 14.16c-.58.58-.97 1.33-1.11 2.15Z"/><path d="m14 6 4 4"/></svg>',
+					globe: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C17.5228 22 22 17.5228 22 12Z"/><path d="M20 5.69899C19.0653 5.76636 17.8681 6.12824 17.0379 7.20277C15.5385 9.14361 14.039 9.30556 13.0394 8.65861C11.5399 7.6882 12.8 6.11636 11.0401 5.26215C9.89313 4.70542 9.73321 3.19045 10.3716 2"/><path d="M2 11C2.7625 11.6621 3.83046 12.2682 5.08874 12.2682C7.68843 12.2682 8.20837 12.7649 8.20837 14.7518C8.20837 16.7387 8.20837 16.7387 8.72831 18.2288C9.06651 19.1981 9.18472 20.1674 8.5106 21"/><path d="M22 13.4523C21.1129 12.9411 20 12.7308 18.8734 13.5405C16.7177 15.0898 15.2314 13.806 14.5619 15.0889C13.5765 16.9775 17.0957 17.5711 14 22"/></svg>',
+				};
+				function profileIcon(name) { return PROFILE_ICONS[name] || iconSvg(name); }
+
+				function readPlaytimeMap() {
+					try { return JSON.parse(localStorage.getItem("rcdn-playtime") || "{}") || {}; } catch (e) { return {}; }
+				}
+				function readLastPlayedMap() {
+					try { return JSON.parse(localStorage.getItem("rcdn-lastplayed") || "{}") || {}; } catch (e) { return {}; }
+				}
+				function safeProfileColor(c) {
+					const v = String(c || "").trim();
+					if (/^#[0-9a-f]{3,8}$/i.test(v)) return v;
+					if (/^[a-z]{3,20}$/i.test(v)) return v;
+					if (/^(rgb|hsl)a?\([\d\s.,%\/-]+\)$/i.test(v)) return v;
+					return "#22c55e";
+				}
+				function profileColorOf(p) {
+					const a = (p && p.avatar) || {};
+					const accent = (window.getComputedStyle ? getComputedStyle(document.body).getPropertyValue("--accent") : "").trim();
+					return safeProfileColor(a.banner || a.accent || a.color || accent || "#22c55e");
+				}
+				function profileInk(bg) {
+					try {
+						const ctx = document.createElement("canvas").getContext("2d");
+						ctx.fillStyle = "#000000";
+						ctx.fillStyle = bg;
+						const v = String(ctx.fillStyle || "#000000");
+						let r = 0, g = 0, b = 0;
+						if (v.charAt(0) === "#") {
+							const h = v.length === 4 ? v.slice(1).split("").map(x => x + x).join("") : v.slice(1);
+							r = parseInt(h.slice(0, 2), 16); g = parseInt(h.slice(2, 4), 16); b = parseInt(h.slice(4, 6), 16);
+						} else {
+							const m = v.match(/(\d+(?:\.\d+)?)\D+(\d+(?:\.\d+)?)\D+(\d+(?:\.\d+)?)/);
+							if (!m) return "#111827";
+							r = +m[1]; g = +m[2]; b = +m[3];
+						}
+						return (r * 299 + g * 587 + b * 114) / 1000 > 150 ? "#111827" : "#ffffff";
+					} catch (e) { return "#111827"; }
+				}
+								/* The browser files a site's seconds under its loader key
+				   ("s=krillion"), so map that back to the browser card. */
+				function profileSiteName(key) {
+					const wanted = String(key || "").toLowerCase();
+					const cards = document.querySelectorAll('#brw-grid a.brw-card[href*="siteloader.html?s="]');
+					for (let i = 0; i < cards.length; i++) {
+						const href = cards[i].getAttribute("href") || "";
+						const value = (href.split("s=")[1] || "").split("&")[0].toLowerCase();
+						if (value !== wanted) continue;
+						const label = cards[i].querySelector(".brw-name");
+						if (label) {
+							const text = Array.prototype.map.call(label.childNodes, n => n.textContent).join(" ").replace(/\s+/g, " ").trim();
+							if (text) return text;
+						}
+						break;
+					}
+					return wanted.charAt(0).toUpperCase() + wanted.slice(1);
+				}
+
+				function profileGameFor(clean) {
+					const site = /^s=([a-z0-9_-]+)$/i.exec(String(clean || ""));
+					if (site) {
+						const key = site[1].toLowerCase();
+						return { clean: String(clean), name: profileSiteName(key), link: "siteloader.html?s=" + encodeURIComponent(key), site: true };
+					}
+					const key = String(clean || "");
+					const list = Array.isArray(window.allGames) ? window.allGames : [];
+					const match = list.find(g => g && window.cleanNameOf && window.cleanNameOf(g.gameName) === key);
+					if (match) {
+						return {
+							clean: key,
+							name: match.gameName,
+							link: window.gameLinkOf ? window.gameLinkOf(match) : ("player.html?" + encodeURIComponent(key)),
+						};
+					}
+					const pretty = key.replace(/([a-z])([0-9])/gi, "$1 $2").replace(/^./, c => c.toUpperCase());
+					return { clean: key, name: pretty || "Unknown game", link: "player.html?" + encodeURIComponent(key) };
+				}
+				function gameTileHtml(name, extra, site) {
+					let hue = 0;
+					const s = String(name || "game");
+					for (let i = 0; i < s.length; i++) hue = (hue * 31 + s.charCodeAt(i)) % 360;
+					return `<span class="msg-game-tile ${extra || ""}" style="--g1:hsl(${hue} 68% 46%)">${site ? profileIcon("globe") : iconSvg("gamepad-2")}</span>`;
+				}
+				function durationLabel(seconds) {
+					const s = Math.max(0, Math.round(Number(seconds) || 0));
+					if (!s) return "0m";
+					if (window.fmtTime) { try { const t = window.fmtTime(s); if (t) return t; } catch (e) {} }
+					const m = Math.floor(s / 60);
+					if (m < 60) return m + "m";
+					return Math.floor(m / 60) + "h " + (m % 60) + "m";
+				}
+				function agoLabel(ts) {
+					const t = Number(ts) || 0;
+					if (!t) return "";
+					const diff = Date.now() - t;
+					if (diff < 0) return "just now";
+					const mins = Math.floor(diff / 60000);
+					if (mins < 1) return "just now";
+					if (mins < 60) return mins + "m ago";
+					const hrs = Math.floor(mins / 60);
+					if (hrs < 24) return hrs + "h ago";
+					const days = Math.floor(hrs / 24);
+					return days === 1 ? "yesterday" : days + " days ago";
+				}
+				function memberSinceLabel(value) {
+					let ts = Number(value) || 0;
+					if (!ts && typeof value === "string") ts = Date.parse(value) || 0;
+					if (!ts) return "—";
+					try { return new Date(ts).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }); }
+					catch (e) { return "—"; }
+				}
+				function memberSinceYear(value) {
+					let ts = Number(value) || 0;
+					if (!ts && typeof value === "string") ts = Date.parse(value) || 0;
+					return ts ? new Date(ts).getFullYear() : "";
+				}
+				function profilePlaytimeEntries(p) {
+					const map = Object.assign({}, (p && p.playtime) || {});
+					if (myProfile && String(p.id) === String(myProfile.id)) {
+						const local = readPlaytimeMap();
+						Object.keys(local).forEach(k => { map[k] = Math.max(Number(map[k] || 0), Number(local[k] || 0)); });
+					}
+					return Object.keys(map).map(k => {
+						const g = profileGameFor(k);
+						g.seconds = Math.max(0, Number(map[k]) || 0);
+						return g;
+					}).filter(g => g.seconds > 0).sort((a, b) => b.seconds - a.seconds);
+				}
+				function profileRecentEntries(p) {
+					const raw = p && p.avatar && Array.isArray(p.avatar.recentGames) ? p.avatar.recentGames : [];
+					const seen = new Set();
+					return raw.map(g => {
+						if (!g || !g.clean || seen.has(g.clean)) return null;
+						seen.add(g.clean);
+						const base = profileGameFor(g.clean);
+						const link = base.site ? base.link : (/^(flash|player|defense)\.html(\?|$)/.test(String(g.link || "")) ? String(g.link) : base.link);
+						return { clean: g.clean, name: g.name || base.name, link, ts: Number(g.ts) || 0, seconds: 0, site: !!base.site };
+					}).filter(Boolean);
+				}
+				function profileNowEntry(p) {
+					let np = p && p.avatar && p.avatar.nowPlaying;
+					if (!np && myProfile && String(p.id) === String(myProfile.id)) {
+						const last = readLastPlayedMap();
+						let best = null;
+						Object.keys(last).forEach(k => {
+							const ts = Number(last[k]) || 0;
+							if (!best || ts > best.ts) best = { clean: k, ts };
+						});
+						np = best;
+					}
+					if (!np || !np.clean) return null;
+					const ts = Number(np.ts) || 0;
+					if (!ts || Date.now() - ts > 45 * 60 * 1000) return null;
+					const base = profileGameFor(np.clean);
+					const link = base.site ? base.link : (/^(flash|player|defense)\.html(\?|$)/.test(String(np.link || "")) ? String(np.link) : base.link);
+					return { clean: np.clean, name: np.name || base.name, link, ts, site: !!base.site };
+				}
+
+				/* Banner colours offered on your own profile, plus Auto (the
+				   average of your picture) and a custom picker. */
+				const PROFILE_BANNER_COLORS = [
+					{ name: "Green", value: "greenyellow" },
+					{ name: "Blue", value: "#4fc3f7" },
+					{ name: "Yellow", value: "#ffe066" },
+					{ name: "Pink", value: "#ff6fb5" },
+					{ name: "Purple", value: "#b388ff" },
+					{ name: "Red", value: "#ff5555" },
+					{ name: "Orange", value: "#ffa040" }
+				];
+				const PROFILE_BIO_MAX = 160;
+				/* The signed-out profile sync can replace the cached avatar on load;
+				   keep the look this browser chose so it still survives a reload. */
+				function applyProfileLook(p) {
+					if (!p || !myProfile || String(p.id) !== String(myProfile.id)) return p;
+					try {
+						const look = JSON.parse(localStorage.getItem("rcdn-profile-look:" + p.id) || "null");
+						if (!look) return p;
+						const avatar = Object.assign({}, p.avatar || {});
+						if (look.banner) avatar.banner = look.banner;
+						if (typeof look.bio === "string") avatar.bio = look.bio;
+						return Object.assign({}, p, { avatar });
+					} catch (e) { return p; }
+				}
+				function rememberProfileLook(patch) {
+					if (!profilePageData || !profilePageData.id) return;
+					try {
+						const key = "rcdn-profile-look:" + profilePageData.id;
+						const look = JSON.parse(localStorage.getItem(key) || "{}");
+						localStorage.setItem(key, JSON.stringify(Object.assign(look, patch)));
+					} catch (e) {}
+				}
+				function profileBioOf(p) {
+					return String((p && (p.bio || (p.avatar && p.avatar.bio))) || "").trim();
+				}
+				const pictureColorCache = new Map();
+				function averagePictureColor(src) {
+					if (!src) return Promise.resolve(null);
+					if (pictureColorCache.has(src)) return Promise.resolve(pictureColorCache.get(src));
+					return new Promise((resolve) => {
+						const img = new Image();
+						if (/^https?:/i.test(src)) img.crossOrigin = "anonymous";
+						img.onload = () => {
+							try {
+								const n = 32;
+								const canvas = document.createElement("canvas");
+								canvas.width = n; canvas.height = n;
+								const ctx = canvas.getContext("2d", { willReadFrequently: true });
+								ctx.drawImage(img, 0, 0, n, n);
+								const data = ctx.getImageData(0, 0, n, n).data;
+								let r = 0, g = 0, b = 0, count = 0;
+								for (let i = 0; i < data.length; i += 4) {
+									if (data[i + 3] < 24) continue;
+									r += data[i]; g += data[i + 1]; b += data[i + 2]; count++;
+								}
+								if (!count) return resolve(null);
+								const hex = "#" + [r, g, b]
+									.map(v => Math.round(v / count).toString(16).padStart(2, "0")).join("");
+								pictureColorCache.set(src, hex);
+								resolve(hex);
+							} catch (e) { resolve(null); }
+						};
+						img.onerror = () => resolve(null);
+						img.src = src;
+					});
+				}
+				async function saveProfileFields(fields) {
+					if (!window.DB || !DB.updateProfile) return false;
+					let updated = null;
+					try { updated = await DB.updateProfile(fields); } catch (e) { console.warn("[messages] profile save", e); }
+					const baseP = profilePageData || myProfile || {};
+					const next = Object.assign({}, baseP, updated || {});
+					if (fields.avatar) next.avatar = Object.assign({}, baseP.avatar || {}, fields.avatar);
+					/* Signed-out visitors have no profile row to update, so the service
+					   rejects the write and hands back the previous avatar. Keep the
+					   choice in this browser's profile cache so it survives a reload. */
+					const appliedAvatar = !fields.avatar || (updated && updated.avatar &&
+						Object.keys(fields.avatar).every(k => JSON.stringify(updated.avatar[k]) === JSON.stringify(fields.avatar[k])));
+					if (!appliedAvatar) {
+						try {
+							const store = JSON.parse(localStorage.getItem("social.v1") || "null");
+							if (store && store.profile && String(store.profile.id) === String(baseP.id)) {
+								store.profile = Object.assign({}, store.profile, fields);
+								store.profile.avatar = Object.assign({}, store.profile.avatar || {}, fields.avatar || {});
+								localStorage.setItem("social.v1", JSON.stringify(store));
+							}
+						} catch (e) {}
+					}
+					profilePageData = next;
+					if (myProfile) {
+						myProfile = Object.assign({}, myProfile, updated || {});
+						if (next.avatar) myProfile.avatar = next.avatar;
+					}
+					return true;
+				}
+				async function saveBannerColor(hex) {
+					if (!profilePageData) return;
+					rememberProfileLook({ banner: hex });
+					const avatar = Object.assign({}, profilePageData.avatar || {}, { banner: hex });
+					const ok = await saveProfileFields({ avatar });
+					if (ok && profilePageData) renderProfilePage(profilePageData);
+				}
+				async function saveBio(value) {
+					if (!profilePageData) return;
+					const text = String(value || "").slice(0, PROFILE_BIO_MAX).trim();
+					if (profileBioOf(profilePageData) === text) return;
+					rememberProfileLook({ bio: text });
+					const avatar = Object.assign({}, profilePageData.avatar || {}, { bio: text });
+					await saveProfileFields({ avatar });
+				}
+				async function prepareAutoSwatch(pop) {
+					const grid = pop.querySelector(".msg-profile-color-grid");
+					if (!grid) return;
+					const prior = grid.querySelector("[data-profile-auto]");
+					if (prior) prior.remove();
+					const src = window.profilePictureSrc ? window.profilePictureSrc(profilePageData) : null;
+					if (!src) return;
+					const hex = await averagePictureColor(src);
+					if (!hex || !pop.isConnected || pop.hidden) return;
+					const btn = document.createElement("button");
+					btn.type = "button";
+					btn.className = "msg-profile-swatch auto";
+					btn.setAttribute("data-profile-auto", "1");
+					btn.setAttribute("data-profile-color", hex);
+					btn.setAttribute("aria-label", "Auto colour from your picture");
+					btn.title = "Auto (average of your picture)";
+					btn.style.background = hex;
+					btn.style.color = profileInk(hex);
+					btn.textContent = "A";
+					grid.insertBefore(btn, grid.firstChild);
+				}
+				function renderProfilePage(p) {
+					if (!profilePageEl || !p) return;
+					p = applyProfileLook(p);
+					profilePageData = p;
+					const scroller = profilePageEl.querySelector(".msg-profile-scroll");
+					const prevScroll = scroller ? scroller.scrollTop : 0;
+					const self = !!(myProfile && String(p.id) === String(myProfile.id));
+					const color = profileColorOf(p);
+					const ink = profileInk(color);
+					const name = p.username || p.name || "User";
+					const handle = "@" + String(p.username || "user").trim().replace(/\s+/g, "").toLowerCase();
+					const st = statusClass(p);
+					const statusLabel = st === "online" ? "Online" : st === "away" ? "Away" : "Offline";
+					const games = profilePlaytimeEntries(p);
+					const totalSeconds = games.reduce((n, g) => n + g.seconds, 0);
+					const playedCount = games.length;
+					const level = Math.floor(Math.sqrt((totalSeconds + playedCount * 60) / 60)) + 1;
+					const now = profileNowEntry(p);
+					const recent = profileRecentEntries(p);
+					const list = (recent.length ? recent : games).slice(0, 4);
+					const listLabel = recent.length ? "Recently played" : "Most played";
+					const memberSince = memberSinceLabel(p.createdAt);
+					const sinceYear = memberSinceYear(p.createdAt);
+
+					const badges = [];
+					if (playedCount) badges.push(`<span class="msg-profile-badge">${iconSvg("gamepad-2")}${playedCount} game${playedCount === 1 ? "" : "s"}</span>`);
+					if (totalSeconds > 0) badges.push(`<span class="msg-profile-badge">${profileIcon("clock")}${esc(durationLabel(totalSeconds))}</span>`);
+					if (sinceYear) badges.push(`<span class="msg-profile-badge">${profileIcon("calendar")}Since ${sinceYear}</span>`);
+
+					const bioText = profileBioOf(p);
+					const messageBtn = self
+						? `<span class="msg-profile-self-pill">This is you</span>`
+						: `<button class="msg-profile-btn" type="button" data-profile-message="${esc(p.id)}" style="background:${esc(color)};color:${esc(ink)}">${iconSvg("message-circle")} Message</button>`;
+					const nowCard = now ? `
+						<a class="msg-profile-now" href="${esc(now.link)}">
+							${gameTileHtml(now.name, "lg", now.site)}
+							<div class="msg-profile-now-info">
+								<div class="msg-profile-now-kicker"><span class="msg-profile-live"></span>Playing now</div>
+								<div class="msg-profile-now-name">${esc(now.name)}</div>
+								<div class="msg-profile-now-sub">Active ${esc(agoLabel(now.ts))}</div>
+							</div>
+							<span class="msg-profile-open">Open</span>
+						</a>` : `
+						<div class="msg-profile-now empty">
+							${gameTileHtml("", "lg empty")}
+							<div class="msg-profile-now-info">
+								<div class="msg-profile-now-name">${self ? "You're not in a game" : "Not in a game right now"}</div>
+								<div class="msg-profile-now-sub">${self ? "Open a game and it will appear here." : "Games they open will appear here."}</div>
+							</div>
+						</div>`;
+					const editHtml = self ? `
+						<button class="msg-profile-edit" type="button" data-profile-edit aria-label="Edit profile" title="Edit profile">${profileIcon("pencil")}</button>
+						<div class="msg-profile-edit-pop" hidden>
+							<div class="msg-profile-edit-title">Banner colour</div>
+							<div class="msg-profile-color-grid">
+								${PROFILE_BANNER_COLORS.map(c => `<button class="msg-profile-swatch" type="button" data-profile-color="${esc(c.value)}" aria-label="${esc(c.name)}" title="${esc(c.name)}" style="background:${esc(c.value)}"></button>`).join("")}
+								<label class="msg-profile-swatch custom" title="Custom colour" aria-label="Custom colour">
+									<input class="msg-profile-color-input" type="color" data-profile-color-input value="${esc(/^#[0-9a-f]{6}$/i.test(color) ? color : "#22c55e")}" aria-label="Custom banner colour" />
+								</label>
+							</div>
+						</div>` : "";
+					const listCards = list.length ? list.map(g => {
+						const sub = g.ts ? "Played " + agoLabel(g.ts) : durationLabel(g.seconds) + " played";
+						return `<a class="msg-profile-game" href="${esc(g.link)}">
+							${gameTileHtml(g.name, "", g.site)}
+							<span class="msg-profile-game-info">
+								<span class="msg-profile-game-name">${esc(g.name)}</span>
+								<span class="msg-profile-game-sub">${esc(sub)}</span>
+							</span>
+							<span class="msg-profile-game-chev">›</span>
+						</a>`;
+					}).join("") : `<div class="msg-profile-empty-line">No games played yet.</div>`;
+
+					profilePageEl.innerHTML = `
+						<div class="msg-profile-scroll">
+							<div class="msg-profile-banner" style="background:${esc(color)}">
+								<button class="msg-profile-back" type="button" data-profile-close aria-label="Back to chat">${profileIcon("arrow-left")}</button>
+								${editHtml}
+							</div>
+							<div class="msg-profile-head">
+								<div class="msg-profile-avatar-wrap">${avatarHtml(p, { status: true })}</div>
+								<h2 class="msg-profile-name">${esc(name)}</h2>
+								<div class="msg-profile-handle">
+									<span>${esc(handle)}</span>
+									<span class="msg-profile-sep">•</span>
+									<span class="msg-profile-status ${st}">${esc(statusLabel)}</span>
+								</div>
+								${badges.length ? `<div class="msg-profile-badges">${badges.join("")}</div>` : ""}
+								<div class="msg-profile-actions">
+									${messageBtn}
+									<button class="msg-profile-icon-btn" type="button" data-profile-copy="${esc(name)}" title="Copy username" aria-label="Copy username">${profileIcon("copy")}</button>
+								</div>
+								${self ? '<div class="msg-profile-note">Your full profile is currently shared with friends and group members.</div>' : ""}
+							</div>
+							<div class="msg-profile-content">
+								<section class="msg-profile-section">
+									<h3>Bio</h3>
+									${self
+										? `<textarea class="msg-profile-bio-input" id="msg-profile-bio" maxlength="${PROFILE_BIO_MAX}" placeholder="Tell us a bit about you" aria-label="Your bio">${esc(bioText)}</textarea>
+											<div class="msg-profile-bio-count"><span data-profile-bio-count>${bioText.length}</span>/${PROFILE_BIO_MAX}</div>`
+										: `<p class="${bioText ? "" : "msg-profile-muted msg-profile-italic"}">${bioText ? esc(bioText) : "No bio yet."}</p>`}
+								</section>
+								<section class="msg-profile-section">
+									<h3>Playing now</h3>
+									${nowCard}
+								</section>
+								<section class="msg-profile-section">
+									<h3>${listLabel}</h3>
+									<div class="msg-profile-games">${listCards}</div>
+								</section>
+								<section class="msg-profile-section">
+									<h3>Member since</h3>
+									<p class="msg-profile-since">${esc(memberSince)}</p>
+									<div class="msg-profile-stats">
+										<div class="msg-profile-stat"><span>Level</span><b>${level}</b></div>
+										<div class="msg-profile-stat"><span>Playtime</span><b>${esc(durationLabel(totalSeconds))}</b></div>
+										<div class="msg-profile-stat"><span>Games</span><b>${playedCount}</b></div>
+									</div>
+								</section>
+							</div>
+						</div>`;
+					profilePageEl.hidden = false;
+					const nextScroll = profilePageEl.querySelector(".msg-profile-scroll");
+					if (nextScroll) nextScroll.scrollTop = prevScroll;
+				}
+
+				function closeProfilePage() {
+					profilePageId = null;
+					if (!profilePageEl) return;
+					profilePageEl.hidden = true;
+					profilePageEl.innerHTML = "";
+				}
+
+				async function openProfilePage(userId) {
+					if (!profilePageEl || !userId) return;
+					profilePageId = String(userId);
+					const known = profileById(userId) || { id: userId, username: "User" };
+					renderProfilePage(known);
+					if (String(userId) === GHOSTY_ID || String(userId) === "jerry") return;
+					if (!window.DB || !DB.getPublicProfile) return;
+					try {
+						const fresh = await DB.getPublicProfile(userId);
+						if (!fresh || profilePageId !== String(userId)) return;
+						const merged = Object.assign({}, known, fresh);
+						if (!fresh.avatar && known.avatar) merged.avatar = known.avatar;
+						if (!fresh.playtime) merged.playtime = known.playtime || {};
+						if (!fresh.createdAt && known.createdAt) merged.createdAt = known.createdAt;
+						renderProfilePage(merged);
+					} catch (e) {
+						console.warn("[messages] profile", e);
+					}
+				}
+
+				/* Opens the signed-in user's own profile from the account
+				   card, which lives outside Messages. On a first open,
+				   buildMessagesView is still picking a conversation, so let it
+				   finish before covering the shell. */
+				window.openOwnProfile = async function openOwnProfile() {
+					if (window.showView) window.showView("messages");
+					for (let i = 0; i < 30 && loading; i++) {
+						await new Promise(r => setTimeout(r, 100));
+					}
+					if (!myProfile) { try { await refreshData(false); } catch (e) {} }
+					if (!myProfile || !myProfile.id) return false;
+					openProfilePage(myProfile.id);
+					return true;
+				};
+
+				if (profilePageEl) {
+					profilePageEl.addEventListener("click", async (e) => {
+						if (e.target.closest("[data-profile-close]")) { closeProfilePage(); return; }
+						const editBtn = e.target.closest("[data-profile-edit]");
+						const editPop = profilePageEl.querySelector(".msg-profile-edit-pop");
+						if (editBtn) {
+							if (editPop) {
+								editPop.hidden = !editPop.hidden;
+								if (!editPop.hidden) prepareAutoSwatch(editPop);
+							}
+							return;
+						}
+						const swatch = e.target.closest("[data-profile-color]");
+						if (swatch) {
+							const hex = swatch.getAttribute("data-profile-color");
+							if (hex) saveBannerColor(hex);
+							return;
+						}
+						if (editPop && !editPop.hidden && !e.target.closest(".msg-profile-edit-pop")) editPop.hidden = true;
+						const copyBtn = e.target.closest("[data-profile-copy]");
+						if (copyBtn) {
+							const value = copyBtn.getAttribute("data-profile-copy") || "";
+							try {
+								await navigator.clipboard.writeText(value);
+								copyBtn.innerHTML = profileIcon("check");
+								copyBtn.classList.add("copied");
+								setTimeout(() => { copyBtn.innerHTML = profileIcon("copy"); copyBtn.classList.remove("copied"); }, 1400);
+							} catch (err) { console.warn("[messages] copy username", err); }
+							return;
+						}
+						const msgBtn = e.target.closest("[data-profile-message]");
+						if (!msgBtn) return;
+						const id = msgBtn.getAttribute("data-profile-message");
+						if (!id) return;
+						msgBtn.disabled = true;
+						if (id === GHOSTY_ID) {
+							closeProfilePage();
+							await openConversation({ type: "dm", id: GHOSTY_CONV, title: GHOSTY_PROFILE.username, otherId: GHOSTY_ID, profile: GHOSTY_PROFILE });
+							return;
+						}
+						if (!window.DB || !DB.ensureDm) { msgBtn.disabled = false; return; }
+						try {
+							const conv = await DB.ensureDm(id);
+							await refreshData(false);
+							const dm = dmList.find(d => d.other && String(d.other.id) === String(id));
+							const convId = (conv && (conv.id || conv.convId)) || (dm && dm.convId);
+							const other = (dm && dm.other) || profileById(id) || { username: "User", id };
+							if (!convId) { msgBtn.disabled = false; return; }
+							closeProfilePage();
+							await openConversation({ type: "dm", id: convId, title: other.username || "User", otherId: id, profile: other });
+						} catch (err) {
+							console.warn("[messages] profile dm", err);
+							msgBtn.disabled = false;
+						}
+					});
+				}
+
+				if (profilePageEl) {
+					profilePageEl.addEventListener("input", (e) => {
+						if (e.target.id === "msg-profile-bio") {
+							if (e.target.value.length > PROFILE_BIO_MAX) e.target.value = e.target.value.slice(0, PROFILE_BIO_MAX);
+							const c = profilePageEl.querySelector("[data-profile-bio-count]");
+							if (c) c.textContent = String(e.target.value.length);
+						}
+					});
+					profilePageEl.addEventListener("change", (e) => {
+						if (e.target.matches("[data-profile-color-input]")) saveBannerColor(e.target.value);
+					});
+					/* blur does not bubble; the capture listener also covers browsers
+					   that skip change when the value was set programmatically. */
+					profilePageEl.addEventListener("blur", (e) => {
+						if (e.target.id === "msg-profile-bio") saveBio(e.target.value);
+					}, true);
+				}
+
+				view.addEventListener("click", (e) => {
+					const el = e.target.closest("[data-profile]");
+					if (!el) return;
+					const id = el.getAttribute("data-profile");
+					if (!id) return;
+					e.preventDefault();
+					openProfilePage(id);
+				});
+
+				document.addEventListener("keydown", (e) => {
+					if (e.key === "Escape" && profilePageId) closeProfilePage();
+				});
 				function previewText(m) {
 					if (!m) return "No messages yet";
 					if (m.type === "invite") return "Group invite";
@@ -5481,7 +5935,13 @@ const c = window.exploreGameCat(item.game);
 					syncComposeImage();
 					return;
 				}
-					chatTitleEl.textContent = active.title || "Chat";
+					if (isDm && active.otherId) {
+						const who = resolveOtherForActive() || { username: active.title || "User" };
+						const label = active.title || (who && who.username) || "Chat";
+						chatTitleEl.innerHTML = `<button class="msg-title-profile" type="button" data-profile="${esc(active.otherId)}" title="View profile">${avatarHtml(who)}<span class="msg-title-name">${esc(label)}</span></button>`;
+					} else {
+						chatTitleEl.textContent = active.title || "Chat";
+					}
 					renderGroupHead();
 					// blocked DM: show a notice instead of the conversation
 					if (isDm && active.otherId && isBlocked(active.otherId)) {
@@ -5556,9 +6016,11 @@ const c = window.exploreGameCat(item.game);
 
 				async function openConversation(meta) {
 					active = meta;
+					closeProfilePage();
 					closeImageDrawer();
 					closeMoreDrawer();
 					closeCamera();
+					if (friendOverlay) closeOverlay(friendOverlay);
 					// attach known profile for DM so sender resolves immediately
 					if (meta.type === "dm") {
 						meta.profile = profileById(meta.otherId) || (dmList.find(d => d.convId === meta.id) || {}).other || null;
@@ -5575,7 +6037,8 @@ const c = window.exploreGameCat(item.game);
 							messages = [
 								{ id: "ghosty_welcome", convId: GHOSTY_CONV, senderId: GHOSTY_ID, content: GHOSTY_WELCOME, type: "text", ts: GHOSTY_MSG_TS },
 								{ id: "ghosty_update", convId: GHOSTY_CONV, senderId: GHOSTY_ID, content: GHOSTY_UPDATE, type: "text", ts: GHOSTY_UPDATE_TS },
-								{ id: "ghosty_update_102", convId: GHOSTY_CONV, senderId: GHOSTY_ID, content: GHOSTY_UPDATE_102, type: "text", ts: GHOSTY_UPDATE_102_TS }
+								{ id: "ghosty_update_102", convId: GHOSTY_CONV, senderId: GHOSTY_ID, content: GHOSTY_UPDATE_102, type: "text", ts: GHOSTY_UPDATE_102_TS },
+								{ id: "ghosty_update_103", convId: GHOSTY_CONV, senderId: GHOSTY_ID, content: GHOSTY_UPDATE_103, type: "text", ts: GHOSTY_UPDATE_103_TS }
 							];
 						} else {
 							if (!window.DB) throw new Error("no db");
@@ -6414,7 +6877,7 @@ const c = window.exploreGameCat(item.game);
 						const name = (m && (m.username || m.name)) || "User";
 						const btn = isSelf ? "" :
 							`<button class="msg-row-btn primary" type="button" data-member-dm="${esc(m.id)}" data-member-name="${esc(name)}">Message</button>`;
-						return `<div class="msg-user-row">
+						return `<div class="msg-user-row msg-user-row-profile" data-member-profile="${esc((m && m.id) || "")}" title="View profile">
 							${avatarHtml(m || { username: name }, { status: true })}
 							<div class="msg-user-info">
 								<div class="msg-user-name">${esc(name)}${isSelf ? ' <span class="msg-user-sub">(you)</span>' : ""}${m && m.bot ? ' <span class="msg-bot-tag">BOT</span>' : ""}</div>
@@ -6426,7 +6889,14 @@ const c = window.exploreGameCat(item.game);
 				}
 				membersList.addEventListener("click", async (e) => {
 					const btn = e.target.closest("[data-member-dm]");
-					if (!btn) return;
+					if (!btn) {
+						const row = e.target.closest("[data-member-profile]");
+						if (row) {
+							closeOverlay(membersOverlay);
+							openProfilePage(row.getAttribute("data-member-profile"));
+						}
+						return;
+					}
 					const id = btn.dataset.memberDm;
 					const name = btn.dataset.memberName || "User";
 					if (!window.DB || !DB.ensureDm) return;
@@ -8537,11 +9007,17 @@ const c = window.exploreGameCat(item.game);
 				});
 
 				let friendSearchTimer = null;
+				let friendSearchToken = 0;
+				const FRIEND_SEARCH_PROMPT = `<div class="msg-empty-inline">Type a username to find people.</div>`;
 				async function renderFriendResults(q) {
+					q = String(q || "").trim();
+					if (!q) { friendResults.innerHTML = FRIEND_SEARCH_PROMPT; return; }
+					const token = ++friendSearchToken;
 					if (!window.DB) { friendResults.innerHTML = `<div class="msg-empty-inline">Not available.</div>`; return; }
 					friendResults.innerHTML = `<div class="msg-empty-inline">Searching…</div>`;
 					try {
-						const dir = await DB.getDirectory(q || "");
+						const dir = await DB.getDirectory(q);
+						if (token !== friendSearchToken) return;
 						const rows = Array.isArray(dir) ? dir : [];
 						if (!rows.length) { friendResults.innerHTML = `<div class="msg-empty-inline">No users found.</div>`; return; }
 						friendResults.innerHTML = rows.map(r => {
@@ -8561,19 +9037,26 @@ const c = window.exploreGameCat(item.game);
 						}).join("");
 					} catch (err) {
 						console.warn("[messages] directory", err);
+						if (token !== friendSearchToken) return;
 						friendResults.innerHTML = `<div class="msg-empty-inline">Could not load users.</div>`;
 					}
 				}
 
-				addFriendBtn.addEventListener("click", async () => {
+				addFriendBtn.addEventListener("click", () => {
 					friendSearch.value = "";
 					openOverlay(friendOverlay);
-					await renderFriendResults("");
+					friendResults.innerHTML = FRIEND_SEARCH_PROMPT;
 					friendSearch.focus();
 				});
 				friendSearch.addEventListener("input", () => {
 					clearTimeout(friendSearchTimer);
-					friendSearchTimer = setTimeout(() => renderFriendResults(friendSearch.value), 250);
+					const q = friendSearch.value.trim();
+					if (!q) {
+						friendSearchToken++;
+						friendResults.innerHTML = FRIEND_SEARCH_PROMPT;
+						return;
+					}
+					friendSearchTimer = setTimeout(() => renderFriendResults(q), 250);
 				});
 				friendResults.addEventListener("click", async (e) => {
 					const add = e.target.closest("[data-add]");
@@ -8778,12 +9261,6 @@ const c = window.exploreGameCat(item.game);
 					history.replaceState(null, "", location.pathname);
 				}
 			})();
-		</script>
-			<script>
-		(function(){
-			var b = document.getElementById("home-customize-btn");
-			if (b) b.addEventListener("click", function(){ if (window.showView) window.showView("settings"); });
-		})();
 		</script>
 	<script>
 		/* --- Settings -> Incognito: the switch and the disguise picker ---

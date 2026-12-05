@@ -9,15 +9,9 @@ that file fetches the requested page from the frontend repo every time.
 
 1. Push this folder to the frontend repo (for example
    `https://github.com/<owner>/<repo>`, branch `main`).
-2. Open `mirror/index.html` and set `REPO` near the top to the repo's CDN base:
-
-   ```
-   https://cdn.jsdelivr.net/gh/<owner>/<repo>@main/
-   ```
-
-   (jsDelivr caches a branch for up to about 12 hours; if you need a push to be
-   live immediately, use `https://raw.githubusercontent.com/<owner>/<repo>/main/`
-   instead.)
+2. Nothing to change: `BASES` near the top of `mirror/index.html` already lists
+   the repo's own Pages copy first. If you forked the site, set `REPO` to your
+   copy's base (`https://<owner>.github.io/<repo>/`).
 3. Upload **`mirror/index.html`** to the host as `index.html`.
 4. Upload **`.htaccess`** (already in this repo). Its *single-file loader* block
    sends every page the host does not hold to `index.html`; real files still
@@ -25,6 +19,43 @@ that file fetches the requested page from the frontend repo every time.
 
 After that, nothing is uploaded to the hosts again — push to the repo and every
 mirror serves the new code.
+
+## Where the pages come from (the backup copies)
+
+`github.io` is blocked on some school and office networks while the mirror host
+is not, so the loader does not trust one copy. `BASES` lists every copy of the
+site, best first, and each request asks them in order until one answers the
+page; whichever answers is used for every resource URL in that page.
+
+| Base | What it is |
+| --- | --- |
+| `https://ramiis324.github.io/phantom/` | the repo's Pages copy |
+| `https://raw.githack.com/ramiis324/phantom/main/` | the GitHub repo served through githack |
+| `https://cdn.statically.io/gh/ramiis324/phantom/main/` | the GitHub repo served through statically |
+| `https://cdn.jsdelivr.net/gh/ramiis324/phantom@main/` | the same branch through jsDelivr (caches up to ~12h, so it is last) |
+
+Those CDN copies keep the *pages* working. They cannot host the site viewer:
+Scramjet needs a service worker, and a worker can only come from the origin the
+page itself was served from. For that, the site needs a second full copy in git
+(below).
+
+`?repo=<base>` pins one copy for a visit, which is how a new base is tested
+before it is added to the list.
+
+## A second full copy on GitLab Pages
+
+`.gitlab-ci.yml` in this repo publishes the whole site to GitLab Pages, so a
+network that blocks GitHub still reaches a full, same-origin copy:
+
+1. GitLab → **New project → Import project → Repository by URL** →
+   `https://github.com/ramiis324/phantom.git`. Pages only serves public
+   projects, so the imported copy has to be public.
+2. The included `.gitlab-ci.yml` runs on `main` and publishes the tracked files;
+   no pipeline editing needed. Wait for it to pass under **Build → Pipelines**.
+3. GitLab serves it at `https://<namespace>.gitlab.io/phantom/` — the same
+   `/<project>/` shape as Pages, so every relative URL works unchanged.
+4. Add that address to `BASES` in `mirror/index.html` and to `SITE_REPOS` in
+   `siteloader.html`, then push.
 
 ## Why the pages stay on the mirror's domain
 

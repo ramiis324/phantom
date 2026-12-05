@@ -419,9 +419,9 @@
 		<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 		<script src="supabase-config.js?v=3"></script>
 		<script src="online.js?v=4"></script>
-		<script src="db.js?v=66"></script>
+		<script src="db.js?v=67"></script>
 		<script src="grainient-loader.js?v=23"></script>
-		<script src="streak.js?v=1"></script>
+		<script src="streak.js?v=2"></script>
 		<script src="toolbox.js?v=24"></script>
     <script>
         (function () {
@@ -629,7 +629,55 @@
            siteloader-sw.js with a real JS type; the single-file mirror hosts
            answer every path with their loader page, so no worker can ever
            register there and the site is opened from the repo instead. */
-        var SITE_REPO = "https://ramiis324.github.io/phantom/";
+        /* Where the page that can host the site's worker is served, best first:
+           the repo's own Pages copy, then copies of the same branch on other
+           domains. A network that blocks github.io otherwise leaves this panel
+           with nothing to frame. Add your own host to the end, e.g. a GitLab
+           Pages copy: "https://<namespace>.gitlab.io/phantom/". */
+        var SITE_REPOS = [
+            "https://ramiis324.github.io/phantom/",
+            "https://raw.githack.com/ramiis324/phantom/main/",
+            "https://cdn.statically.io/gh/ramiis324/phantom/main/"
+        ];
+        var SITE_REPO = SITE_REPOS[0];
+        /* Reachability, not content: a blocked host rejects, an answering one
+           resolves opaquely, so one probe says which copy this network can use.
+           The pick is remembered, and retried on the next load that fails. */
+        function repoReachable(base) {
+            return new Promise(function (done) {
+                var ctl = typeof AbortController === "function" ? new AbortController() : null;
+                var timer = setTimeout(function () {
+                    if (ctl) { try { ctl.abort(); } catch (e) {} }
+                    done(false);
+                }, 2500);
+                fetch(base + "version.json?t=" + Date.now(), {
+                    mode: "no-cors",
+                    cache: "no-store",
+                    signal: ctl ? ctl.signal : undefined
+                }).then(function () { clearTimeout(timer); done(true); },
+                       function () { clearTimeout(timer); done(false); });
+            });
+        }
+        var repoPick = null;
+        function pickRepoBase() {
+            if (repoPick) return repoPick;
+            var remembered = null;
+            try { remembered = localStorage.getItem("phantom.repo.base"); } catch (e) {}
+            var list = SITE_REPOS.slice();
+            if (remembered && list.indexOf(remembered) !== -1) {
+                list = [remembered].concat(list.filter(function (u) { return u !== remembered; }));
+            }
+            repoPick = (async function () {
+                for (var i = 0; i < list.length; i++) {
+                    if (!(await repoReachable(list[i]))) continue;
+                    SITE_REPO = list[i];
+                    try { localStorage.setItem("phantom.repo.base", SITE_REPO); } catch (e) {}
+                    return SITE_REPO;
+                }
+                return SITE_REPO;
+            })();
+            return repoPick;
+        }
         var SITES = {
             tiktok: {
                 name: "TikTok",
@@ -1925,8 +1973,9 @@
            service worker, so Scramjet has nothing to route through there.
            Open the same site from the repo, which can, inside the stage - that
            is what the loader does everywhere else. */
-        function mountRepoHost() {
+        async function mountRepoHost() {
             if (siteFrame && siteFrame.element) return;
+            await pickRepoBase();
             var frame = document.createElement("iframe");
             frame.id = "site-frame";
             frame.setAttribute("allow", "fullscreen; autoplay; encrypted-media; picture-in-picture; screen-wake-lock; clipboard-write");

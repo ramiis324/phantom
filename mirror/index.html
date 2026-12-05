@@ -53,8 +53,33 @@
 			"use strict";
 
 			/* --- the only thing to configure ---------------------------------- */
+			/* Every place the site's files live, best first. The first is the repo's
+			   own Pages copy; the rest are copies of the same branch on other
+			   domains, so a network that blocks github.io still gets the page
+			   instead of a spinner. Whichever answers first is used for the whole
+			   visit, so a blocked domain costs one failed request and nothing else.
+			   Add your own host to the end of the list, e.g. a GitLab Pages copy:
+			   "https://<namespace>.gitlab.io/phantom/". jsDelivr is last because it
+			   caches a branch for up to about 12 hours, so a fresh push can lag
+			   there; ?repo=<base> pins one copy for a visit. */
 			var REPO = "https://ramiis324.github.io/phantom/";
+			var BASES = [
+				REPO,
+				"https://raw.githack.com/ramiis324/phantom/main/",
+				"https://cdn.statically.io/gh/ramiis324/phantom/main/",
+				"https://cdn.jsdelivr.net/gh/ramiis324/phantom@main/"
+			];
 			/* ------------------------------------------------------------------ */
+
+			/* A host can point this file at one copy without editing it. */
+			try {
+				var pinned = new URL(location.href).searchParams.get("repo");
+				if (pinned && /^https?:\/\//i.test(pinned)) {
+					pinned = pinned.replace(/\/?$/, "/");
+					BASES = [pinned].concat(BASES.filter(function (b) { return b !== pinned; }));
+					REPO = pinned;
+				}
+			} catch (e) {}
 
 			var msg = document.getElementById("msg");
 			var ring = document.getElementById("ring");
@@ -85,8 +110,9 @@
 				return;
 			}
 
-			var pageUrl = REPO + path + location.search;
-			var pageDir = REPO + path.replace(/[^\/]*$/, "");
+			/* Set once a copy of the site has answered: the directory every resource
+			   URL in the page is resolved against. */
+			var pageDir = "";
 
 			/* Turn one reference into a repo URL. Anything already absolute (or a
 			   fragment) is left alone. */
@@ -186,17 +212,36 @@
 				return out + rewriteTags(html.slice(last));
 			}
 
-			var boot = "<script>(" + interceptor.toString() + ")(" + JSON.stringify(pageDir) + ");<\/script>";
+			/* Ask each copy for the page in turn. The first one that answers with a
+			   page is the copy this visit uses, and every resource URL is pointed at
+			   it. A copy that is blocked fails like a dead host, so the next one is
+			   asked, which is what keeps a mirror usable where github.io is not. */
+			function fromBase(i) {
+				if (i >= BASES.length) return Promise.reject(new Error("no copy of the site answered"));
+				var base = BASES[i];
+				return fetch(base + path + location.search, { cache: "no-store", credentials: "omit" })
+					.then(function (res) {
+						if (!res.ok) throw new Error(base + " answered " + res.status + " for " + path);
+						return res.text();
+					})
+					.then(function (html) {
+						if (!/<html[\s>]/i.test(html)) {
+							throw new Error(base + " did not return a page for " + path);
+						}
+						return { base: base, html: html };
+					})
+					.catch(function (err) {
+						if (i === BASES.length - 1) throw err;
+						return fromBase(i + 1);
+					});
+			}
 
-			fetch(pageUrl, { cache: "no-store", credentials: "omit" })
-				.then(function (res) {
-					if (!res.ok) throw new Error("The repo answered " + res.status + " for " + path + ".");
-					return res.text();
-				})
-				.then(function (html) {
-					if (!/<html[\s>]/i.test(html)) {
-						throw new Error("The repo did not return a page for " + path + ". Check REPO and that the file exists.");
-					}
+			fromBase(0)
+				.then(function (got) {
+					REPO = got.base;
+					var html = got.html;
+					pageDir = REPO + path.replace(/[^\/]*$/, "");
+					var boot = "<script>(" + interceptor.toString() + ")(" + JSON.stringify(pageDir) + ");<\/script>";
 					/* A <base> in the fetched page would send links back to the repo. */
 					html = html.replace(/<base\b[^>]*>/gi, "");
 					html = rewriteMarkup(html);
@@ -209,7 +254,7 @@
 				})
 				.catch(function (err) {
 					fail(
-						"Could not load <strong>" + esc(path) + "</strong> from the site repo.<br>" +
+						"Could not load <strong>" + esc(path) + "</strong> from any copy of the site.<br>" +
 						"<small>" + esc((err && err.message) || err) + "</small><br><br>" +
 						'<a href="">Try again</a>'
 					);

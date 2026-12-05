@@ -347,17 +347,15 @@ body.dock-right .dock-btn:focus-visible::before {
 }
 
 /* ============================================================
-   Floating account card (top-right) + Explore bottom fade
+   Floating account card (bottom-left) + Explore bottom fade
    ============================================================ */
-/* The wrapper owns the floating position so the card itself can animate
-   its width on load and so the quest dropdown can be a detached sibling
-   that still matches the card's width. */
-/* The bar owns the fixed top-right position so the streak chip can sit left
-   of the card without hovering it opening the card's quest dropdown. */
+/* The wrapper owns the floating position so the card can animate
+   its width on load. */
+/* The bar owns the fixed bottom-left position, level with the dock. */
 .acct-bar {
   position: fixed;
-  top: 16px;
-  right: 24px;
+  left: 24px;
+  bottom: 22px;
   z-index: 70;
   display: flex;
   align-items: stretch;
@@ -368,27 +366,27 @@ body.dock-right .dock-btn:focus-visible::before {
 }
 /* Invisible bridge across the gap between card and dropdown so the
    hover never drops while the pointer travels between them. */
-.acct-wrap::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 100%;
-  height: 14px;
-}
 .account-card {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 11px;
+  gap: 10px;
   width: auto;
   max-width: 360px;
-  height: auto;
-  padding: 9px 18px 9px 9px;
-  background: #fff;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.18);
+  box-sizing: border-box;
+  height: 56px;
+  padding: 0 18px 0 6px;
+  justify-content: flex-start;
+  text-align: left;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 999px;
+  box-shadow:
+    0 10px 15px -3px rgba(0, 0, 0, 0.1),
+    0 4px 6px -4px rgba(0, 0, 0, 0.1),
+    0 2px 4px -2px rgba(0, 0, 0, 0.05);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   color: #111827;
   font-family: inherit;
   cursor: pointer;
@@ -397,6 +395,8 @@ body.dock-right .dock-btn:focus-visible::before {
   transition: border-color 0.18s ease, background-color 0.18s ease;
 }
 .account-card:hover { border-color: #9ca3af; color: #111827; }
+
+
 
 /* Lead-in: the card wipes open from the right edge on first paint. */
 @keyframes acct-lead-in {
@@ -409,20 +409,17 @@ body.dock-right .dock-btn:focus-visible::before {
   align-items: center;
   justify-content: center;
   flex: none;
-  width: 38px;
-  height: 38px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   overflow: hidden;
   background: var(--profile, var(--accent, #22c55e));
   color: var(--profile2, #fff);
 }
-.account-avatar svg { width: 20px; height: 20px; }
+.account-avatar svg { width: 18px; height: 18px; }
 .account-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
-/* Presence badge on the card avatar: active = green, away = yellow,
-   inactive = gray. The border is a cutout ring matching the card.
-   Lives outside .account-avatar because refreshAccountCard rewrites
-   that element's innerHTML. */
 .account-avatar-wrap { position: relative; display: inline-flex; flex: none; }
+/* Presence badge on the avatar: green = active, yellow = away, gray = idle. */
 .account-status-dot {
   position: absolute;
   right: -1px;
@@ -449,8 +446,8 @@ body.theme-night .account-status-dot { border-color: #1b1b1f; }
 .account-head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  justify-content: flex-start;
+  gap: 7px;
 }
 .account-name {
   font-size: 14px;
@@ -463,32 +460,34 @@ body.theme-night .account-status-dot { border-color: #1b1b1f; }
 }
 .account-level {
   flex: none;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  color: var(--t-accent-2, #fff);
-  background: var(--t-accent, var(--accent, #22c55e));
-  padding: 2px 7px;
-  border-radius: 999px;
-  line-height: 1.4;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: #6b7280;
+  background: none;
+  padding: 0;
+  border-radius: 0;
+  line-height: 1.2;
 }
-/* XP bar takes over the old "User" role line. Fully rounded. */
-.account-xp {
-  display: block;
-  width: 100%;
-  height: 6px;
-  margin-top: 5px;
-  background: #e9ecef;
-  border-radius: 999px;
-  overflow: hidden;
+.account-level::before {
+  content: "";
+  flex: none;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
 }
-.account-xp-fill {
-  display: block;
-  height: 100%;
-  width: 0%;
-  border-radius: 999px;
-  background: var(--accent, #22c55e);
-  transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+.account-status {
+  align-self: flex-start;
+  margin-top: 2px;
+  color: #6b7280;
+  text-align: left;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.1;
 }
 .account-role {
   font-size: 12px;
@@ -729,8 +728,14 @@ body.theme-night .acct-pop-alt:hover { color: #f5f5f5; }
   .acct-pop { animation: none; }
 }
 
+/* On widths where the card and the centred dock would meet, step the card
+   above the dock instead of overlapping it. */
+@media (max-width: 1140px) {
+  .acct-bar { bottom: 96px; }
+}
+
 @media (max-width: 560px) {
-  .acct-bar { top: 12px; right: 16px; }
+  .acct-bar { left: 16px; bottom: 88px; }
   .account-meta { width: 132px; }
   .account-name { max-width: 88px; }
 }
@@ -2532,7 +2537,7 @@ body.theme-day .show-row:hover { background: #f6f7f9; }
   gap: 5px;
   padding: 8px 0;
 }
-/* Leaderboard split: you + quests + your games (left) | global (right) */
+/* Leaderboard split: you + your games (left) | global (right) */
 .lb-cols {
   display: grid;
   grid-template-columns: minmax(280px, 350px) minmax(0, 1fr);
@@ -2927,91 +2932,11 @@ body.theme-night .acct-pop-cta:hover { background: #fff; }
 /* ============================================================
    Quest dropdown (hover off the account card) + live online pill
    ============================================================ */
-.acct-drop {
-  position: absolute;
-  top: calc(100% + 12px);
-  left: 0;
-  right: 0;
-  padding: 4px;
-  background: #fff;
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  box-shadow: 0 22px 46px -18px rgba(0, 0, 0, 0.34);
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(-10px) scale(0.97);
-  transform-origin: top right;
-  transition: opacity 0.18s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.26s;
-  pointer-events: none;
-}
-.acct-wrap:hover .acct-drop,
-.acct-wrap.acct-open .acct-drop {
-  opacity: 1;
-  visibility: visible;
-  transform: translateY(0) scale(1);
-  pointer-events: auto;
-}
-.quest-row {
-  padding: 13px 14px 14px;
-  border-radius: 13px;
-}
-.quest-row + .quest-row {
-  border-top: 1px solid #edeff2;
-}
-.quest-line {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-}
-.quest-title {
-  font-size: 13px;
-  font-weight: 800;
-  color: #111827;
-}
-.quest-pct {
-  font-size: 11px;
-  font-weight: 700;
-  color: #6b7280;
-  font-variant-numeric: tabular-nums;
-}
-.quest-sub {
-  margin-top: 3px;
-  font-size: 12px;
-  font-weight: 500;
-  color: #6b7280;
-  line-height: 1.35;
-}
-.quest-sub b { color: #111827; font-weight: 700; }
-/* Fully rounded progress bars (rails and fills). */
-.quest-bar {
-  display: block;
-  width: 100%;
-  height: 8px;
-  margin-top: 10px;
-  background: #eceef1;
-  border-radius: 999px;
-  overflow: hidden;
-}
-.quest-fill {
-  display: block;
-  height: 100%;
-  width: 0%;
-  border-radius: 999px;
-  background: var(--accent, #22c55e);
-  transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.quest-row.is-done .quest-fill { background: #16a34a; }
-.quest-row.is-done .quest-title::after {
-  content: " ✓";
-  color: #16a34a;
-}
-
 /* Live visitor count: icon + number only, no plate, Explore corner only. */
 .online-pill {
   position: fixed;
   right: 26px;
-  bottom: 76px;
+  bottom: 88px;
   z-index: 55;
   display: flex;
   align-items: center;
@@ -3053,25 +2978,11 @@ body.online-on .online-pill {
 
 @media (prefers-reduced-motion: reduce) {
   .account-card { animation: none; }
-  .acct-drop { transition: opacity 0.15s ease; transform: none; }
   .online-pill { transition: opacity 0.15s ease; transform: none; }
 }
 
 /* --- Night variants --- */
-body.theme-night .acct-drop {
-  background: #1b1b1f;
-  border-color: #333;
-  box-shadow: 0 22px 46px -18px rgba(0, 0, 0, 0.75);
-}
-body.theme-night .quest-row + .quest-row { border-top-color: #2b2b31; }
-body.theme-night .quest-title { color: #f5f5f5; }
-body.theme-night .quest-sub { color: #9ca3af; }
-body.theme-night .quest-sub b { color: #e5e7eb; }
-body.theme-night .quest-pct { color: #9ca3af; }
-body.theme-night .quest-bar { background: #2e2e33; }
-body.theme-night .quest-row.is-done .quest-fill { background: #22c55e; }
-body.theme-night .account-level { color: #0b0b0d; }
-body.theme-night .account-xp { background: #2e2e33; }
+body.theme-night .account-level { color: #9ca3af; }
 body.theme-night .online-pill { color: #e5e7eb; }
 
 /* ============================================================
@@ -3353,20 +3264,6 @@ body.theme-day .lb-ring-track { stroke: rgba(17, 24, 39, 0.12); }
 }
 body.theme-day .lb-me-xp { color: #6b7280; }
 
-/* --- Quests, same three rows as the account dropdown --- */
-.lb-quests {
-  padding: 4px;
-  background: #fff;
-  border: 1px solid var(--border, #e5e7eb);
-  border-radius: 16px;
-  min-height: 40px;
-}
-.lb-quests .quest-row { animation: lbIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--i, 0) * 70ms); }
-body.theme-night .lb-quests {
-  background: #1b1b1e;
-  border-color: #2b2b31;
-}
-
 /* --- Tab selector above the global board --- */
 .lb-tabs {
   position: relative;
@@ -3425,7 +3322,7 @@ body.theme-night .lb-tab.active { color: var(--accent2, #111827); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lb-row, #lb-me, .lb-quests .quest-row, .acct-pop-overlay.acct-pop-denied .acct-pop { animation: none; }
+  .lb-row, #lb-me, .acct-pop-overlay.acct-pop-denied .acct-pop { animation: none; }
   .lb-ring-fill, .lb-tab-pill { transition: none; }
 }
 
@@ -3620,6 +3517,7 @@ body.theme-day .msg-conv-item.active .msg-conv-unread { box-shadow: 0 0 0 2px #e
 }
 
 .msg-chat {
+  position: relative;
   flex: 1;
   min-width: 0;
   display: flex;
@@ -4094,6 +3992,19 @@ body.theme-day .msg-badge { background: #eef0f3; color: #374151; }
 body.theme-day .msg-row-btn { background: #eef0f3; color: #111827; }
 body.theme-day .msg-row-btn:hover { background: #e2e5ea; }
 body.theme-day .msg-row-btn.primary { background: var(--accent, #22c55e); color: #111827; }
+
+/* Accent-backed message controls take the theme's paired ink. Frost's
+   navy and Paper's brown are far too dark for black text, and light
+   accents need dark ink, so never hard-code it here. */
+body[data-theme][data-theme] .msg-action-btn:not(.ghost),
+body[data-theme][data-theme] .msg-row.me .msg-bubble,
+body[data-theme][data-theme] .msg-send,
+body[data-theme][data-theme] .msg-play,
+body[data-theme][data-theme] .msg-cam-btn.primary,
+body[data-theme][data-theme] .msg-finish-btn,
+body[data-theme][data-theme] .msg-row-btn.primary {
+  color: var(--accent2, #111827);
+}
 body.theme-day .msg-pick-card { color: #111827; }
 body.theme-day .msg-pick-card:hover { background: #eef0f3; }
 body.theme-day .msg-icon-opt.selected { background: #dcfce7; color: #14532d; }
@@ -4202,8 +4113,16 @@ body.theme-day .msg-row-btn.danger-outline:hover { background: rgba(239, 68, 68,
   transition: transform 0.15s ease, opacity 0.15s ease;
 }
 .site-logo:hover { transform: scale(1.06); }
-.site-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
-body.theme-night .site-logo img { filter: invert(1); }
+.site-logo img {
+  width: 100%; height: 100%; object-fit: contain; display: block;
+  /* A soft seat under the mark so it stays legible over busy backgrounds. */
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.38)) drop-shadow(0 0 1px rgba(0, 0, 0, 0.22));
+}
+body.theme-night .site-logo img {
+  /* The mark turns white here, so a dark shadow would vanish on the dark
+     page. A light shadow keeps the same separation. */
+  filter: invert(1) drop-shadow(0 2px 4px rgba(255, 255, 255, 0.32)) drop-shadow(0 0 1px rgba(255, 255, 255, 0.45));
+}
 @media (max-width: 640px) {
   .site-logo { top: 6px; left: 10px; width: 40px; height: 40px; }
 }
@@ -4568,36 +4487,6 @@ body.theme-night .calls-idle-card { background: #1d1d21; border-color: #2a2a2f; 
 .calls-idle-card-main .calls-avatar { width: 88px; height: 88px; }
 .calls-debug { margin-top: 14px; font-size: 11px; opacity: 0.55; text-align: center; word-break: break-all; }
 
-/* Home customize button (under online/viewer count, bottom-right) */
-.home-customize-btn {
-  position: fixed;
-  right: 26px;
-  bottom: 18px;
-  left: auto;
-  width: auto;
-  max-width: max-content;
-  z-index: 56;
-  display: none;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
-  border: none;
-  border-radius: 12px;
-  background: rgba(255,255,255,0.7);
-  color: #111827;
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  backdrop-filter: blur(4px);
-}
-.home-customize-btn svg { width: 20px; height: 20px; }
-.home-customize-btn:hover { background: rgba(255,255,255,0.9); }
-body.theme-night .home-customize-btn { color: #e5e7eb; background: rgba(29,29,33,0.7); }
-body.theme-night .home-customize-btn:hover { background: rgba(29,29,33,0.95); }
-
-
-body.online-on .home-customize-btn { display: inline-flex; }
 /* multi-party: remotes container + dynamic peer cards */
 .calls-remotes {
   display: contents;
@@ -5173,24 +5062,28 @@ body[data-theme][data-theme] .dock-btn.active { color: var(--t-text); }
 body[data-theme][data-theme] .dock-btn::after { background: var(--t-text); color: var(--t-surface); }
 body[data-theme][data-theme] .dock-btn::before { background: var(--t-text); border-color: transparent; }
 
-/* Account card + quest dropdown */
-body[data-theme][data-theme] .account-card { background: var(--t-surface); border-color: var(--t-line); color: var(--t-text); }
+/* Account card (pill that matches the dock) */
+body[data-theme][data-theme] .account-card {
+  background: var(--t-dock);
+  border-color: var(--t-line);
+  color: var(--t-text);
+  box-shadow:
+    0 10px 15px -3px rgba(0, 0, 0, 0.12),
+    0 4px 6px -4px rgba(0, 0, 0, 0.12),
+    0 2px 4px -2px rgba(0, 0, 0, 0.07);
+}
+body.theme-night[data-theme][data-theme] .account-card {
+  box-shadow:
+    0 10px 15px -3px rgba(0, 0, 0, 0.55),
+    0 4px 6px -4px rgba(0, 0, 0, 0.55),
+    0 2px 4px -2px rgba(0, 0, 0, 0.4);
+}
 body[data-theme][data-theme] .account-card:hover { border-color: var(--t-text-2); color: var(--t-text); }
 body[data-theme][data-theme] .account-avatar { background: var(--profile, var(--t-accent)); color: var(--profile2, #fff); }
-body[data-theme][data-theme] .account-level { background: var(--t-accent); color: var(--t-accent-2, #fff); }
+body[data-theme][data-theme] .account-level { color: var(--t-text-2); }
 body[data-theme][data-theme] .account-name { color: var(--t-text); }
-body[data-theme][data-theme] .account-role { color: var(--t-text-2); }
-body[data-theme][data-theme] .account-xp { background: var(--t-surface-2); }
-body[data-theme][data-theme] .account-xp-fill { background: var(--t-accent); }
-body[data-theme][data-theme] .account-status-dot { border-color: var(--t-surface); }
-body[data-theme][data-theme] .acct-drop { background: var(--t-surface); border-color: var(--t-line); }
-body[data-theme][data-theme] .quest-title,
-body[data-theme][data-theme] .quest-sub b { color: var(--t-text); }
-body[data-theme][data-theme] .quest-pct,
-body[data-theme][data-theme] .quest-sub { color: var(--t-text-2); }
-body[data-theme][data-theme] .quest-row + .quest-row { border-top-color: var(--t-line); }
-body[data-theme][data-theme] .quest-bar { background: var(--t-surface-2); }
-body[data-theme][data-theme] .quest-fill { background: var(--t-accent); }
+body[data-theme][data-theme] .account-status { color: var(--t-text-2); }
+body[data-theme][data-theme] .account-status-dot { border-color: var(--t-dock); }
 
 /* Explore */
 body[data-theme][data-theme] .explore-sidebar { background: var(--t-surface); border-color: var(--t-line); }
@@ -5920,7 +5813,7 @@ body[data-theme="sherbet"] {
 .preset-group svg { width: 18px; height: 18px; flex: none; }
 
 /* --- Leaderboard: everything uses the preset surfaces ---
-   The profile card and the quests panel used to paint plain white
+   The profile card used to paint plain white
    (or #1b1b1e at night) while the rows around them were themed. */
 body[data-theme][data-theme] #lb-me {
   background: var(--t-surface);
@@ -5937,10 +5830,6 @@ body[data-theme][data-theme] .lb-me-pic {
 body[data-theme][data-theme] .lb-me-level {
   background: var(--t-accent);
   color: var(--t-accent-2, #111827);
-}
-body[data-theme][data-theme] .lb-quests {
-  background: var(--t-surface);
-  border-color: var(--t-line);
 }
 body[data-theme][data-theme] .lb-tabs {
   background: var(--t-surface-2);
@@ -6044,105 +5933,108 @@ body.theme-night[data-theme][data-theme] .holiday-pop-cta:hover { background: #1
 body.theme-night[data-theme][data-theme] .holiday-pop .acct-pop-close:hover { background: #232327; color: #f5f5f5; }
 
 /* ============================================================
-   Daily streak chip — square flame button left of the account
-   card; grows left on hover to spell out the count.
+   Daily streak card — always expanded, dock-styled pill in the
+   bottom-right corner on every view.
    ============================================================ */
-.streak-chip {
-  position: relative;
-  display: flex;
+.streak-card {
+  position: fixed;
+  right: 26px;
+  bottom: 22px;
+  z-index: 70;
+  display: inline-flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-  flex: none;
-  align-self: center;
+  gap: 10px;
   box-sizing: border-box;
-  width: 56px;
+  width: auto;
+  max-width: 360px;
   height: 56px;
-  padding: 0 16px;
-  overflow: hidden;
-  white-space: nowrap;
-  background: #fff;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.18);
+  padding: 0 18px 0 6px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 999px;
+  box-shadow:
+    0 10px 15px -3px rgba(0, 0, 0, 0.1),
+    0 4px 6px -4px rgba(0, 0, 0, 0.1),
+    0 2px 4px -2px rgba(0, 0, 0, 0.05);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   color: #111827;
   font: inherit;
+  text-align: left;
   cursor: default;
-  transition: width 0.26s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease,
-    background-color 0.18s ease, color 0.18s ease;
 }
-.streak-chip:hover,
-.streak-chip:focus-visible {
-  width: 176px;
-  border-color: #9ca3af;
-  outline: none;
-}
-/* Count is always readable; hovering swaps it for the full phrase. */
-.streak-count {
-  position: absolute;
-  top: 5px;
-  right: 5px;
-  box-sizing: border-box;
-  display: grid;
-  place-items: center;
-  min-width: 17px;
-  height: 17px;
-  padding: 0 4px;
-  border-radius: 999px;
-  background: var(--t-accent, #f97316);
-  color: var(--t-accent-2, #111);
-  font-size: 10px;
-  font-weight: 800;
-  line-height: 1;
-  transition: opacity 0.16s ease;
-}
-.streak-chip:hover .streak-count,
-.streak-chip:focus-visible .streak-count { opacity: 0; }
-.streak-empty .streak-count { opacity: 0.55; }
-.streak-label {
-  order: 1;
-  font-size: 13px;
-  font-weight: 700;
-  opacity: 0;
-  transform: translateX(6px);
-  transition: opacity 0.18s ease 0.04s, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.streak-chip:hover .streak-label,
-.streak-chip:focus-visible .streak-label {
-  opacity: 1;
-  transform: none;
-}
-.streak-icon {
+.streak-orb {
   display: flex;
+  align-items: center;
+  justify-content: center;
   flex: none;
-  order: 2;
-  color: #f97316;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(17, 24, 39, 0.08);
+  color: #6b7280;
 }
-.streak-empty .streak-icon { opacity: 0.55; }
-
-body.theme-night .streak-chip {
+.streak-orb svg { width: 20px; height: 20px; }
+.streak-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  line-height: 1.15;
+}
+.streak-count {
+  font-size: 14px;
+  font-weight: 800;
+  color: #111827;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.streak-label {
+  margin-top: 2px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #6b7280;
+  white-space: nowrap;
+}
+.streak-empty .streak-count { opacity: 0.55; }
+.streak-paused .streak-orb { opacity: 0.55; }
+body.theme-night .streak-card {
   background: #1b1b1f;
   border-color: #333;
   color: #e5e7eb;
-  box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.7);
+  box-shadow:
+    0 10px 15px -3px rgba(0, 0, 0, 0.55),
+    0 4px 6px -4px rgba(0, 0, 0, 0.55),
+    0 2px 4px -2px rgba(0, 0, 0, 0.4);
 }
-body.theme-night .streak-chip:hover { border-color: #4b5563; }
-
-body[data-theme][data-theme] .streak-chip {
-  background: var(--t-surface);
+body.theme-night .streak-count { color: #e5e7eb; }
+body.theme-night .streak-label { color: #9ca3af; }
+body.theme-night .streak-orb { background: rgba(255, 255, 255, 0.08); color: #9ca3af; }
+body.theme-night[data-theme][data-theme] .streak-card {
+  box-shadow:
+    0 10px 15px -3px rgba(0, 0, 0, 0.55),
+    0 4px 6px -4px rgba(0, 0, 0, 0.55),
+    0 2px 4px -2px rgba(0, 0, 0, 0.4);
+}
+body[data-theme][data-theme] .streak-card {
+  background: var(--t-dock);
   border-color: var(--t-line);
   color: var(--t-text);
+  box-shadow:
+    0 10px 15px -3px rgba(0, 0, 0, 0.12),
+    0 4px 6px -4px rgba(0, 0, 0, 0.12),
+    0 2px 4px -2px rgba(0, 0, 0, 0.07);
 }
-body[data-theme][data-theme] .streak-chip:hover,
-body[data-theme][data-theme] .streak-chip:focus-visible { border-color: var(--t-text-2); }
-body[data-theme][data-theme] .streak-icon { color: var(--t-accent); }
-
-@media (max-width: 640px) {
-  .streak-chip { width: 48px; height: 48px; padding: 0 12px; }
-  .streak-chip:hover,
-  .streak-chip:focus-visible { width: 152px; }
+body[data-theme][data-theme] .streak-count { color: var(--t-text); }
+body[data-theme][data-theme] .streak-label { color: var(--t-text-2); }
+body[data-theme][data-theme] .streak-orb { background: var(--t-surface-2); color: var(--t-text-2); }
+/* The card steps above the dock when the two would meet. */
+@media (max-width: 900px) {
+  .streak-card { right: 16px; bottom: 96px; }
+  body.online-on .online-pill { bottom: 162px; }
 }
-
 /* ---------------- Browser ----------------
    Site cards for the browser tab. Same surface as a leaderboard row; the
    name is set in VT323, the pixel face krillion.io uses. */
@@ -6374,16 +6266,11 @@ body.theme-day .brw-card:hover { background: #f6f7f9; }
    readable on every preset surface. */
 :where(.game-row, .account-card, .acct-save, .settings-btn, .exit-option,
   .accent-swatch, .acct-link-btn, .theme-filter button, .theme-pager button,
-  .home-customize-btn, .history-btn, .clear-btn, .lb-tab, .explore-cat,
+  .history-btn, .clear-btn, .lb-tab, .explore-cat,
   .msg-send, .msg-img-btn, .msg-action-btn, .empty-state-cta,
   .brw-card):focus-visible {
   outline: 2px solid var(--t-text, #111827);
   outline-offset: 2px;
-}
-/* The streak chip clears the outline in its own focus rule. */
-.streak-chip:focus-visible {
-  outline: 2px solid var(--t-text, #111827);
-  outline-offset: 3px;
 }
 
 /* --- Explore: game chips
@@ -6611,7 +6498,6 @@ body[data-theme][data-theme] .brw-card:hover {
 .acct-link-btn,
 .exit-option,
 .theme-filter button,
-.home-customize-btn,
 .history-btn,
 .msg-send,
 .msg-img-btn,
@@ -6624,7 +6510,6 @@ body[data-theme][data-theme] .brw-card:hover {
 .acct-link-btn:not(:disabled):active,
 .exit-option:active,
 .theme-filter button:active,
-.home-customize-btn:active,
 .history-btn:active,
 .msg-send:not(:disabled):active,
 .msg-img-btn:not(:disabled):active,
@@ -6673,7 +6558,6 @@ body[data-theme][data-theme] .brw-card:hover {
   .acct-link-btn,
   .exit-option,
   .theme-filter button,
-  .home-customize-btn,
   .history-btn,
   .msg-send,
   .msg-img-btn,
@@ -7091,4 +6975,599 @@ body.movies-mode[data-theme] .movie-player > [hidden] { display: none !important
   body.movies-mode[data-theme] .movie-open {
     display: none;
   }
+}
+
+/* ==================================================================
+   Messages — user profile page
+   Opened from the DM title or a group member row; covers the chat pane.
+   ================================================================== */
+.msg-shell { position: relative; }
+.msg-chat-title { display: flex; align-items: center; }
+.msg-title-profile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: fit-content;
+  height: 34px;
+  min-height: 0;
+  gap: 9px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 4px 9px 4px 4px;
+  margin-left: -4px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background .15s ease;
+}
+.msg-title-profile:hover { background: #26262c; }
+.msg-title-profile .msg-avatar {
+  width: 26px;
+  height: 26px;
+  flex-basis: 26px;
+  font-size: 10px;
+}
+.msg-title-profile .msg-avatar svg { width: 15px; height: 15px; }
+.msg-title-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.msg-user-row-profile { cursor: pointer; }
+
+/* In-chat panel used by Add friends: covers the conversation only, so the
+   sidebar stays visible and usable. */
+.msg-chat-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  display: flex;
+  flex-direction: column;
+  background: #1e1e22;
+  color: #f5f5f5;
+}
+.msg-chat-overlay[hidden] { display: none; }
+.msg-chat-overlay-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid #2b2b31;
+}
+.msg-chat-overlay-head .msg-search-input { flex: 1; min-width: 0; }
+.msg-chat-overlay-body { flex: 1; overflow-y: auto; padding: 14px 16px; }
+body.theme-day .msg-chat-overlay { background: #fff; color: #111827; }
+body.theme-day .msg-chat-overlay-head { border-color: #e5e7eb; }
+.msg-profile-page {
+  --pp-bg: #17171a;
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--pp-bg);
+  border: 0;
+  border-radius: 0;
+  animation: msgProfileIn .2s cubic-bezier(.23, 1, .32, 1);
+}
+.msg-profile-page[hidden] { display: none; }
+@keyframes msgProfileIn {
+  from { opacity: 0; transform: translateY(8px) scale(.995); }
+  to { opacity: 1; transform: none; }
+}
+.msg-profile-scroll {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+}
+.msg-profile-scroll::-webkit-scrollbar { width: 8px; }
+.msg-profile-scroll::-webkit-scrollbar-track { background: transparent; }
+.msg-profile-scroll::-webkit-scrollbar-thumb { background: #3a3a42; border-radius: 4px; }
+
+.msg-profile-banner {
+  position: relative;
+  height: 164px;
+  background: #22c55e;
+}
+.msg-profile-banner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, .26));
+  pointer-events: none;
+}
+.msg-profile-back {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 2;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, .24);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, .34);
+  color: #fff;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(6px);
+  transition: background .15s ease;
+}
+.msg-profile-back:hover { background: rgba(0, 0, 0, .55); }
+.msg-profile-back svg { width: 18px; height: 18px; }
+
+/* Banner editor (own profile only) */
+.msg-profile-edit {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.34);
+  color: #fff;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(6px);
+  transition: background 0.15s ease;
+}
+.msg-profile-edit:hover { background: rgba(0, 0, 0, 0.55); }
+.msg-profile-edit svg { width: 17px; height: 17px; }
+.msg-profile-edit-pop {
+  position: absolute;
+  top: 58px;
+  right: 14px;
+  z-index: 3;
+  width: 236px;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid #333;
+  border-radius: 14px;
+  background: #1f1f23;
+  color: #f5f5f5;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+.msg-profile-edit-pop[hidden] { display: none; }
+.msg-profile-edit-title {
+  margin: 0 0 9px 2px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #9ca3af;
+}
+.msg-profile-color-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  place-items: center;
+}
+.msg-profile-swatch {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 50%;
+  background: transparent;
+  color: rgba(0, 0, 0, 0.72);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+.msg-profile-swatch:hover { transform: scale(1.08); }
+.msg-profile-swatch.custom {
+  overflow: hidden;
+  border-color: rgba(255, 255, 255, 0.45);
+  background: conic-gradient(#ef4444, #eab308, #22c55e, #3b82f6, #8b5cf6, #ef4444);
+}
+.msg-profile-color-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+body.theme-day .msg-profile-edit-pop {
+  background: #fff;
+  border-color: #e5e7eb;
+  color: #111827;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.18);
+}
+body.theme-day .msg-profile-edit-title { color: #6b7280; }
+body.theme-day .msg-profile-swatch { border-color: rgba(0, 0, 0, 0.14); }
+
+/* Editable bio (own profile) */
+.msg-profile-bio-input {
+  width: 100%;
+  min-height: 84px;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid #2b2b31;
+  border-radius: 10px;
+  background: #1f1f23;
+  color: #f5f5f5;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.45;
+  resize: vertical;
+  outline: none;
+}
+.msg-profile-bio-input:focus { border-color: var(--accent, #22c55e); }
+.msg-profile-bio-input::placeholder { color: #6b7280; }
+.msg-profile-bio-count {
+  margin-top: 6px;
+  text-align: right;
+  font-size: 11px;
+  font-weight: 600;
+  color: #9ca3af;
+}
+body.theme-day .msg-profile-bio-input {
+  background: #fff;
+  border-color: #e5e7eb;
+  color: #111827;
+}
+body.theme-day .msg-profile-bio-count { color: #6b7280; }
+
+
+.msg-profile-head,
+.msg-profile-content {
+  width: 100%;
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 0 30px;
+  box-sizing: border-box;
+}
+.msg-profile-head { position: relative; }
+.msg-profile-avatar-wrap {
+  position: relative;
+  width: 128px;
+  height: 128px;
+  margin-top: -64px;
+  border-radius: 50%;
+}
+.msg-profile-avatar-wrap .msg-avatar-wrap,
+.msg-profile-avatar-wrap .msg-avatar {
+  width: 128px;
+  height: 128px;
+  flex-basis: 128px;
+}
+.msg-profile-avatar-wrap .msg-avatar {
+  border-radius: 50%;
+  font-size: 42px;
+  box-shadow: 0 0 0 6px var(--pp-bg);
+}
+.msg-profile-avatar-wrap .msg-avatar svg { width: 54px; height: 54px; }
+.msg-profile-avatar-wrap .msg-status {
+  width: 26px;
+  height: 26px;
+  right: 4px;
+  bottom: 4px;
+  border-width: 5px;
+  border-color: var(--pp-bg);
+  z-index: 3;
+}
+
+.msg-profile-name {
+  margin: 16px 0 2px;
+  color: #fff;
+  font-size: 27px;
+  line-height: 1.12;
+  font-weight: 800;
+  letter-spacing: -.4px;
+  word-break: break-word;
+}
+.msg-profile-handle {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  color: #9ca3af;
+  font-size: 13.5px;
+}
+.msg-profile-sep { color: #5f636b; }
+.msg-profile-status { font-weight: 700; }
+.msg-profile-status.online { color: #4ade80; }
+.msg-profile-status.away { color: #facc15; }
+.msg-profile-status.offline { color: #9ca3af; }
+
+.msg-profile-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 15px;
+}
+.msg-profile-badge {
+  height: 34px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #33333c;
+  border-radius: 9px;
+  background: #232329;
+  color: #d1d5db;
+  font-size: 12px;
+  font-weight: 700;
+}
+.msg-profile-badge svg { width: 16px; height: 16px; color: #9ca3af; }
+
+.msg-profile-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 20px;
+}
+.msg-profile-btn {
+  height: 40px;
+  padding: 0 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: none;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: filter .15s ease, transform .15s ease;
+}
+.msg-profile-btn svg { width: 17px; height: 17px; }
+.msg-profile-btn:hover { filter: brightness(1.07); }
+.msg-profile-btn:active { transform: scale(.98); }
+.msg-profile-btn:disabled { opacity: .5; cursor: default; }
+.msg-profile-icon-btn {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #34343c;
+  border-radius: 10px;
+  background: #24242a;
+  color: #cbd5e1;
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+.msg-profile-icon-btn svg { width: 17px; height: 17px; }
+.msg-profile-icon-btn:hover { background: #2d2d34; color: #fff; }
+.msg-profile-icon-btn.copied { color: #4ade80; border-color: #2f6b47; }
+.msg-profile-self-pill {
+  height: 34px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #33333c;
+  border-radius: 9px;
+  background: #232329;
+  color: #9ca3af;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.msg-profile-note {
+  margin-top: 22px;
+  padding: 12px 14px;
+  border: 1px solid #2b4a6b;
+  border-left: 3px solid #3b82f6;
+  border-radius: 10px;
+  background: rgba(59, 130, 246, .10);
+  color: #bfd7f5;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.msg-profile-content { padding-bottom: 40px; }
+.msg-profile-section { margin-top: 27px; }
+.msg-profile-section h3 {
+  margin: 0 0 9px;
+  color: #8b9098;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.msg-profile-section p {
+  margin: 0;
+  color: #d9dde3;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.msg-profile-muted { color: #8b9098 !important; }
+.msg-profile-italic { font-style: italic; }
+.msg-profile-since { color: #d9dde3; font-size: 14px; }
+
+.msg-game-tile {
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 11px;
+  background: var(--g1, #3b3b45);
+  color: rgba(255, 255, 255, .92);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08);
+}
+.msg-game-tile svg { width: 22px; height: 22px; }
+.msg-game-tile.lg { width: 58px; height: 58px; flex-basis: 58px; border-radius: 13px; }
+.msg-game-tile.lg svg { width: 27px; height: 27px; }
+.msg-game-tile.empty { background: #26262c; color: #5f636b; box-shadow: inset 0 0 0 1px #33333c; }
+
+.msg-profile-now {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border: 1px solid #2f2f37;
+  border-radius: 14px;
+  background: #202026;
+  color: inherit;
+  text-decoration: none;
+  transition: background .15s ease, border-color .15s ease;
+}
+a.msg-profile-now:hover { background: #25252c; border-color: #41414b; }
+.msg-profile-now.empty { background: #1d1d23; border-style: dashed; border-color: #303038; }
+.msg-profile-now-info { flex: 1; min-width: 0; }
+.msg-profile-now-kicker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #4ade80;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: .9px;
+  text-transform: uppercase;
+}
+.msg-profile-live {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, .18);
+}
+.msg-profile-now-name {
+  margin-top: 3px;
+  color: #fff;
+  font-size: 15.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.msg-profile-now-sub { margin-top: 2px; color: #9ca3af; font-size: 12.5px; }
+.msg-profile-open {
+  flex: none;
+  padding: 7px 12px;
+  border: 1px solid #3a3a44;
+  border-radius: 8px;
+  background: #26262d;
+  color: #cbd5e1;
+  font-size: 12px;
+  font-weight: 700;
+}
+a.msg-profile-now:hover .msg-profile-open { color: #fff; border-color: #4a4a56; }
+
+.msg-profile-games { display: flex; flex-direction: column; gap: 4px; }
+.msg-profile-game {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  border-radius: 10px;
+  color: inherit;
+  text-decoration: none;
+  transition: background .15s ease;
+}
+.msg-profile-game:hover { background: #222228; }
+.msg-profile-game-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.msg-profile-game-name {
+  color: #f3f4f6;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.msg-profile-game-sub { color: #8b9098; font-size: 12px; }
+.msg-profile-game-chev { padding-right: 4px; color: #5f636b; font-size: 20px; line-height: 1; }
+.msg-profile-empty-line { padding: 12px 8px; color: #8b9098; font-size: 13.5px; }
+
+.msg-profile-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 14px;
+}
+.msg-profile-stat {
+  padding: 10px 12px;
+  border: 1px solid #2f2f37;
+  border-radius: 10px;
+  background: #202026;
+}
+.msg-profile-stat span {
+  display: block;
+  color: #8b9098;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .7px;
+  text-transform: uppercase;
+}
+.msg-profile-stat b { display: block; margin-top: 4px; color: #fff; font-size: 16px; }
+
+
+body.theme-day .msg-profile-page {
+  --pp-bg: #f7f8fa;
+  background: #f7f8fa;
+  border-color: #e5e7eb;
+}
+body.theme-day .msg-profile-name { color: #111827; }
+body.theme-day .msg-profile-handle { color: #6b7280; }
+body.theme-day .msg-profile-badge {
+  background: #eef0f3;
+  border-color: #e5e7eb;
+  color: #374151;
+}
+body.theme-day .msg-profile-icon-btn {
+  background: #eef0f3;
+  border-color: #e5e7eb;
+  color: #374151;
+}
+body.theme-day .msg-profile-icon-btn:hover { background: #e5e7eb; color: #111827; }
+body.theme-day .msg-profile-self-pill { background: #eef0f3; border-color: #e5e7eb; color: #6b7280; }
+body.theme-day .msg-profile-note {
+  background: #eef5ff;
+  border-color: #bfdbfe;
+  border-left-color: #3b82f6;
+  color: #1e3a5f;
+}
+body.theme-day .msg-profile-section h3 { color: #6b7280; }
+body.theme-day .msg-profile-section p,
+body.theme-day .msg-profile-since { color: #374151; }
+body.theme-day .msg-profile-now { background: #fff; border-color: #e5e7eb; }
+body.theme-day .msg-profile-now.empty { background: #f9fafb; border-color: #e5e7eb; }
+body.theme-day .msg-profile-now-name { color: #111827; }
+body.theme-day .msg-profile-open { background: #eef0f3; border-color: #e5e7eb; color: #374151; }
+body.theme-day .msg-profile-game:hover { background: #eef0f3; }
+body.theme-day .msg-profile-game-name { color: #111827; }
+body.theme-day .msg-profile-stat { background: #fff; border-color: #e5e7eb; }
+body.theme-day .msg-profile-stat b { color: #111827; }
+body.theme-day .msg-title-profile:hover { background: #eef0f3; }
+
+@media (max-width: 720px) {
+  .msg-profile-banner { height: 140px; }
+  .msg-profile-head,
+  .msg-profile-content { padding-left: 18px; padding-right: 18px; }
+  .msg-profile-avatar-wrap,
+  .msg-profile-avatar-wrap .msg-avatar-wrap,
+  .msg-profile-avatar-wrap .msg-avatar { width: 104px; height: 104px; flex-basis: 104px; }
+  .msg-profile-avatar-wrap { margin-top: -52px; }
+  .msg-profile-avatar-wrap .msg-avatar svg { width: 44px; height: 44px; }
+  .msg-profile-avatar-wrap .msg-status { width: 22px; height: 22px; border-width: 4px; }
+  .msg-profile-name { font-size: 23px; }
+  .msg-profile-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

@@ -413,9 +413,9 @@
 		<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 		<script src="supabase-config.js?v=3"></script>
 		<script src="online.js?v=4"></script>
-		<script src="db.js?v=66"></script>
+		<script src="db.js?v=67"></script>
 		<script src="grainient-loader.js?v=23"></script>
-		<script src="streak.js?v=1"></script>
+		<script src="streak.js?v=2"></script>
 		<script src="toolbox.js?v=24"></script>
     <script>
         (function () {
@@ -632,6 +632,10 @@
                 const frame = document.getElementById("game-frame");
                 const loading = document.getElementById("loading");
                 if (currentGame) {
+                    if (window.DB && DB.recordGameActivity) {
+                        const cleanName = clean(currentGame.gameName);
+                        DB.recordGameActivity({ clean: cleanName, name: currentGame.gameName, link: "player.html?" + cleanName });
+                    }
                     window.__phantomGenre = computeGenre(currentGame.gameName);
                     window.PHANTOM = {
                         cleanName: urlGameName,

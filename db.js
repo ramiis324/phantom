@@ -2330,6 +2330,56 @@
       return me();
     },
 
+    /* Public profile data for a member card: the profile row plus the
+       per-game playtime map. The user's colour and game activity ride in
+       avatar (accent, nowPlaying, recentGames) so nothing extra is needed
+       from the schema. */
+    async getPublicProfile(id) {
+      if (!id) return null;
+      if (id === JERRY_ID) return { ...JERRY_PROFILE, createdAt: 0, playtime: {} };
+      if (MODE !== "supabase") {
+        const p = profileById(id);
+        if (!p) return null;
+        return { ...p, playtime: p.id === myId() ? localPtMap() : {} };
+      }
+      try {
+        const { data } = await sb.from("profiles").select(PROFILE_SELECT).eq("id", id).maybeSingle();
+        if (!data) return null;
+        const p = rowToProfile(data);
+        try {
+          const { data: pd } = await sb.from("profile_data").select("playtime").eq("user_id", id).maybeSingle();
+          p.playtime = pd && pd.playtime && typeof pd.playtime === "object" ? pd.playtime : {};
+        } catch (e) {
+          p.playtime = {};
+        }
+        return p;
+      } catch (e) {
+        console.warn("[db] getPublicProfile", e);
+        return null;
+      }
+    },
+
+    /* Remembers the game this browser opened on the profile row (inside
+       avatar, like the accent) so any profile can show what someone is
+       playing and which games they opened recently, without a migration. */
+    async recordGameActivity(info) {
+      const p = me();
+      if (!p || !info || !info.clean) return null;
+      const avatar = Object.assign({}, p.avatar || {});
+      const prev = Array.isArray(avatar.recentGames) ? avatar.recentGames : [];
+      const entry = {
+        clean: String(info.clean),
+        name: String(info.name || info.clean),
+        link: info.link || ("player.html?" + encodeURIComponent(info.clean)),
+        ts: Date.now(),
+      };
+      avatar.nowPlaying = entry;
+      avatar.recentGames = [entry]
+        .concat(prev.filter((g) => g && g.clean !== entry.clean))
+        .slice(0, 8);
+      return this.updateProfile({ avatar });
+    },
+
     async createProfile({ username, avatar }) {
       /* A profile belongs to a sign-in now: id is the auth user id, so the
          onboarding form can only finish for an authenticated user. */
