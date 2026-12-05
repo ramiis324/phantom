@@ -37,6 +37,7 @@
     </style>
     <script src="scramjet/scramjet.js"></script>
     <script src="controller/controller.api.js"></script>
+    <script src="wisp-failover.js?v=1"></script>
 </head>
 <body>
     <div id="site-stage"></div>
@@ -56,72 +57,9 @@
         (function () {
             "use strict";
 
-            /* Same relays as the loader: the previous one moved ~6 MB/s, these
-               do 35-68 MB/s, so the site's chunks stop trickling in. */
-            var SITE_WISP = "wss://definitelyscience.com/wisp/";
-            var SITE_WISP_FALLBACKS = [
-                "wss://wisp.freewisp.org/",
-                "wss://vibeos.sh/api/wisp/",
-                "wss://rvpn.opik.net/wisp/"
-            ];
-            /* First relay that completes a Wisp handshake wins; the list keeps
-               working when a public relay disappears. */
-            /* A relay of your own sends a proxied page out from its own
-               address instead of the public relay everyone on this build
-               shares. That shared address is why a site like TikTok reads a
-               first sign-in as "maximum attempts reached": the limit counts
-               everyone else's tries from the same place. Pass ?wisp= once and
-               it is kept for later loads on this browser; ?wisp=default goes
-               back to the public one. */
-            var WISP_KEY = "phantom.wisp";
-
-            function siteWispOverride() {
-                var picked = null;
-                try {
-                    var asked = new URL(location.href).searchParams.get("wisp");
-                    if (asked) {
-                        if (asked === "default") localStorage.removeItem(WISP_KEY);
-                        else if (/^wss?:\/\//.test(asked)) localStorage.setItem(WISP_KEY, asked.replace(/\/?$/, "/"));
-                    }
-                    picked = localStorage.getItem(WISP_KEY);
-                } catch (e) {}
-                /* The client rejects a relay address that does not end in a slash. */
-                return picked && /^wss?:\/\//.test(picked) ? picked.replace(/\/?$/, "/") : null;
-            }
-
-            function pickWisp() {
-                var mine = siteWispOverride();
-                var list = (mine ? [mine] : []).concat([SITE_WISP], SITE_WISP_FALLBACKS);
-                return new Promise(function (resolve) {
-                    var i = 0;
-                    function tryNext() {
-                        if (i >= list.length) return resolve(list[list.length - 1]);
-                        var url = list[i++];
-                        var ws = null;
-                        var settled = false;
-                        var timer = setTimeout(giveUp, 2500);
-                        function giveUp() {
-                            if (settled) return;
-                            settled = true;
-                            clearTimeout(timer);
-                            try { if (ws) ws.close(); } catch (e) {}
-                            tryNext();
-                        }
-                        try { ws = new WebSocket(url); } catch (e) { return giveUp(); }
-                        ws.binaryType = "arraybuffer";
-                        ws.onmessage = function () {
-                            if (settled) return;
-                            settled = true;
-                            clearTimeout(timer);
-                            try { ws.close(); } catch (e) {}
-                            resolve(url);
-                        };
-                        ws.onerror = giveUp;
-                        ws.onclose = giveUp;
-                    }
-                    tryNext();
-                });
-            }
+            /* Same relay chain as the loader, from wisp-failover.js: one list
+               of relays, the first that proves it carries a request wins, and
+               a relay that dies mid-page is swapped for the next. */
             var SITES = {
                 tiktok: {
                     name: "TikTok",
@@ -411,9 +349,14 @@
                     if (!navigator.serviceWorker.controller) throw new Error("service worker could not take control");
                     var sw = navigator.serviceWorker.controller || reg.active;
                     var mod = await import("./libcurl/index.js");
-                    var transport = new mod.default({ wisp: await pickWisp() });
+                    var relay = await PhantomWisp.connect(function (url) {
+                        return new mod.default({ wisp: url });
+                    });
+                    if (!relay) throw new Error("no relay answered");
+                    var transport = relay.transport;
                     blockTrackers(transport);
-                    await transport.init();
+                    /* The relay can also go quiet with the page open. */
+                    PhantomWisp.watch(transport, hopRelay);
                     var controller = new $scramjetController.Controller({
                         serviceworker: sw,
                         transport: transport,
@@ -425,6 +368,32 @@
                         }
                     });
                     await controller.ready;
+                    /* A relay that dies or wedges with the site open is swapped
+                       in place, so the page carries on without a reload. */
+                    var switchingRelay = false;
+                    var lastHopAt = 0;
+                    function hopRelay() {
+                        if (switchingRelay) return;
+                        /* Walking the chain outlasts one stall, so the walk has
+                           to block a second one: two overlapping walks bench
+                           each other's relays and burn the whole list. */
+                        if (Date.now() - lastHopAt < 15000) return;
+                        switchingRelay = true;
+                        lastHopAt = Date.now();
+                        import("./libcurl/index.js").then(function (lib) {
+                            return PhantomWisp.failover(controller, function (url) {
+                                return new lib.default({ wisp: url });
+                            });
+                        }).then(function (found) {
+                            if (!found) return;
+                            blockTrackers(found.transport);
+                            PhantomWisp.watch(found.transport, hopRelay);
+                        }).catch(function (e) {
+                            console.warn("[sitehost] relay switch", e);
+                        }).then(function () {
+                            switchingRelay = false;
+                        });
+                    }
                     siteFrame = controller.createFrame();
                     siteFrame.element.id = "site-frame";
                     /* encrypted-media for DRM (Widevine) live streams, plus
@@ -435,6 +404,14 @@
                     fitSiteFrame();
                     siteFrame.go(site.url);
                     seedSiteStorage();
+                    /* A relay can also wedge after the handshake: if the first
+                       document has not arrived after 25s, the next relay gets
+                       the site instead of the note sitting there. */
+                    var firstDocument = false;
+                    siteFrame.element.addEventListener("load", function () {
+                        firstDocument = true;
+                    }, { once: true });
+                    setTimeout(function () { if (!firstDocument) hopRelay(); }, 25000);
                     siteFrame.element.addEventListener("load", function () {
                         note.hidden = true;
                         guardFrameLinks();

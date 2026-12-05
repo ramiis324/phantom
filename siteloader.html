@@ -15,7 +15,8 @@
            player.html?helixjump&i=1. The game lookup reads the whole query
            as the name, so put the URL back in canonical form first. A relay
            choice (?wisp=) is ours and is kept with the name, which is what
-           lets pickWisp() see it before the address is cut back. */
+           lets the relay chain (wisp-failover.js) see it before the address
+           is cut back. */
         (function () {
             var q = location.search;
             if (q.indexOf("&") === -1) return;
@@ -31,6 +32,7 @@
     <link rel="stylesheet" href="toolbox.css?v=23" />
     <script src="scramjet/scramjet.js"></script>
     <script src="controller/controller.api.js"></script>
+    <script src="wisp-failover.js?v=1"></script>
         <style>
         :root {
             --accent: greenyellow;
@@ -619,72 +621,10 @@
            open here. Only hosts listed in SITES can be reached; anything else
            the frame tries to navigate to is blocked.
            --------------------------------------------------------------- */
-        /* Measured from this machine: the relay this page used before managed
-           ~6 MB/s, these do 35-68 MB/s at lower latency, which is what makes
-           a big proxied site arrive quickly. */
-        var SITE_WISP = "wss://definitelyscience.com/wisp/";
-        var SITE_WISP_FALLBACKS = [
-            "wss://wisp.freewisp.org/",
-            "wss://vibeos.sh/api/wisp/",
-            "wss://rvpn.opik.net/wisp/"
-        ];
-        /* Relays come and go, so take the first candidate that answers the
-           Wisp handshake instead of failing on a dead host. */
-        /* A relay of your own sends a proxied page out from its own address
-           instead of the public relay everyone on this build shares. That
-           shared address is why a site like TikTok reads a first sign-in as
-           "maximum attempts reached": the limit counts everyone else's tries
-           from the same place. Pass ?wisp= once and it is kept for later
-           loads on this browser; ?wisp=default goes back to the public one. */
-        var WISP_KEY = "phantom.wisp";
-
-        function siteWispOverride() {
-            var picked = null;
-            try {
-                var asked = new URL(location.href).searchParams.get("wisp");
-                if (asked) {
-                    if (asked === "default") localStorage.removeItem(WISP_KEY);
-                    else if (/^wss?:\/\//.test(asked)) localStorage.setItem(WISP_KEY, asked.replace(/\/?$/, "/"));
-                }
-                picked = localStorage.getItem(WISP_KEY);
-            } catch (e) {}
-            /* The client rejects a relay address that does not end in a slash. */
-            return picked && /^wss?:\/\//.test(picked) ? picked.replace(/\/?$/, "/") : null;
-        }
-
-        function pickWisp() {
-            var mine = siteWispOverride();
-            var list = (mine ? [mine] : []).concat([SITE_WISP], SITE_WISP_FALLBACKS);
-            return new Promise(function (resolve) {
-                var i = 0;
-                function tryNext() {
-                    if (i >= list.length) return resolve(list[list.length - 1]);
-                    var url = list[i++];
-                    var ws = null;
-                    var settled = false;
-                    var timer = setTimeout(giveUp, 2500);
-                    function giveUp() {
-                        if (settled) return;
-                        settled = true;
-                        clearTimeout(timer);
-                        try { if (ws) ws.close(); } catch (e) {}
-                        tryNext();
-                    }
-                    try { ws = new WebSocket(url); } catch (e) { return giveUp(); }
-                    ws.binaryType = "arraybuffer";
-                    ws.onmessage = function () {
-                        if (settled) return;
-                        settled = true;
-                        clearTimeout(timer);
-                        try { ws.close(); } catch (e) {}
-                        resolve(url);
-                    };
-                    ws.onerror = giveUp;
-                    ws.onclose = giveUp;
-                }
-                tryNext();
-            });
-        }
+        /* The relay chain lives in wisp-failover.js so this page and
+           sitehost.html cannot drift apart: one ordered list of relays, the
+           first that proves it carries a request wins, and a relay that dies
+           mid-page is swapped for the next. ?wisp= still pins one of your own. */
         /* Same page as it is served from the repo. GitHub Pages hands out
            siteloader-sw.js with a real JS type; the single-file mirror hosts
            answer every path with their loader page, so no worker can ever
@@ -1706,6 +1646,36 @@
         var site = SITES[siteKey];
         var siteController = null;
         var siteFrame = null;
+        /* A relay that dies or wedges with a site already open is replaced by
+           the next one in the chain. Scramjet takes a new transport at any
+           time, so the page carries on instead of being reloaded. */
+        var switchingRelay = false;
+        var lastHopAt = 0;
+        async function hopRelay() {
+            if (switchingRelay || !siteController) return;
+            /* Walking the chain takes longer than one stall when relays are
+               down, so the walk itself has to block a second one: two
+               overlapping walks bench each other's relays and burn the whole
+               list in a minute. */
+            if (Date.now() - lastHopAt < 15000) return;
+            switchingRelay = true;
+            lastHopAt = Date.now();
+            try {
+                var mod = await import("./libcurl/index.js");
+                var found = await PhantomWisp.failover(siteController, function (url) {
+                    return new mod.default({ wisp: url });
+                });
+                if (found) {
+                    blockTrackers(found.transport);
+                    watchNetwork(found.transport);
+                    PhantomWisp.watch(found.transport, hopRelay);
+                }
+            } catch (e) {
+                console.warn("[siteloader] relay switch", e);
+            } finally {
+                switchingRelay = false;
+            }
+        }
         /* Sites that go soft in their own narrow layout get a viewport of at
            least minWidth and are zoomed down to the stage instead. */
         function fitSiteFrame() {
@@ -1895,9 +1865,16 @@
                 if (!navigator.serviceWorker.controller) throw new Error("service worker could not take control");
                 var sw = navigator.serviceWorker.controller || reg.active;
                 var mod = await import("./libcurl/index.js");
-                var transport = new mod.default({ wisp: await pickWisp() });
+                var relay = await PhantomWisp.connect(function (url) {
+                    return new mod.default({ wisp: url });
+                });
+                if (!relay) throw new Error("no relay answered");
+                var transport = relay.transport;
                 blockTrackers(transport);
                 watchNetwork(transport);
+                /* A relay that goes quiet with the page already open is the
+                   "site stopped" case: move to the next one in place. */
+                PhantomWisp.watch(transport, hopRelay);
                 loadStartHold();
                 if (siteKey === "geforcenow") logStreamSupport();
                 await transport.init();
@@ -1923,6 +1900,14 @@
                 fitSiteFrame();
                 siteFrame.go(site.url);
                 seedSiteStorage();
+                /* The relay can also wedge after the handshake. If the first
+                   document has not arrived after 25s, the next relay takes
+                   the site instead of the bar sitting at one position. */
+                var firstDocument = false;
+                siteFrame.element.addEventListener("load", function () {
+                    firstDocument = true;
+                }, { once: true });
+                setTimeout(function () { if (!firstDocument) hopRelay(); }, 25000);
                 siteFrame.element.addEventListener("load", function () {
                     loadingEl.style.display = "none";
                     guardFrameLinks();
