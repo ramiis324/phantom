@@ -419,7 +419,7 @@
 		<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 		<script src="supabase-config.js?v=3"></script>
 		<script src="online.js?v=4"></script>
-		<script src="db.js?v=67"></script>
+		<script src="db.js?v=68"></script>
 		<script src="grainient-loader.js?v=23"></script>
 		<script src="streak.js?v=2"></script>
 		<script src="toolbox.js?v=24"></script>
@@ -2549,6 +2549,17 @@
                     }
                 }).catch(function () {});
             }, 8000);
+        })();
+    </script>
+    <script>
+        /* The toolbox saves favorites to localStorage here, but db.js was
+           never called into on this page, so the progress watcher was
+           never installed and the account never saw them. Starting the
+           sync also pushes favorites made before it existed. */
+        (function () {
+            try {
+                if (window.DB && window.DB.startProgressSync) DB.startProgressSync();
+            } catch (e) {}
         })();
     </script>
 </body>

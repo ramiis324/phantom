@@ -953,6 +953,13 @@
   let progressSig = "";
   let progressLastWrite = 0;
   let progressUrgent = false;
+  /* The account's copy was read on this page. A write before that would
+     replace a list this browser has not seen yet. */
+  let progressPulled = false;
+  let progressRetry = null;
+  /* What the account's favorites looked like when last read or written, so
+     a write that really changes them can refresh the public totals. */
+  let progressBmSig = null;
 
   /* PostgREST reports a missing table as a 404 in the schema cache
      (PGRST205), not as Postgres' 42P01, so both have to count as "this
@@ -1024,6 +1031,15 @@
     if (!p || MODE !== "supabase" || progressMissing) return null;
     if (progressBusy) { progressAgain = true; return null; }
 
+    /* Read the account's list before writing: the upsert replaces it whole,
+       and this browser may only know part of it (a fresh install, a tab
+       that opened before a pull finished). Writing blind is what drops
+       other devices' favorites out of the public count. */
+    if (!progressPulled) {
+      await pullProgress();
+      if (!progressPulled) return null;
+    }
+
     const urgent = progressUrgent;
     progressUrgent = false;
 
@@ -1053,6 +1069,14 @@
       if (!error) {
         progressSig = sig;
         progressLastWrite = Date.now();
+        const bmSig = JSON.stringify(bookmarks.map(listKeyOfBookmark).sort());
+        const bmChanged = progressBmSig !== null && bmSig !== progressBmSig;
+        progressBmSig = bmSig;
+        /* Only a write that really changed favorites needs the page to
+           recompute the public totals. */
+        if (bmChanged) {
+          try { window.dispatchEvent(new CustomEvent("rcdn-progress-pushed")); } catch (e) {}
+        }
       }
       if (error) {
         if (progressMissingError(error)) {
@@ -1095,6 +1119,7 @@
         return false;
       }
       row = data || null;
+      progressPulled = true;
     } catch (e) {
       console.warn("[db] pullProgress", e);
       return false;
@@ -1123,6 +1148,7 @@
 
     const localBm = readList(PROGRESS_KEYS.bookmarks);
     const remoteBm = row && Array.isArray(row.bookmarks) ? row.bookmarks : [];
+    progressBmSig = JSON.stringify(remoteBm.map(listKeyOfBookmark).sort());
     const mergedBm = mergeUnique(localBm, remoteBm, listKeyOfBookmark);
     if (mergedBm.length !== localBm.length) {
       writeJSON(PROGRESS_KEYS.bookmarks, mergedBm);
@@ -1137,9 +1163,16 @@
       changed = true;
     }
 
-    /* First run for this account: create the row with what we already have. */
-    if (!row) scheduleProgressPush(300);
-    else if (changed) scheduleProgressPush(300);
+    /* Favorites made before this account ever wrote profile_data, or made
+       on a browser whose write never landed, exist only in this list. Push
+       them up on their own so the public per-game count includes them
+       without waiting for someone to touch a favorite again. */
+    const remoteBmKeys = new Set(remoteBm.map(listKeyOfBookmark));
+    const bmMissingOnServer = localBm.some((v) => {
+      const k = listKeyOfBookmark(v);
+      return !!k && !remoteBmKeys.has(k);
+    });
+    if (!row || changed || bmMissingOnServer) scheduleProgressPush(300);
     return changed;
   }
 
@@ -1206,7 +1239,25 @@
        loaded yet meant the watcher was never installed and that page's
        favourites never reached the account. */
     watchProgress();
-    if (!me()) return false;
+    if (!me()) {
+      /* The account can arrive a moment after first paint (session
+         restore). Keep trying briefly so this page still backfills the
+         favorites already sitting in this browser. */
+      if (!progressRetry) {
+        let tries = 0;
+        progressRetry = setInterval(() => {
+          if (me()) {
+            clearInterval(progressRetry);
+            progressRetry = null;
+            startProgressSync();
+          } else if (++tries >= 20) {
+            clearInterval(progressRetry);
+            progressRetry = null;
+          }
+        }, 1000);
+      }
+      return false;
+    }
     const changed = await pullProgress();
     scheduleProgressPush(800);
     return changed;

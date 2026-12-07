@@ -394,15 +394,21 @@ security definer
 set search_path = public
 stable
 as $$
-  select b.value #>> '{}' as clean,
-         count(distinct pd.user_id)::bigint as favorites
-    from public.profile_data pd
-    cross join lateral jsonb_array_elements(
-      case when jsonb_typeof(pd.bookmarks) = 'array' then pd.bookmarks else '[]'::jsonb end
-    ) as b(value)
-   where jsonb_typeof(b.value) = 'string'
-     and b.value #>> '{}' <> ''
-   group by 1;
+  /* Keys are normalised the way the site's cleanNameOf does, so favorites
+     saved before that format was settled still join the same game. */
+  select t.clean,
+         count(distinct t.user_id)::bigint as favorites
+    from (
+      select pd.user_id,
+             lower(regexp_replace(b.value #>> '{}', '[^a-zA-Z0-9]', '', 'g')) as clean
+        from public.profile_data pd
+        cross join lateral jsonb_array_elements(
+          case when jsonb_typeof(pd.bookmarks) = 'array' then pd.bookmarks else '[]'::jsonb end
+        ) as b(value)
+       where jsonb_typeof(b.value) = 'string'
+    ) t
+   where t.clean <> ''
+   group by t.clean;
 $$;
 
 grant execute on function public.game_favorite_counts() to anon, authenticated;

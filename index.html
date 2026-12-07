@@ -27,7 +27,7 @@
 		</script>
 		<link rel="stylesheet" href="style.css?v=5" />
 		<link rel="stylesheet" href="messenger.css?v=3" />
-		<link rel="stylesheet" href="new.css?v=183" />
+		<link rel="stylesheet" href="new.css?v=184" />
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet" />
@@ -1230,7 +1230,7 @@
 		<script src="https://unpkg.com/lucide@latest"></script>
 		<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 		<script src="supabase-config.js?v=3"></script>
-			<script src="db.js?v=67"></script>
+			<script src="db.js?v=68"></script>
 			<script src="streak.js?v=2"></script>
 			<script src="online.js?v=4"></script>
 		<script src="messenger.js?v=6"></script>
@@ -1326,6 +1326,13 @@
 					}).catch(() => { favCountsPromise = null; return null; });
 					return favCountsPromise;
 				};
+
+				/* A push can carry favorites this browser never synced before,
+				   so pull the public totals again once one lands instead of
+				   waiting out the cache. */
+				window.addEventListener("rcdn-progress-pushed", () => {
+					if (window.loadFavoriteCounts) window.loadFavoriteCounts(true);
+				});
 
 				/* --- Card covers --- */
 				const COVERS = [
@@ -4993,8 +5000,13 @@ const c = window.exploreGameCat(item.game);
 				};
 				const GHOSTY_WELCOME = "Welcome to Phantom Messages. Say hello, or play a game with a friend.";
 				/* Recent, ascending days: fixed past dates rendered without a year
-				   made the seed thread look out of order. */
-				const GHOSTY_SEED_AT = Date.now();
+				   made the seed thread look out of order.
+				   This has to be a fixed instant, not Date.now(): the newest seed
+				   message is what the unread check compares against the stored
+				   "seen" stamp, so regenerating it on every load re-flagged Ghosty
+				   as unread after each reload. Bump it only when shipping a new
+				   update message, so that one arrives unread exactly once. */
+				const GHOSTY_SEED_AT = Date.UTC(2026, 10, 30, 18, 0, 0); // 1.03 release
 				const GHOSTY_MSG_TS = GHOSTY_SEED_AT - 3 * 86400000;
 				const GHOSTY_UPDATE = "Messages update 1.01 is out.";
 				const GHOSTY_UPDATE_TS = GHOSTY_SEED_AT - 2 * 86400000;
@@ -5216,6 +5228,7 @@ const c = window.exploreGameCat(item.game);
 					pencil: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.78 16.31 3 21l4.69-.78c.81-.14 1.57-.52 2.15-1.11L20.42 8.53a1.9 1.9 0 0 0 0-2.8L18.27 3.58a1.9 1.9 0 0 0-2.8 0L4.89 14.16c-.58.58-.97 1.33-1.11 2.15Z"/><path d="m14 6 4 4"/></svg>',
 					globe: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C17.5228 22 22 17.5228 22 12Z"/><path d="M20 5.69899C19.0653 5.76636 17.8681 6.12824 17.0379 7.20277C15.5385 9.14361 14.039 9.30556 13.0394 8.65861C11.5399 7.6882 12.8 6.11636 11.0401 5.26215C9.89313 4.70542 9.73321 3.19045 10.3716 2"/><path d="M2 11C2.7625 11.6621 3.83046 12.2682 5.08874 12.2682C7.68843 12.2682 8.20837 12.7649 8.20837 14.7518C8.20837 16.7387 8.20837 16.7387 8.72831 18.2288C9.06651 19.1981 9.18472 20.1674 8.5106 21"/><path d="M22 13.4523C21.1129 12.9411 20 12.7308 18.8734 13.5405C16.7177 15.0898 15.2314 13.806 14.5619 15.0889C13.5765 16.9775 17.0957 17.5711 14 22"/></svg>',
 				};
+				PROFILE_ICONS.phone = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M8.04229 9.89064L8.32938 9.54613C9.13171 8.58333 9.53288 8.10192 9.67683 7.56542C9.79908 7.10982 9.79141 6.6291 9.65469 6.17763C9.4937 5.646 9.07738 5.17764 8.24474 4.24092C7.64097 3.56168 7.33909 3.22206 6.97811 3.09102C6.67247 2.98008 6.33928 2.97029 6.02766 3.06309C5.65961 3.1727 5.3383 3.49401 4.69569 4.13662L3.87489 4.95742C3.42425 5.40806 3.19892 5.63339 3.0838 5.94701C2.96868 6.26063 2.99168 6.54112 3.03767 7.1021C3.64229 14.4771 9.52294 20.3577 16.8979 20.9623C17.4589 21.0083 17.7394 21.0313 18.053 20.9162C18.3666 20.8011 18.5919 20.5758 19.0426 20.1251L19.8634 19.3043C20.506 18.6617 20.8273 18.3404 20.9369 17.9723C21.0297 17.6607 21.0199 17.3275 20.909 17.0219C20.7779 16.6609 20.4383 16.359 19.7591 15.7553C18.8224 14.9226 18.354 14.5063 17.8224 14.3453C17.3709 14.2086 16.8902 14.2009 16.4346 14.3232C15.8981 14.4671 15.4167 14.8683 14.4539 15.6706L14.1094 15.9577C11.2046 14.9894 9.00762 12.7866 8.04229 9.89064Z"></path></svg>';
 				function profileIcon(name) { return PROFILE_ICONS[name] || iconSvg(name); }
 
 				function readPlaytimeMap() {
@@ -5515,7 +5528,7 @@ const c = window.exploreGameCat(item.game);
 					const color = profileColorOf(p);
 					const ink = profileInk(color);
 					const name = p.username || p.name || "User";
-					const handle = "@" + String(p.username || "user").trim().replace(/\s+/g, "").toLowerCase();
+					
 					const st = statusClass(p);
 					const statusLabel = st === "online" ? "Online" : st === "away" ? "Away" : "Offline";
 					const games = profilePlaytimeEntries(p);
@@ -5530,14 +5543,17 @@ const c = window.exploreGameCat(item.game);
 					const sinceYear = memberSinceYear(p.createdAt);
 
 					const badges = [];
+					const streakDays = (self && window.RCDNStreak && window.RCDNStreak.days) ? Math.max(0, Number(window.RCDNStreak.days()) || 0) : 0;
 					if (playedCount) badges.push(`<span class="msg-profile-badge">${iconSvg("gamepad-2")}${playedCount} game${playedCount === 1 ? "" : "s"}</span>`);
 					if (totalSeconds > 0) badges.push(`<span class="msg-profile-badge">${profileIcon("clock")}${esc(durationLabel(totalSeconds))}</span>`);
+					if (self) badges.push(`<span class="msg-profile-badge" title="${streakDays > 0 ? "Days in a row you sent a message, joined a call or played." : "Send a message, join a call or play a minute to start a streak."}">${iconSvg("flame")}${streakDays > 0 ? streakDays + "-day streak" : "No streak yet"}</span>`);
 					if (sinceYear) badges.push(`<span class="msg-profile-badge">${profileIcon("calendar")}Since ${sinceYear}</span>`);
 
 					const bioText = profileBioOf(p);
 					const messageBtn = self
 						? `<span class="msg-profile-self-pill">This is you</span>`
 						: `<button class="msg-profile-btn" type="button" data-profile-message="${esc(p.id)}" style="background:${esc(color)};color:${esc(ink)}">${iconSvg("message-circle")} Message</button>`;
+					const callBtn = (self || p.bot) ? "" : `<button class="msg-profile-btn ghost" type="button" data-profile-call="${esc(p.id)}">${profileIcon("phone")} Call</button>`;
 					const nowCard = now ? `
 						<a class="msg-profile-now" href="${esc(now.link)}">
 							${gameTileHtml(now.name, "lg", now.site)}
@@ -5588,13 +5604,14 @@ const c = window.exploreGameCat(item.game);
 								<div class="msg-profile-avatar-wrap">${avatarHtml(p, { status: true })}</div>
 								<h2 class="msg-profile-name">${esc(name)}</h2>
 								<div class="msg-profile-handle">
-									<span>${esc(handle)}</span>
-									<span class="msg-profile-sep">•</span>
+									
+									
 									<span class="msg-profile-status ${st}">${esc(statusLabel)}</span>
 								</div>
 								${badges.length ? `<div class="msg-profile-badges">${badges.join("")}</div>` : ""}
 								<div class="msg-profile-actions">
 									${messageBtn}
+									${callBtn}
 									<button class="msg-profile-icon-btn" type="button" data-profile-copy="${esc(name)}" title="Copy username" aria-label="Copy username">${profileIcon("copy")}</button>
 								</div>
 								${self ? '<div class="msg-profile-note">Your full profile is currently shared with friends and group members.</div>' : ""}
@@ -5701,6 +5718,18 @@ const c = window.exploreGameCat(item.game);
 								copyBtn.classList.add("copied");
 								setTimeout(() => { copyBtn.innerHTML = profileIcon("copy"); copyBtn.classList.remove("copied"); }, 1400);
 							} catch (err) { console.warn("[messages] copy username", err); }
+							return;
+						}
+						const callBtnEl = e.target.closest("[data-profile-call]");
+						if (callBtnEl) {
+							const callId = callBtnEl.getAttribute("data-profile-call");
+							if (!callId) return;
+							const peer = profileById(callId) || profilePageData || { id: callId, username: "User" };
+							if (peer.bot) return;
+							callBtnEl.disabled = true;
+							closeProfilePage();
+							if (window.showView) window.showView("calls");
+							try { await startCallTo(peer); } catch (err) { console.warn("[calls] profile call", err); }
 							return;
 						}
 						const msgBtn = e.target.closest("[data-profile-message]");

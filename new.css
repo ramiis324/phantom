@@ -7571,3 +7571,19 @@ body.theme-day .msg-title-profile:hover { background: #eef0f3; }
   .msg-profile-name { font-size: 23px; }
   .msg-profile-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Profile actions row: presence line, Call button, wrapping on narrow screens. */
+.msg-profile-actions { flex-wrap: wrap; }
+.msg-profile-btn.ghost {
+  border: 1px solid #34343c;
+  background: #24242a;
+  color: #e5e7eb;
+}
+.msg-profile-btn.ghost:hover { background: #2d2d34; color: #fff; }
+.msg-profile-btn.ghost:disabled { opacity: .5; cursor: default; }
+body.theme-day .msg-profile-btn.ghost {
+  background: #eef0f3;
+  border-color: #e5e7eb;
+  color: #374151;
+}
+body.theme-day .msg-profile-btn.ghost:hover { background: #e5e7eb; color: #111827; }
