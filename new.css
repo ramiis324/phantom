@@ -6154,14 +6154,15 @@ body.theme-day .brw-card:hover { background: #f6f7f9; }
   letter-spacing: -0.01em;
   text-transform: none;
 }
-/* skribbl.io sets its name in lowercase and it runs long, so it goes smaller
-   than the single-word names to stay inside the card. */
+/* skribbl.io draws itself in Short Stack, the hand-lettered face its own
+   logo uses, and the name runs long, so it sets smaller than the single-word
+   names to stay inside the card. */
 .brw-name-skribbl {
-  font-family: "Inter", "Outfit", system-ui, sans-serif;
-  font-weight: 700;
-  font-size: 34px;
+  font-family: "Short Stack", "Inter", system-ui, sans-serif;
+  font-weight: 400;
+  font-size: 32px;
   line-height: 1;
-  letter-spacing: -0.03em;
+  letter-spacing: 0;
   text-transform: none;
   white-space: nowrap;
 }
