@@ -4883,7 +4883,11 @@ const c = window.exploreGameCat(item.game);
 			/* Bumped whenever the checker changes. The tab prints it under the
 			   list, so it is clear which checker the page is running (a mirror
 			   can serve this page from a CDN that lags behind). */
-			const SITES_BUILD = "check-5";
+			const SITES_BUILD = "check-8";
+
+			/* Hosts kept out of the list on purpose, even when sites.json or the
+			   database still names them. */
+			const SITES_HIDE = ["ramiis324.github.io"];
 
 			const SITES_MANIFEST = "sites.json";
 			/* Where the manifest can be read. The copy beside this page comes
@@ -4934,22 +4938,29 @@ const c = window.exploreGameCat(item.game);
 				return out;
 			}
 
+			/* Sources are raced, not tried in turn: the fastest real answer wins,
+			   so a blocked or slow source costs one 3s window and never a queue
+			   of them. */
 			async function fetchSiteManifest() {
-				for (const url of SITES_MANIFEST_SOURCES) {
+				const attempt = url => new Promise(resolve => {
 					const ctl = typeof AbortController === "function" ? new AbortController() : null;
-					const timer = setTimeout(() => { if (ctl) { try { ctl.abort(); } catch (e) {} } }, 6000);
-					try {
-						const r = await fetch(url, { cache: "no-store", signal: ctl ? ctl.signal : undefined });
+					let done = false;
+					function finish(list) {
+						if (done) return;
+						done = true;
 						clearTimeout(timer);
-						if (!r.ok) continue;
-						/* An anti-bot page is HTML, so this throws and the next source is tried. */
-						const list = siteHostList(await r.json());
-						if (list.length) return list;
-					} catch (e) {
-						clearTimeout(timer);
+						if (ctl) { try { ctl.abort(); } catch (e) {} }
+						resolve(list);
 					}
-				}
-				return [];
+					const timer = setTimeout(() => finish([]), 3000);
+					fetch(url, { cache: "no-store", signal: ctl ? ctl.signal : undefined })
+						.then(r => (r.ok ? r.json() : []))
+						/* An anti-bot page is HTML, so this throws and counts as empty. */
+						.then(json => finish(siteHostList(json)))
+						.catch(() => finish([]));
+				});
+				const lists = await Promise.all(SITES_MANIFEST_SOURCES.map(attempt));
+				return lists.find(list => list.length) || [];
 			}
 
 			/* Checking a mirror, without ever visiting it. Two ways:
@@ -5125,38 +5136,34 @@ const c = window.exploreGameCat(item.game);
 				   answers every path with HTML, so an image check would strike out
 				   a host that works. Image checking is switched on per host in
 				   sites.json, where a real file on the host makes it fair. */
+				/* Returns the new entry, or null when the host was already known. */
 				const addHost = (h, probe) => {
 					const host = String(h || "").trim().toLowerCase().replace(/^www\./, "");
-					if (!host) return;
+					if (!host || SITES_HIDE.indexOf(host) !== -1) return null;
 					if (seenHosts[host]) {
 						if (probe === "images" || probe === "any") seenHosts[host].probe = probe;
-						return;
+						return null;
 					}
 					const item = { host, probe: probe === "images" ? "images" : "any" };
 					seenHosts[host] = item;
 					hosts.push(item);
+					return item;
 				};
-				addHost(here);
-				(await fetchSiteManifest()).forEach(entry => addHost(entry.host, entry.probe));
-				PHANTOM_SITES.forEach(entry => addHost(entry.host, entry.probe));
-				/* hosts that announced themselves (registerThisSite) */
-				if (window.DB && DB.getSites) {
-					try { (await DB.getSites()).forEach(h => addHost(h)); } catch (e) {}
-				}
-				let handoff = null;
-				try { handoff = (window.DB && DB.handoffPayload) ? await DB.handoffPayload() : null; } catch (e) {}
-				list.innerHTML = "";
-				const rows = hosts.map(item => {
-					const row = sitesRow(item.host, item.host === here, handoff);
-					list.appendChild(row);
-					return { host: item.host, probe: item.probe, row, state: item.host === here ? "here" : "unknown" };
-				});
-				if (window.lucide) lucide.createIcons();
-
 				/* Every mirror is probed on its own and its row updates the moment
 				   the answer lands, so the page describes the network rather than
 				   repeating a hardcoded claim about it. The probe is a background
 				   request, never a visit: no tab, frame or navigation is opened. */
+				const rows = [];
+				let handoff = null;
+				function updateNote() {
+					const blockedHosts = rows.filter(entry => entry.state === "dead").map(entry => entry.host);
+					const left = rows.filter(entry => entry.state === "unknown").length;
+					note.textContent = (left ? "Checking " + left + " of " + rows.length + "… " : "")
+						+ rows.length + " mirrors, " + blockedHosts.length + " blocked"
+						+ (blockedHosts.length ? " (" + blockedHosts.join(", ") + ")" : "")
+						+ " — checker " + SITES_BUILD;
+					window.__sitesReport = rows.map(entry => ({ host: entry.host, probe: entry.probe, state: entry.state, why: entry.why }));
+				}
 				const probe = entry => {
 					if (entry.host === here) {
 						entry.state = "here";
@@ -5172,25 +5179,72 @@ const c = window.exploreGameCat(item.game);
 						/* Re-sort as each answer lands, so a blocked mirror drops to
 						   the bottom instead of waiting for the slowest probe. */
 						sortSitesRows(list, rows);
+						updateNote();
 					});
 				};
-				await Promise.all(rows.map(probe));
-				sortSitesRows(list, rows);
 
-				/* One line under the list: how many were checked, which ones read
-				   blocked, and which checker did it. */
-				const blockedHosts = rows.filter(entry => entry.state === "dead").map(entry => entry.host);
+				/* The list under the rows: how many were checked, which ones read
+				   blocked, and which checker did it. Made before any check starts,
+				   so the count is visible while the checks run. */
 				let note = document.getElementById("sites-note");
 				if (!note) {
 					note = document.createElement("p");
 					note.id = "sites-note";
 					note.className = "sites-note";
-					list.parentNode.appendChild(note);
+					(list.parentNode || list).appendChild(note);
 				}
-				note.textContent = rows.length + " mirrors, " + blockedHosts.length + " blocked"
-					+ (blockedHosts.length ? " (" + blockedHosts.join(", ") + ")" : "")
-					+ " — checker " + SITES_BUILD;
-				window.__sitesReport = rows.map(entry => ({ host: entry.host, probe: entry.probe, state: entry.state, why: entry.why }));
+
+				const addRow = item => {
+					const row = sitesRow(item.host, item.host === here, handoff);
+					list.appendChild(row);
+					const entry = { host: item.host, probe: item.probe, row, state: "unknown" };
+					rows.push(entry);
+					entry.p = probe(entry);
+					return entry;
+				};
+
+				/* The known mirrors are drawn and checked at once. The slower
+				   sources (sites.json, hosts that announced themselves, the login
+				   hand-off) load alongside them, so a blocked or slow source never
+				   holds up the tab. */
+				const manifestJob = fetchSiteManifest().catch(() => []);
+				const ownHostsJob = window.DB && DB.getSites
+					? Promise.resolve().then(() => DB.getSites()).catch(() => []) : Promise.resolve([]);
+				const handoffJob = window.DB && DB.handoffPayload
+					? Promise.resolve().then(() => DB.handoffPayload()).catch(() => null) : Promise.resolve(null);
+
+				list.innerHTML = "";
+				addHost(here);
+				PHANTOM_SITES.forEach(entry => addHost(entry.host, entry.probe));
+				hosts.slice().forEach(addRow);
+				sortSitesRows(list, rows);
+				if (window.lucide) lucide.createIcons();
+				updateNote();
+
+				await Promise.all(rows.map(entry => entry.p));
+				sortSitesRows(list, rows);
+				updateNote();
+
+				/* The late sources land while the first checks are still running. */
+				Promise.all([manifestJob, ownHostsJob, handoffJob]).then(([manifest, ownHosts, ho]) => {
+					handoff = ho;
+					if (handoff) {
+						rows.forEach(entry => {
+							if (entry.row.tagName !== "A") return;
+							entry.row.dataset.href = "https://" + entry.host + "#phantom-sso=" + handoff;
+							if (entry.state === "live") entry.row.href = entry.row.dataset.href;
+						});
+					}
+					const fresh = [];
+					(manifest || []).forEach(item => { const entry = addHost(item.host, item.probe); if (entry) fresh.push(entry); });
+					(ownHosts || []).forEach(h => { const entry = addHost(h); if (entry) fresh.push(entry); });
+					if (fresh.length) {
+						fresh.forEach(addRow);
+						sortSitesRows(list, rows);
+						if (window.lucide) lucide.createIcons();
+					}
+					updateNote();
+				});
 				console.info("[sites] checker " + SITES_BUILD, window.__sitesReport);
 
 				/* Stay reactive while the tab is open. The timer only does work
@@ -5200,7 +5254,7 @@ const c = window.exploreGameCat(item.game);
 				window.__sitesProbeTimer = setInterval(() => {
 					const view = document.getElementById("sites-view");
 					if (!view || !view.classList.contains("active")) return;
-					Promise.all(rows.map(probe)).then(() => sortSitesRows(list, rows));
+					Promise.all(rows.map(probe)).then(() => { sortSitesRows(list, rows); updateNote(); });
 				}, 60000);
 			};
 			})();
