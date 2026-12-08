@@ -335,6 +335,11 @@
 	function routeLinks(current) {
 		var base = location.href.split(/[?#]/)[0];
 
+		/* This page came out of phantom.html, so it is the download: the site's
+		   "Phantom is downloadable" card would only be offering itself. Marked
+		   before the body is parsed, so the card never paints. */
+		try { document.documentElement.classList.add("phantom-download"); } catch (e) {}
+
 		/* Called by the page's rewritten navigations (see rewriteGo), and used by
 		   the click handler below for anything it is given. */
 		function go(url) {
