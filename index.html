@@ -4883,7 +4883,7 @@ const c = window.exploreGameCat(item.game);
 			/* Bumped whenever the checker changes. The tab prints it under the
 			   list, so it is clear which checker the page is running (a mirror
 			   can serve this page from a CDN that lags behind). */
-			const SITES_BUILD = "check-5";
+			const SITES_BUILD = "check-6";
 
 			const SITES_MANIFEST = "sites.json";
 			/* Where the manifest can be read. The copy beside this page comes
@@ -5187,7 +5187,9 @@ const c = window.exploreGameCat(item.game);
 					note.className = "sites-note";
 					list.parentNode.appendChild(note);
 				}
-				note.textContent = rows.length + " mirrors, " + blockedHosts.length + " blocked"
+				const byFile = rows.filter(entry => entry.probe === "images").length;
+				note.textContent = rows.length + " mirrors, " + blockedHosts.length + " blocked, "
+					+ byFile + " checked by file, " + (rows.length - byFile) + " by reply only"
 					+ (blockedHosts.length ? " (" + blockedHosts.join(", ") + ")" : "")
 					+ " — checker " + SITES_BUILD;
 				window.__sitesReport = rows.map(entry => ({ host: entry.host, probe: entry.probe, state: entry.state, why: entry.why }));
