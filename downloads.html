@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+	<meta http-equiv="Pragma" content="no-cache" />
+	<meta http-equiv="Expires" content="0" />
+	<meta name="robots" content="noindex, nofollow" />
+	<title>Phantom</title>
+	<script src="incognito-tab.js?v=2"></script>
+	<link rel="icon" type="image/png" href="favicon.png?v=1" />
+	<link href="https://fonts.cdnfonts.com/css/google-sans" rel="stylesheet" />
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&display=swap" rel="stylesheet" />
+	<style>
+		/* Downloads. Same shell as login.html: white page, Product Sans, the
+		   small centred page title, ink on white. The hero is the only
+		   section so far; anything added later stacks under it. */
+		* { margin: 0; padding: 0; box-sizing: border-box; }
+
+		:root {
+			--ink: #111111;
+			--ink-2: #333333;
+			--ink-soft: rgba(51, 51, 51, 0.72);
+			--field-h: 64px;
+		}
+
+		html, body { min-height: 100%; }
+		html { scroll-behavior: smooth; }
+
+		body {
+			background: #fff;
+			font-family: "Product Sans", "Inter", Arial, sans-serif;
+			color: var(--ink-2);
+			overflow-x: hidden;
+			-webkit-font-smoothing: antialiased;
+		}
+
+		/* Same mark and placement as the main site's top-left corner. */
+		.site-logo {
+			position: fixed;
+			top: 16px;
+			left: 18px;
+			width: 44px;
+			height: 44px;
+			z-index: 10;
+			border-radius: 10px;
+			transition: transform 0.15s ease;
+		}
+		.site-logo:hover { transform: scale(1.06); }
+		.site-logo img {
+			width: 100%;
+			height: 100%;
+			object-fit: contain;
+			display: block;
+			filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.18));
+		}
+
+		/* Small centred page title, as on the sign-in page. It sits above the
+		   hero but never takes pointer events. */
+		.page-title {
+			position: fixed;
+			top: clamp(20px, 4vh, 40px);
+			left: 0;
+			right: 0;
+			margin: 0;
+			text-align: center;
+			font-size: clamp(13px, 1.4vw, 16px);
+			font-weight: 600;
+			letter-spacing: 0.04em;
+			color: var(--ink-2);
+			opacity: 0.82;
+			pointer-events: none;
+			z-index: 5;
+		}
+
+		.stage {
+			position: relative;
+			min-height: 100vh;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			padding: clamp(96px, 14vh, 140px) clamp(20px, 4vw, 56px) clamp(48px, 8vh, 90px);
+		}
+
+		/* Text left, visual right, as the sign-in page splits its halves. */
+		.hero {
+			width: 100%;
+			max-width: 1180px;
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+			gap: clamp(32px, 5vw, 76px);
+			align-items: center;
+		}
+
+		.hero-copy {
+			max-width: 470px;
+			opacity: 0;
+			animation: copyIn 700ms cubic-bezier(0.16, 0.84, 0.28, 1) 80ms forwards;
+		}
+
+		@keyframes copyIn {
+			from { opacity: 0; transform: translateY(14px); }
+			to { opacity: 1; transform: translateY(0); }
+		}
+
+		.hero-title {
+			font-size: clamp(38px, 4.6vw, 60px);
+			font-weight: 500;
+			letter-spacing: -0.025em;
+			line-height: 1.03;
+			color: var(--ink);
+		}
+
+		.hero-desc {
+			margin: 20px 0 30px;
+			max-width: 42ch;
+			font-size: clamp(15px, 1.3vw, 17px);
+			line-height: 1.55;
+			color: var(--ink-soft);
+		}
+
+		/* Black button, the shape the sign-in page's primary button uses. */
+		.dl-btn {
+			display: inline-flex;
+			align-items: center;
+			gap: 10px;
+			height: 52px;
+			padding: 0 24px;
+			border-radius: 12px;
+			border: 1px solid var(--ink);
+			background: var(--ink);
+			color: #fff;
+			font: inherit;
+			font-size: 15px;
+			font-weight: 500;
+			text-decoration: none;
+			cursor: pointer;
+			transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.12s ease;
+		}
+		.dl-btn:hover { background: #000; border-color: #000; }
+		.dl-btn:active { transform: scale(0.985); }
+		.dl-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+		.dl-btn svg { width: 22px; height: 22px; display: block; }
+
+		/* The gradient plate. The canvas paints the animated grainient on
+		   top of a static gradient, so a browser without WebGL2 still gets
+		   the same picture, just still. */
+		.hero-art {
+			position: relative;
+			width: 100%;
+			aspect-ratio: 1 / 1.1;
+			border-radius: 28px;
+			overflow: hidden;
+			background: linear-gradient(150deg, #6b4cff 0%, #ff7a59 55%, #160d2c 100%);
+			opacity: 0;
+			animation: artIn 900ms cubic-bezier(0.16, 0.84, 0.28, 1) 160ms forwards;
+		}
+
+		@keyframes artIn {
+			from { opacity: 0; transform: translateY(18px) scale(0.99); }
+			to { opacity: 1; transform: translateY(0) scale(1); }
+		}
+
+		#hero-grain {
+			position: absolute;
+			inset: 0;
+			width: 100%;
+			height: 100%;
+			display: block;
+		}
+
+		/* The mark knocked out in white: the source is a solid black shape, so
+		   brightness(0) + invert(1) turns every pixel of it pure white while
+		   the transparent background stays transparent. It uses the 4x,
+		   anti-aliased copy (site-logo-large.png) because the 256px original
+		   has hard edges and stair-steps when drawn this big on a high-DPI
+		   screen. */
+		.hero-logo {
+			position: absolute;
+			top: 50%;
+			left: 50%;
+			width: 50%;
+			height: auto;
+			transform: translate(-50%, -50%);
+			filter: brightness(0) invert(1) drop-shadow(0 12px 26px rgba(0, 0, 0, 0.28));
+			pointer-events: none;
+			user-select: none;
+			-webkit-user-drag: none;
+		}
+
+		/* --- Scroll cue: the step down into How to Use --- */
+		.scroll-cue {
+			position: absolute;
+			left: 50%;
+			bottom: 24px;
+			transform: translateX(-50%);
+			display: inline-flex;
+			align-items: center;
+			gap: 8px;
+			padding: 8px 14px;
+			border-radius: 999px;
+			color: rgba(51, 51, 51, 0.6);
+			font-size: 12px;
+			font-weight: 600;
+			letter-spacing: 0.08em;
+			text-transform: uppercase;
+			text-decoration: none;
+			animation: cueBob 2.6s ease-in-out infinite;
+			transition: color 0.2s ease;
+		}
+		.scroll-cue:hover { color: var(--ink); }
+		.scroll-cue:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+		.scroll-cue svg { width: 16px; height: 16px; display: block; }
+
+		@keyframes cueBob {
+			0%, 100% { transform: translate(-50%, 0); }
+			50% { transform: translate(-50%, 6px); }
+		}
+
+		/* --- How to Use: a horizontal timeline. Each step's title and note sit
+		   above the rail, its numbered dot is on the rail, and its square
+		   graphic hangs under it. All three squares are windows onto one
+		   grainient surface, so the gradient runs across them continuously
+		   (see the script at the end of the page). --- */
+		.how {
+			max-width: 1180px;
+			margin: 0 auto;
+			padding: clamp(44px, 7vh, 76px) clamp(20px, 4vw, 56px) clamp(72px, 12vh, 120px);
+			border-top: 1px solid rgba(17, 17, 17, 0.08);
+			scroll-margin-top: 24px;
+		}
+		.how-title {
+			margin-bottom: clamp(36px, 5vh, 54px);
+			font-size: clamp(26px, 3vw, 34px);
+			font-weight: 500;
+			letter-spacing: -0.02em;
+			color: var(--ink);
+		}
+
+		.timeline {
+			--tl-gap: clamp(18px, 2.6vw, 36px);
+			--dot: 44px;
+			--label-h: 96px;
+			position: relative;
+			list-style: none;
+			display: grid;
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap: var(--tl-gap);
+		}
+		/* The rail joins the three dots. Inset by half a column, so it starts at
+		   the first dot's centre and stops at the last one's instead of running
+		   past them to the page edges. */
+		.timeline::before {
+			content: "";
+			position: absolute;
+			top: calc(var(--label-h) + var(--dot) / 2 - 1px);
+			left: calc((100% - 2 * var(--tl-gap)) / 6);
+			right: calc((100% - 2 * var(--tl-gap)) / 6);
+			height: 2px;
+			border-radius: 2px;
+			background: rgba(17, 17, 17, 0.12);
+		}
+
+		/* Label, dot, graphic. The label row is a fixed height, so the three
+		   dots stay on one line no matter how the notes wrap. */
+		.tl-step {
+			display: grid;
+			grid-template-rows: var(--label-h) var(--dot) auto;
+			justify-items: center;
+			text-align: center;
+		}
+		.tl-label {
+			display: flex;
+			flex-direction: column;
+			gap: 7px;
+			align-items: center;
+			width: 100%;
+		}
+		.tl-title {
+			margin: 0;
+			font-size: clamp(18px, 1.7vw, 22px);
+			font-weight: 500;
+			letter-spacing: -0.015em;
+			color: var(--ink);
+		}
+		.tl-desc {
+			margin: 0 auto;
+			max-width: 30ch;
+			font-size: clamp(13.5px, 1.05vw, 15px);
+			line-height: 1.45;
+			color: rgba(51, 51, 51, 0.62);
+		}
+		.tl-node {
+			position: relative;
+			z-index: 1;
+			width: var(--dot);
+			height: var(--dot);
+			border-radius: 50%;
+			background: var(--ink);
+			color: #fff;
+			display: grid;
+			place-items: center;
+			font-size: 14px;
+			font-weight: 600;
+		}
+
+		/* The square panel. The script pins this gradient's size and position to
+		   the shared surface, which is what makes the three join up; the sizes
+		   here are only the no-WebGL fallback. */
+		.tl-frame {
+			position: relative;
+			width: 100%;
+			aspect-ratio: 1 / 1;
+			margin-top: 26px;
+			border-radius: 20px;
+			overflow: hidden;
+			display: grid;
+			place-items: center;
+			background-image: linear-gradient(115deg, #6b4cff 0%, #ff7a59 55%, #160d2c 100%);
+			background-repeat: no-repeat;
+			background-size: 100% 100%;
+		}
+		.tl-grain {
+			position: absolute;
+			inset: 0;
+			width: 100%;
+			height: 100%;
+			display: block;
+		}
+		.tl-content {
+			position: relative;
+			z-index: 1;
+			width: 82%;
+			display: grid;
+			place-items: center;
+		}
+
+		/* Steps 1 and 2: the file itself. */
+		.file-tile {
+			position: relative;
+			display: flex;
+			align-items: center;
+			gap: 11px;
+			padding: 13px 15px;
+			border-radius: 13px;
+			background: #fff;
+		}
+		.file-icon { width: 26px; height: 26px; flex: none; color: var(--ink); }
+		.file-name {
+			font-size: clamp(13.5px, 1.15vw, 16px);
+			font-weight: 500;
+			letter-spacing: -0.01em;
+			color: var(--ink);
+			white-space: nowrap;
+		}
+		/* Step 1: the downloads around the file — a picture above and a folder
+		   below, both smaller, so phantom.html reads as the one in the middle. */
+		.tl-stack {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			gap: 7px;
+		}
+		.file-tile-sm {
+			min-width: 102px;
+			justify-content: center;
+			gap: 8px;
+			padding: 8px 11px;
+			border-radius: 10px;
+		}
+		.file-tile-sm .file-icon { width: 17px; height: 17px; }
+		.file-tile-sm .file-name { font-size: 12px; }
+		.file-tile-lg {
+			gap: 12px;
+			padding: 16px 18px;
+			border-radius: 15px;
+		}
+		.file-tile-lg .file-icon { width: 32px; height: 32px; }
+		.file-tile-lg .file-name { font-size: clamp(16px, 1.3vw, 18px); }
+
+		/* The pointer parked on the tile's corner, tapping twice. */
+		.cursor-badge {
+			position: absolute;
+			right: -11px;
+			bottom: -12px;
+			width: 32px;
+			height: 32px;
+			color: var(--ink);
+			transform-origin: 22% 18%;
+			filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.25));
+			animation: doubleTap 1.9s ease-in-out infinite;
+		}
+		.cursor-badge svg { width: 100%; height: 100%; display: block; }
+		/* White inside, dark outline: legible on the tile and on the gradient. */
+		.cursor-badge svg path { fill: #fff; }
+
+		/* Step 2: the whole display presses with the taps and springs back. */
+		.tl-press {
+			transform-origin: 50% 50%;
+			animation: pressFile 1.9s ease-in-out infinite;
+		}
+
+		@keyframes pressFile {
+			0%, 12% { transform: scale(1); }
+			22% { transform: scale(0.92); }
+			32% { transform: scale(1); }
+			42% { transform: scale(0.92); }
+			52%, 100% { transform: scale(1); }
+		}
+
+		@keyframes doubleTap {
+			0%, 12% { transform: scale(1); }
+			22% { transform: scale(0.78); }
+			32% { transform: scale(1); }
+			42% { transform: scale(0.78); }
+			52%, 100% { transform: scale(1); }
+		}
+
+		/* Step 3: Phantom, open. */
+		.app-window {
+			width: 100%;
+			aspect-ratio: 16 / 11;
+			border-radius: 12px;
+			background: #fff;
+			display: grid;
+			place-items: center;
+			overflow: hidden;
+		}
+		.app-window img {
+			width: 40%;
+			height: auto;
+			filter: brightness(0);
+		}
+		/* Stacked on narrow screens: the copy leads, the visual follows. */
+		@media (max-width: 900px) {
+			.stage { padding-top: clamp(84px, 12vh, 120px); }
+			.hero { grid-template-columns: 1fr; gap: 30px; }
+			.hero-copy { max-width: 560px; }
+			.hero-art { aspect-ratio: 4 / 3; border-radius: 22px; }
+			.hero-logo { width: 34%; }
+		}
+
+		@media (max-width: 640px) {
+			.site-logo { top: 6px; left: 10px; width: 40px; height: 40px; }
+			.page-title { display: none; }
+		}
+
+		@media (max-width: 760px) {
+			.timeline { grid-template-columns: 1fr; gap: 34px; }
+			.timeline::before { display: none; }
+			.tl-step { grid-template-rows: auto var(--dot) auto; }
+			.tl-frame { width: min(100%, 340px); margin-top: 18px; }
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			html { scroll-behavior: auto; }
+			.hero-copy, .hero-art { animation: none; opacity: 1; }
+			.hero-art { transform: none; }
+			.scroll-cue, .cursor-badge, .tl-press { animation: none; }
+		}
+	</style>
+</head>
+<body>
+	<a class="site-logo" href="index.html" aria-label="Phantom home">
+		<img src="site-logo.png?v=1" alt="Phantom" draggable="false" />
+	</a>
+	<p class="page-title">Downloads</p>
+
+	<main class="stage">
+		<section class="hero" aria-labelledby="main-download-title">
+			<div class="hero-copy">
+				<h1 class="hero-title" id="main-download-title">Main Download</h1>
+				<p class="hero-desc">This is the main build of Phantom. Only requires one download and will not need anymore to receive updates.</p>
+				<a class="dl-btn" href="phantom.html" download>
+					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" color="currentColor" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<path d="M2.99969 17.0002C2.99969 17.9302 2.99969 18.3952 3.10192 18.7767C3.37932 19.8119 4.18796 20.6206 5.22324 20.898C5.60474 21.0002 6.06972 21.0002 6.99969 21.0002L16.9997 21.0002C17.9297 21.0002 18.3947 21.0002 18.7762 20.898C19.8114 20.6206 20.6201 19.8119 20.8975 18.7767C20.9997 18.3952 20.9997 17.9302 20.9997 17.0002"></path>
+						<path d="M16.4998 11.5002C16.4998 11.5002 13.1856 16.0002 11.9997 16.0002C10.8139 16.0002 7.49976 11.5002 7.49976 11.5002M11.9997 15.0002V3.00016"></path>
+					</svg>
+					<span>Download</span>
+				</a>
+			</div>
+
+			<div class="hero-art">
+				<canvas id="hero-grain" aria-hidden="true"></canvas>
+				<img class="hero-logo" src="site-logo-large.png?v=1" alt="" aria-hidden="true" draggable="false" />
+			</div>
+		</section>
+
+		<a class="scroll-cue" href="#how-to-use">
+			<span>How to Use</span>
+			<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"></path><path d="m19 12-7 7-7-7"></path></svg>
+		</a>
+	</main>
+
+	<!-- How to Use: the three steps between having the file and running it.
+	     Each square panel is a window onto one shared grainient surface, so
+	     the gradient carries across all three (see the script below). -->
+	<section class="how" id="how-to-use" aria-labelledby="how-heading">
+		<h2 class="how-title" id="how-heading">How to Use</h2>
+
+		<ol class="timeline">
+			<li class="tl-step">
+				<div class="tl-label">
+					<h3 class="tl-title">Find the File</h3>
+					<p class="tl-desc">Search in your downloads for phantom.html</p>
+				</div>
+				<span class="tl-node" aria-hidden="true">1</span>
+				<div class="tl-frame">
+					<canvas class="tl-grain" aria-hidden="true"></canvas>
+					<div class="tl-content tl-stack">
+						<div class="file-tile file-tile-sm">
+							<svg class="file-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" color="currentColor" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+							<circle cx="7.5" cy="7.5" r="1.5" stroke-linecap="round" stroke-linejoin="round"></circle>
+							<path d="M2.5 12C2.5 7.52166 2.5 5.28249 3.89124 3.89124C5.28249 2.5 7.52166 2.5 12 2.5C16.4783 2.5 18.7175 2.5 20.1088 3.89124C21.5 5.28249 21.5 7.52166 21.5 12C21.5 16.4783 21.5 18.7175 20.1088 20.1088C18.7175 21.5 16.4783 21.5 12 21.5C7.52166 21.5 5.28249 21.5 3.89124 20.1088C2.5 18.7175 2.5 16.4783 2.5 12Z"></path>
+							<path d="M5 21C9.37246 15.775 14.2741 8.88406 21.4975 13.5424"></path>
+						</svg>
+							<span class="file-name">Picture</span>
+						</div>
+						<div class="file-tile file-tile-lg">
+							<svg class="file-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" color="currentColor" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<path d="M8 17H16"></path>
+							<path d="M8 13H12"></path>
+							<path d="M13 2.5V3C13 5.82843 13 7.24264 13.8787 8.12132C14.7574 9 16.1716 9 19 9H19.5M20 10.6569V14C20 17.7712 20 19.6569 18.8284 20.8284C17.6569 22 15.7712 22 12 22C8.22876 22 6.34315 22 5.17157 20.8284C4 19.6569 4 17.7712 4 14V9.45584C4 6.21082 4 4.58831 4.88607 3.48933C5.06508 3.26731 5.26731 3.06508 5.48933 2.88607C6.58831 2 8.21082 2 11.4558 2C12.1614 2 12.5141 2 12.8372 2.11401C12.9044 2.13772 12.9702 2.165 13.0345 2.19575C13.3436 2.34355 13.593 2.593 14.0919 3.09188L18.8284 7.82843C19.4065 8.40649 19.6955 8.69552 19.8478 9.06306C20 9.4306 20 9.83935 20 10.6569Z"></path>
+							</svg>
+							<span class="file-name">phantom.html</span>
+						</div>
+						<div class="file-tile file-tile-sm">
+							<svg class="file-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" color="currentColor" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+														<path d="M13.6656 6.49446H16C18.8284 6.49446 20.2426 6.49446 21.1213 7.37314C22 8.25182 22 9.66603 22 12.4945V14.5C22 17.3284 22 18.7426 21.1213 19.6213C20.2426 20.5 18.8284 20.5 16 20.5H8C5.17157 20.5 3.75736 20.5 2.87868 19.6213C2 18.7426 2 17.3284 2 14.5V8.99183C2 6.65409 2 5.48521 2.61604 4.67881C2.7778 4.46706 2.96706 4.2778 3.17881 4.11604C3.98521 3.5 5.15409 3.5 7.49183 3.5C8.16633 3.5 8.50358 3.5 8.81392 3.60442C8.8976 3.63257 8.97932 3.66623 9.05854 3.70518C9.35239 3.84965 9.59179 4.08719 10.0706 4.56227L10.8483 5.33389C11.4254 5.9066 11.714 6.19295 12.08 6.3437C12.446 6.49446 12.8525 6.49446 13.6656 6.49446Z"></path>
+							</svg>
+							<span class="file-name">Folder</span>
+						</div>
+					</div>
+				</div>
+			</li>
+
+			<li class="tl-step">
+				<div class="tl-label">
+					<h3 class="tl-title">Run it</h3>
+					<p class="tl-desc">Double click the file and run it in your browser</p>
+				</div>
+				<span class="tl-node" aria-hidden="true">2</span>
+				<div class="tl-frame">
+					<canvas class="tl-grain" aria-hidden="true"></canvas>
+					<div class="tl-content tl-press">
+						<div class="file-tile">
+							<svg class="file-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" color="currentColor" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<path d="M8 17H16"></path>
+							<path d="M8 13H12"></path>
+							<path d="M13 2.5V3C13 5.82843 13 7.24264 13.8787 8.12132C14.7574 9 16.1716 9 19 9H19.5M20 10.6569V14C20 17.7712 20 19.6569 18.8284 20.8284C17.6569 22 15.7712 22 12 22C8.22876 22 6.34315 22 5.17157 20.8284C4 19.6569 4 17.7712 4 14V9.45584C4 6.21082 4 4.58831 4.88607 3.48933C5.06508 3.26731 5.26731 3.06508 5.48933 2.88607C6.58831 2 8.21082 2 11.4558 2C12.1614 2 12.5141 2 12.8372 2.11401C12.9044 2.13772 12.9702 2.165 13.0345 2.19575C13.3436 2.34355 13.593 2.593 14.0919 3.09188L18.8284 7.82843C19.4065 8.40649 19.6955 8.69552 19.8478 9.06306C20 9.4306 20 9.83935 20 10.6569Z"></path>
+							</svg>
+							<span class="file-name">phantom.html</span>
+							<span class="cursor-badge" aria-hidden="true">
+								<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" color="currentColor" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+								<path d="M9.79495 4.62973L15.8285 6.99069C19.3085 8.35243 21.0485 9.03329 20.9908 10.1133C20.9331 11.1934 19.1172 11.6886 15.4855 12.6791C14.4041 12.974 13.8634 13.1215 13.4885 13.4963C13.1137 13.8712 12.9662 14.4119 12.6713 15.4933C11.6808 19.125 11.1855 20.9409 10.1055 20.9986C9.02548 21.0563 8.34461 19.3163 6.98288 15.8363L4.62192 9.80276C3.19624 6.15934 2.48339 4.33764 3.40661 3.41442C4.32982 2.49121 6.15153 3.20405 9.79495 4.62973Z"></path>
+								</svg>
+							</span>
+						</div>
+					</div>
+				</div>
+			</li>
+
+			<li class="tl-step">
+				<div class="tl-label">
+					<h3 class="tl-title">Enjoy</h3>
+					<p class="tl-desc">Have fun with your new Phantom</p>
+				</div>
+				<span class="tl-node" aria-hidden="true">3</span>
+				<div class="tl-frame">
+					<canvas class="tl-grain" aria-hidden="true"></canvas>
+					<div class="tl-content">
+						<div class="app-window">
+							<img src="site-logo-large.png?v=1" alt="" aria-hidden="true" draggable="false" />
+						</div>
+					</div>
+				</div>
+			</li>
+		</ol>
+	</section>
+
+
+	<script>
+		/* ============================================================
+		   Grainient surfaces.
+		   The same dependency-free WebGL2 shader login.html uses, driven two
+		   ways: the hero plate is one surface, and the three How-to-Use squares
+		   are three windows onto one shared surface. Each canvas is told where
+		   it sits inside that surface, so the gradient (and its grain) runs
+		   continuously across the squares instead of restarting in each.
+		   ============================================================ */
+		(function () {
+			"use strict";
+
+			var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+			var VERTEX = `#version 300 es
+in vec2 position;
+void main() {
+  gl_Position = vec4(position, 0.0, 1.0);
+}
+`;
+
+			var FRAGMENT = `#version 300 es
+precision highp float;
+uniform vec2 iResolution;
+/* where this canvas starts inside the surface it shares with the others */
+uniform vec2 uOffset;
+uniform float iTime;
+uniform float uTimeSpeed;
+uniform float uColorBalance;
+uniform float uWarpStrength;
+uniform float uWarpFrequency;
+uniform float uWarpSpeed;
+uniform float uWarpAmplitude;
+uniform float uBlendAngle;
+uniform float uBlendSoftness;
+uniform float uRotationAmount;
+uniform float uNoiseScale;
+uniform float uGrainAmount;
+uniform float uGrainScale;
+uniform float uGrainAnimated;
+uniform float uContrast;
+uniform float uGamma;
+uniform float uSaturation;
+uniform vec2 uCenterOffset;
+uniform float uZoom;
+uniform vec3 uColor1;
+uniform vec3 uColor2;
+uniform vec3 uColor3;
+uniform float uLightMode;
+out vec4 fragColor;
+#define S(a,b,t) smoothstep(a,b,t)
+mat2 Rot(float a){float s=sin(a),c=cos(a);return mat2(c,-s,s,c);}
+vec2 hash(vec2 p){p=vec2(dot(p,vec2(2127.1,81.17)),dot(p,vec2(1269.5,283.37)));return fract(sin(p)*43758.5453);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.0-2.0*f);float n=mix(mix(dot(-1.0+2.0*hash(i+vec2(0.0,0.0)),f-vec2(0.0,0.0)),dot(-1.0+2.0*hash(i+vec2(1.0,0.0)),f-vec2(1.0,0.0)),u.x),mix(dot(-1.0+2.0*hash(i+vec2(0.0,1.0)),f-vec2(0.0,1.0)),dot(-1.0+2.0*hash(i+vec2(1.0,1.0)),f-vec2(1.0,1.0)),u.x),u.y);return 0.5+0.5*n;}
+void mainImage(out vec4 o, vec2 C){
+  float t=iTime*uTimeSpeed;
+  vec2 uv=C/iResolution.xy;
+  float ratio=iResolution.x/iResolution.y;
+  vec2 tuv=uv-0.5+uCenterOffset;
+  tuv/=max(uZoom,0.001);
+
+  float degree=noise(vec2(t*0.1,tuv.x*tuv.y)*uNoiseScale);
+  tuv.y*=1.0/ratio;
+  tuv*=Rot(radians((degree-0.5)*uRotationAmount+180.0));
+  tuv.y*=ratio;
+
+  float frequency=uWarpFrequency;
+  float ws=max(uWarpStrength,0.001);
+  float amplitude=uWarpAmplitude/ws;
+  float warpTime=t*uWarpSpeed;
+  tuv.x+=sin(tuv.y*frequency+warpTime)/amplitude;
+  tuv.y+=sin(tuv.x*(frequency*1.5)+warpTime)/(amplitude*0.5);
+
+  vec3 colLav=uColor1;
+  vec3 colOrg=uColor2;
+  vec3 colDark=uColor3;
+  float b=uColorBalance;
+  float s=max(uBlendSoftness,0.0);
+  mat2 blendRot=Rot(radians(uBlendAngle));
+  float blendX=(tuv*blendRot).x;
+  float edge0=-0.3-b-s;
+  float edge1=0.2-b+s;
+  float v0=0.5-b+s;
+  float v1=-0.3-b-s;
+  vec3 layer1=mix(colDark,colOrg,S(edge0,edge1,blendX));
+  vec3 layer2=mix(colOrg,colLav,S(edge0,edge1,blendX));
+  vec3 col=mix(layer1,layer2,S(v0,v1,tuv.y));
+
+  vec2 grainUv=uv*max(uGrainScale,0.001);
+  if(uGrainAnimated>0.5){grainUv+=vec2(iTime*0.05);}
+  float grain=fract(sin(dot(grainUv,vec2(12.9898,78.233)))*43758.5453);
+  col+=(grain-0.5)*uGrainAmount;
+
+  col=(col-0.5)*uContrast+0.5;
+  float luma=dot(col,vec3(0.2126,0.7152,0.0722));
+  col=mix(vec3(luma),col,uSaturation);
+  col=pow(max(col,0.0),vec3(1.0/max(uGamma,0.001)));
+  col=clamp(col,0.0,1.0);
+  if(uLightMode>0.5){
+    float energy=max(max(col.r,col.g),col.b);
+    vec3 hue=col/max(energy,0.001);
+    float chroma=length(col-vec3(dot(col,vec3(0.333333))));
+    float coverage=clamp(0.12+chroma*1.15+energy*0.18,0.0,0.88);
+    col=mix(vec3(1.0),clamp(hue*0.58+col*0.18,0.0,1.0),coverage);
+  }
+
+  o=vec4(col,1.0);
+}
+void main(){
+  vec4 o=vec4(0.0);
+  mainImage(o,gl_FragCoord.xy + uOffset);
+  fragColor=o;
+}
+`;
+
+			/* Violet into coral against near-black — the palette the hero plate
+			   uses, so every surface on the page belongs to the same picture. */
+			var UNIFORMS = {
+				uTimeSpeed: 1.2,
+				uColorBalance: 0.02,
+				uWarpStrength: 1.0,
+				uWarpFrequency: 4.0,
+				uWarpSpeed: 1.6,
+				uWarpAmplitude: 60.0,
+				uBlendAngle: 30.0,
+				uBlendSoftness: 0.16,
+				uRotationAmount: 320.0,
+				uNoiseScale: 2.2,
+				uGrainAmount: 0.06,
+				uGrainScale: 2.0,
+				uGrainAnimated: 0.0,
+				uContrast: 1.25,
+				uGamma: 1.0,
+				uSaturation: 1.1,
+				uZoom: 1.0,
+				uLightMode: 0.0,
+				uColor1: [107 / 255, 77 / 255, 255 / 255],
+				uColor2: [255 / 255, 122 / 255, 89 / 255],
+				uColor3: [22 / 255, 13 / 255, 44 / 255],
+				uCenterOffset: [0, 0]
+			};
+
+			var heroCanvas = document.getElementById("hero-grain");
+			var squareCanvases = [].slice.call(document.querySelectorAll(".tl-grain"));
+			var frames = squareCanvases.map(function (c) { return c.closest(".tl-frame"); });
+
+			function compile(gl, type, src) {
+				var sh = gl.createShader(type);
+				gl.shaderSource(sh, src);
+				gl.compileShader(sh);
+				if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+					throw new Error(gl.getShaderInfoLog(sh));
+				}
+				return sh;
+			}
+
+			function makeSurface(canvas) {
+				var gl = canvas.getContext("webgl2", { alpha: false, antialias: false });
+				if (!gl) return null;
+
+				var program = gl.createProgram();
+				try {
+					gl.attachShader(program, compile(gl, gl.VERTEX_SHADER, VERTEX));
+					gl.attachShader(program, compile(gl, gl.FRAGMENT_SHADER, FRAGMENT));
+				} catch (e) {
+					console.warn("[downloads] grainient shader", e);
+					return null;
+				}
+				gl.linkProgram(program);
+				if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+					console.warn("[downloads] grainient link: " + gl.getProgramInfoLog(program));
+					return null;
+				}
+				gl.useProgram(program);
+
+				var buf = gl.createBuffer();
+				gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+				gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+				var posLoc = gl.getAttribLocation(program, "position");
+				gl.enableVertexAttribArray(posLoc);
+				gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+
+				var loc = {};
+				Object.keys(UNIFORMS).forEach(function (key) {
+					var v = UNIFORMS[key];
+					var l = loc[key] = gl.getUniformLocation(program, key);
+					if (Array.isArray(v)) {
+						if (v.length === 2) gl.uniform2fv(l, new Float32Array(v));
+						else if (v.length === 3) gl.uniform3fv(l, new Float32Array(v));
+					} else {
+						gl.uniform1f(l, v);
+					}
+				});
+				loc.iResolution = gl.getUniformLocation(program, "iResolution");
+				loc.iTime = gl.getUniformLocation(program, "iTime");
+				loc.uOffset = gl.getUniformLocation(program, "uOffset");
+
+				return {
+					/* Backing store plus the slice of the surface this canvas owns. */
+					fit: function (w, h, surfaceW, surfaceH, offsetX, offsetY) {
+						if (canvas.width !== w || canvas.height !== h) {
+							canvas.width = w;
+							canvas.height = h;
+						}
+						gl.viewport(0, 0, w, h);
+						gl.uniform2f(loc.iResolution, surfaceW, surfaceH);
+						gl.uniform2f(loc.uOffset, offsetX, offsetY);
+					},
+					draw: function (t) {
+						if (gl.isContextLost()) return;
+						gl.uniform1f(loc.iTime, t);
+						gl.drawArrays(gl.TRIANGLES, 0, 3);
+					}
+				};
+			}
+
+			var hero = heroCanvas ? makeSurface(heroCanvas) : null;
+			if (heroCanvas && !hero) heroCanvas.style.display = "none";
+
+			var squares = squareCanvases.map(function (canvas) {
+				var s = makeSurface(canvas);
+				/* No WebGL2: the pinned CSS gradient on .tl-frame is the picture. */
+				if (!s) canvas.style.display = "none";
+				return s;
+			});
+
+			/* One pixel density for every canvas, so the shared surface is
+			   sampled at the same scale everywhere. */
+			function pxScale() {
+				return Math.min(Math.max(window.devicePixelRatio || 1, 1.5), 2);
+			}
+
+			function layout() {
+				var s = pxScale();
+
+				if (hero && heroCanvas) {
+					var hw = Math.max(1, Math.round(heroCanvas.offsetWidth * s));
+					var hh = Math.max(1, Math.round(heroCanvas.offsetHeight * s));
+					hero.fit(hw, hh, hw, hh, 0, 0);
+				}
+
+				if (!frames.length) return;
+				var rects = frames.map(function (f) { return f.getBoundingClientRect(); });
+				if (!rects[0].width || !rects[0].height) return;
+
+				/* The surface is the box around all three squares, gaps included,
+				   so the gradient keeps its place across the spaces between them. */
+				var left = Math.min.apply(null, rects.map(function (r) { return r.left; }));
+				var top = Math.min.apply(null, rects.map(function (r) { return r.top; }));
+				var right = Math.max.apply(null, rects.map(function (r) { return r.right; }));
+				var bottom = Math.max.apply(null, rects.map(function (r) { return r.bottom; }));
+				var sw = Math.max(1, right - left);
+				var sh = Math.max(1, bottom - top);
+
+				frames.forEach(function (frame, i) {
+					var r = rects[i];
+					if (!frame || !r.width) return;
+					/* Fallback layer: the same gradient, pinned to the surface. */
+					frame.style.backgroundSize = Math.round(sw) + "px " + Math.round(sh) + "px";
+					frame.style.backgroundPosition =
+						(-Math.round(r.left - left)) + "px " + (-Math.round(r.top - top)) + "px";
+
+					var sq = squares[i];
+					if (!sq) return;
+					sq.fit(
+						Math.max(1, Math.round(r.width * s)),
+						Math.max(1, Math.round(r.height * s)),
+						Math.round(sw * s),
+						Math.round(sh * s),
+						Math.round((r.left - left) * s),
+						/* gl_FragCoord counts up from the bottom edge */
+						Math.round((bottom - r.bottom) * s)
+					);
+				});
+			}
+
+			function draw(t) {
+				if (hero) hero.draw(t);
+				squares.forEach(function (sq) { if (sq) sq.draw(t); });
+			}
+
+			var t0 = performance.now();
+			function frame(now) {
+				draw((now - t0) * 0.001);
+				requestAnimationFrame(frame);
+			}
+
+			function start() {
+				layout();
+				if (reduce) {
+					/* One still frame of the same picture, without the drift. */
+					draw(6);
+					return;
+				}
+				requestAnimationFrame(frame);
+			}
+
+			window.addEventListener("resize", layout);
+			if (window.ResizeObserver) {
+				var ro = new ResizeObserver(function () {
+					layout();
+					if (reduce) draw(6);
+				});
+				if (heroCanvas) ro.observe(heroCanvas);
+				frames.forEach(function (f) { if (f) ro.observe(f); });
+			}
+
+			[heroCanvas].concat(squareCanvases).forEach(function (c) {
+				if (c) c.addEventListener("webglcontextlost", function (e) { e.preventDefault(); });
+			});
+
+			if (document.readyState === "complete") start();
+			else window.addEventListener("load", start);
+		})();
+	</script>
+</body>
+</html>

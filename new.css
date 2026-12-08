@@ -2656,6 +2656,18 @@ body.theme-day .show-row:hover { background: #f6f7f9; }
   border-radius: 10px;
   color: #fff;
 }
+/* A row that opens an account's profile. The accent border is the only
+   hover cue, because the row's own colours come from the active theme
+   and painting a background here would fight it. */
+.lb-row.lb-click {
+  cursor: pointer;
+  transition: border-color 0.16s ease;
+}
+.lb-row.lb-click:hover { border-color: color-mix(in srgb, var(--accent, #22c55e) 60%, transparent); }
+.lb-row.lb-click:focus-visible {
+  outline: 2px solid var(--accent, #22c55e);
+  outline-offset: 2px;
+}
 .lb-rank {
   width: 28px;
   text-align: center;
@@ -7587,3 +7599,114 @@ body.theme-day .msg-profile-btn.ghost {
   color: #374151;
 }
 body.theme-day .msg-profile-btn.ghost:hover { background: #e5e7eb; color: #111827; }
+/* ============================================================
+   Download prompt (top-right)
+   The dock's surface: translucent plate, 1px border, blur and the same
+   drop shadow. The dock itself is a pill (999px radius); a box holding
+   stacked text cannot be, so the corners are rounded to the family's
+   softness rather than the full capsule.
+   ============================================================ */
+.dl-ad {
+  position: fixed;
+  top: 22px;
+  right: 26px;
+  z-index: 55;
+  box-sizing: border-box;
+  width: 288px;
+  padding: 18px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow:
+    0 10px 15px -3px rgba(0, 0, 0, 0.1),
+    0 4px 6px -4px rgba(0, 0, 0, 0.1),
+    0 2px 4px -2px rgba(0, 0, 0, 0.05);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #111827;
+  font-family: inherit;
+}
+.dl-ad-title {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+.dl-ad-text {
+  margin: 0 0 14px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #4b5563;
+}
+/* White in every theme: this is a one-off call to action, not a themed
+   control, so it keeps the same weight on dark pages. */
+.dl-ad-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  color: #111827;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 2px 6px -2px rgba(0, 0, 0, 0.25);
+  transition: background-color 0.16s ease, transform 0.16s ease;
+}
+.dl-ad-btn:hover { background: #f3f4f6; }
+.dl-ad-btn:active { transform: scale(0.98); }
+.dl-ad-btn:focus-visible {
+  outline: 2px solid var(--accent, #22c55e);
+  outline-offset: 2px;
+}
+.dl-ad-btn svg { transition: transform 0.16s ease; }
+.dl-ad-btn:hover svg { transform: translateX(3px); }
+
+/* Night + preset themes: the same surface the dock uses there. */
+body.theme-night .dl-ad {
+  background: rgba(26, 26, 29, 0.92);
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #e5e7eb;
+  box-shadow:
+    0 10px 15px -3px rgba(0, 0, 0, 0.55),
+    0 4px 6px -4px rgba(0, 0, 0, 0.55),
+    0 2px 4px -2px rgba(0, 0, 0, 0.4);
+}
+body.theme-night .dl-ad-text { color: #9ca3af; }
+body[data-theme][data-theme] .dl-ad {
+  background: var(--t-dock, rgba(255, 255, 255, 0.92));
+  border-color: var(--t-line, rgba(0, 0, 0, 0.06));
+  color: var(--t-text, #111827);
+  box-shadow:
+    0 10px 15px -3px rgba(0, 0, 0, 0.12),
+    0 4px 6px -4px rgba(0, 0, 0, 0.12),
+    0 2px 4px -2px rgba(0, 0, 0, 0.07);
+}
+body.theme-night[data-theme][data-theme] .dl-ad {
+  box-shadow:
+    0 10px 15px -3px rgba(0, 0, 0, 0.55),
+    0 4px 6px -4px rgba(0, 0, 0, 0.55),
+    0 2px 4px -2px rgba(0, 0, 0, 0.4);
+}
+body[data-theme][data-theme] .dl-ad-text { color: var(--t-text-2, #4b5563); }
+
+/* Desktop-only: on a phone-width page it would sit over the content,
+   and the build it points at is a desktop one anyway. */
+@media (max-width: 900px) {
+  .dl-ad { display: none; }
+}
+@media (max-width: 1180px) {
+  .dl-ad { top: 16px; right: 16px; }
+}
+/* The camera tab is a full-screen capture surface. */
+body.camera-mode .dl-ad { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dl-ad-btn, .dl-ad-btn svg { transition: none; }
+}
+
+/* A right-hand dock column runs down this edge; keep the card clear. */
+body.dock-right .dl-ad { right: 96px; }
