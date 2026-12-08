@@ -582,19 +582,70 @@
 
 
 	<script>
-		/* The file starts downloading on its own; the page follows it down to the
-		   steps, so the next thing to read is how to run it. */
+		/* The Download button saves the build itself, and the page follows it down to
+		   the steps, so the next thing to read is how to run it. A host that answers
+		   every path with its own page (a mirror rewriting unknown files to index)
+		   would otherwise hand out that page as the "file", so each reply is checked
+		   for the build's marker before it is saved. */
 		(function () {
 			"use strict";
 			var button = document.querySelector(".dl-btn");
 			var steps = document.getElementById("how-to-use");
-			if (!button || !steps) return;
-			button.addEventListener("click", function () {
+			if (!button) return;
+
+			var COPIES = [
+				"phantom.html",
+				"https://ramiis324.github.io/phantom/phantom.html",
+				"https://raw.githack.com/ramiis324/phantom/main/phantom.html",
+				"https://cdn.statically.io/gh/ramiis324/phantom/main/phantom.html",
+				"https://cdn.jsdelivr.net/gh/ramiis324/phantom@main/phantom.html"
+			];
+
+			function toSteps() {
+				if (!steps) return;
 				var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 				/* A beat, so the download is already on its way. */
 				setTimeout(function () {
 					steps.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
 				}, 60);
+			}
+
+			function save(text) {
+				var url = URL.createObjectURL(new Blob([text], { type: "text/html" }));
+				var link = document.createElement("a");
+				link.href = url;
+				link.download = "phantom.html";
+				document.body.appendChild(link);
+				link.click();
+				link.remove();
+				setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+			}
+
+			function tryCopy(index) {
+				if (index >= COPIES.length) {
+					/* Nothing answered with the build; fall back to the plain link. */
+					location.href = COPIES[0];
+					return;
+				}
+				fetch(COPIES[index], { cache: "no-store" })
+					.then(function (res) {
+						if (!res.ok) throw new Error(String(res.status));
+						return res.text();
+					})
+					.then(function (text) {
+						if (!/<html/i.test(text) || !/BLOB\s*=\s*"/.test(text)) throw new Error("not the build");
+						save(text);
+						toSteps();
+					})
+					.catch(function () { tryCopy(index + 1); });
+			}
+
+			button.addEventListener("click", function (event) {
+				if (event.defaultPrevented) return;
+				if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+				if (!window.fetch || !window.URL || !URL.createObjectURL) return;
+				event.preventDefault();
+				tryCopy(0);
 			});
 		})();
 	</script>
