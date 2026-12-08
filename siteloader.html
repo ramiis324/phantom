@@ -775,6 +775,13 @@
                 /* search.brave.com, its suggestions and the image proxy are
                    all under the one domain. */
                 hosts: ["brave.com"]
+            },
+            skribbl: {
+                name: "skribbl.io",
+                url: "https://skribbl.io/",
+                /* Everything it needs is on its own origin: the page, the
+                   avatars, and the socket a game runs over. */
+                hosts: ["skribbl.io"]
             }
         };
         /* Scramjet keeps its worker paths under the page's own folder, so the
