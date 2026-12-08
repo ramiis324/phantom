@@ -25,6 +25,15 @@
 				} catch (e) {}
 			})();
 		</script>
+		<script>
+			/* A page opened off disk is the phantom.html download writing into a
+			   file:// document. Its loader marks the html element itself; this catches
+			   copies made before it did, so the "Phantom is downloadable" card never
+			   offers people the file they already have. */
+			try {
+				if (location.protocol === "file:") document.documentElement.classList.add("phantom-download");
+			} catch (e) {}
+		</script>
 		<link rel="stylesheet" href="style.css?v=5" />
 		<link rel="stylesheet" href="messenger.css?v=3" />
 		<link rel="stylesheet" href="new.css?v=187" />
