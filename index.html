@@ -36,7 +36,7 @@
 		</script>
 		<link rel="stylesheet" href="style.css?v=5" />
 		<link rel="stylesheet" href="messenger.css?v=4" />
-		<link rel="stylesheet" href="new.css?v=193" />
+		<link rel="stylesheet" href="new.css?v=194" />
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet" />
@@ -4880,6 +4880,11 @@ const c = window.exploreGameCat(item.game);
 			   frontend, so adding a host to the repo is the entire update and
 			   nothing has to be re-uploaded to the sites themselves. The list
 			   above is only the seed for a first load or an older install. */
+			/* Bumped whenever the checker changes. The tab prints it under the
+			   list, so it is clear which checker the page is running (a mirror
+			   can serve this page from a CDN that lags behind). */
+			const SITES_BUILD = "check-5";
+
 			const SITES_MANIFEST = "sites.json";
 			/* Where the manifest can be read. The copy beside this page comes
 			   first (full uploads have it), then the repo's own copies, which
@@ -4897,9 +4902,10 @@ const c = window.exploreGameCat(item.game);
 			   can tell the mirror from a block page. "any" is for a single-file
 			   host whose rewrite answers every path with the loader, so there is
 			   no file to verify and only a request that never comes back counts.
-			   Plain host strings, and hosts that announce themselves through
-			   DB.getSites, default to "images"; a single-file mirror opts out
-			   with "any" in sites.json. */
+			   Plain host strings and hosts that announce themselves through
+			   DB.getSites default to "any", so a host that works is never struck
+			   out for having no file to show. sites.json opts a host in with
+			   "images" once it holds probe.png. */
 			function siteHostList(raw) {
 				const list = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.sites) ? raw.sites : []);
 				const out = [];
@@ -4914,9 +4920,9 @@ const c = window.exploreGameCat(item.game);
 						.replace(/\/.*$/, "")
 						.replace(/^www\./, "");
 					if (!host) return;
-					/* Image check unless the entry opts out with "any". */
+					/* Image check only when the entry asks for it. */
 					const probe = entry && typeof entry === "object"
-						&& String(entry.probe || "").toLowerCase() === "any" ? "any" : "images";
+						&& String(entry.probe || "").toLowerCase() === "images" ? "images" : "any";
 					if (seen[host]) {
 						if (probe === "images") seen[host].probe = "images";
 						return;
@@ -4957,11 +4963,15 @@ const c = window.exploreGameCat(item.game);
 			   "any" only asks whether something answered; it is for single-file
 			   hosts that have no file to verify.
 			   Neither opens a tab, frame or navigation, and nothing is executed. */
-			/* The mirror's own files, with the size they decode to (both are
-			   256x256 on every mirror). The size matters: a network that swaps
-			   images for its own "blocked" placeholder can return a picture,
-			   and only the real file comes back at the real size. */
+			/* The mirror's own files, with the size they decode to (all are
+			   256x256). probe.png is the one to put on a single-file host: the
+			   loader hosts answer every path with HTML, so without a real file
+			   on them there is nothing to tell from a block page. The size
+			   matters: a network that swaps images for its own "blocked"
+			   placeholder can return a picture, and only the real file comes
+			   back at the real size. */
 			const PROBE_FILES = [
+				{ name: "probe.png", w: 256, h: 256 },
 				{ name: "favicon.png", w: 256, h: 256 },
 				{ name: "site-logo.png", w: 256, h: 256 }
 			];
@@ -5110,10 +5120,11 @@ const c = window.exploreGameCat(item.game);
 				   a copy opened from disk) is still shown, just at the front. */
 				const hosts = [];
 				const seenHosts = Object.create(null);
-				/* `probe` is "images", "any", or undefined for "use the default",
-				   which is "images": most mirrors serve the repo's own files, and
-				   only a single-file host has to opt out in sites.json. A host
-				   that announces itself through the database gets the default. */
+				/* `probe` is "images" or "any", or undefined for the default.
+				   The default is "any": most mirrors hold only the loader, which
+				   answers every path with HTML, so an image check would strike out
+				   a host that works. Image checking is switched on per host in
+				   sites.json, where a real file on the host makes it fair. */
 				const addHost = (h, probe) => {
 					const host = String(h || "").trim().toLowerCase().replace(/^www\./, "");
 					if (!host) return;
@@ -5121,7 +5132,7 @@ const c = window.exploreGameCat(item.game);
 						if (probe === "images" || probe === "any") seenHosts[host].probe = probe;
 						return;
 					}
-					const item = { host, probe: probe === "any" ? "any" : "images" };
+					const item = { host, probe: probe === "images" ? "images" : "any" };
 					seenHosts[host] = item;
 					hosts.push(item);
 				};
@@ -5154,6 +5165,7 @@ const c = window.exploreGameCat(item.game);
 					}
 					return probeHost(entry.host, entry.probe).then(ok => {
 						entry.state = ok ? "live" : "dead";
+						entry.why = ok ? "answered" : (entry.probe === "images" ? "no image" : "no reply");
 						sitesStatus(entry.row, entry.state, ok ? "" : (entry.probe === "images"
 							? "This network answered with a block page instead of the site"
 							: "Nothing answered from this network"));
@@ -5164,6 +5176,22 @@ const c = window.exploreGameCat(item.game);
 				};
 				await Promise.all(rows.map(probe));
 				sortSitesRows(list, rows);
+
+				/* One line under the list: how many were checked, which ones read
+				   blocked, and which checker did it. */
+				const blockedHosts = rows.filter(entry => entry.state === "dead").map(entry => entry.host);
+				let note = document.getElementById("sites-note");
+				if (!note) {
+					note = document.createElement("p");
+					note.id = "sites-note";
+					note.className = "sites-note";
+					list.parentNode.appendChild(note);
+				}
+				note.textContent = rows.length + " mirrors, " + blockedHosts.length + " blocked"
+					+ (blockedHosts.length ? " (" + blockedHosts.join(", ") + ")" : "")
+					+ " — checker " + SITES_BUILD;
+				window.__sitesReport = rows.map(entry => ({ host: entry.host, probe: entry.probe, state: entry.state, why: entry.why }));
+				console.info("[sites] checker " + SITES_BUILD, window.__sitesReport);
 
 				/* Stay reactive while the tab is open. The timer only does work
 				   when Sites is the active view, and reopening the tab replaces

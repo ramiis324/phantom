@@ -16,6 +16,11 @@ that file fetches the requested page from the frontend repo every time.
 4. Upload **`.htaccess`** (already in this repo). Its *single-file loader* block
    sends every page the host does not hold to `index.html`; real files still
    take precedence, so an existing upload keeps working until it is removed.
+5. Upload **`probe.png`** (4 KB, 256x256, from the repo root) beside
+   `index.html`. It is the only file the Sites tab can use to tell this host
+   from a network block page: the loader answers every path with HTML, and an
+   HTML reply cannot be checked. Without it the tab has nothing to verify and
+   the host reads as blocked.
 
 After that, nothing is uploaded to the hosts again — push to the repo and every
 mirror serves the new code.

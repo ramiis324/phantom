@@ -2781,6 +2781,15 @@ body.theme-day a.lb-row.sites-row:hover { background: #f6f7f9; border-color: #d1
 		}
 		.sites-row.sites-blocked .sites-open { color: #ef4444; }
 .sites-open { font-weight: 700; color: var(--accent, #22c55e); }
+/* Line under the Sites list: count checked, hosts that read blocked, checker build. */
+.sites-note {
+  max-width: 560px;
+  margin: 12px 0 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #6b7280;
+  overflow-wrap: anywhere;
+}
 .lb-row.lb-me .sites-open { color: inherit; opacity: 0.75; }
 
 /* ---------------- Movies search bar ---------------- */
