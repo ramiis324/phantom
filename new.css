@@ -6051,13 +6051,17 @@ body[data-theme][data-theme] .streak-orb { background: var(--t-surface-2); color
    Site cards for the browser tab. Same surface as a leaderboard row; the
    name is set in VT323, the pixel face krillion.io uses. */
 .brw-grid {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  display: grid;
+  grid-template-columns: repeat(2, 280px);
+  justify-content: center;
   gap: 14px;
   width: 100%;
   max-width: 800px;
   padding: 8px 0;
+}
+/* Two 280px cards and their gap need 574px; below that the row is one card. */
+@media (max-width: 639px) {
+  .brw-grid { grid-template-columns: minmax(0, 280px); }
 }
 a.brw-card { text-decoration: none; }
 .brw-card {
@@ -6088,6 +6092,30 @@ body.theme-day .brw-card:hover { background: #f6f7f9; }
   display: block;
   border-radius: 8px;
   image-rendering: pixelated;
+}
+/* Yahoo and Brave have no tile in the repo: Yahoo's mark is its purple
+   square with the wordmark on it, Brave's is the orange crest. Both are drawn
+   at the 32px of the logo images beside them. */
+.brw-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+.brw-mark svg { display: block; width: 32px; height: 32px; }
+.brw-mark-yahoo {
+  box-sizing: border-box;
+  padding-bottom: 2px;
+  border-radius: 8px;
+  background: #6001d2;
+  color: #fff;
+  font-family: "Inter", "Outfit", system-ui, sans-serif;
+  font-weight: 800;
+  font-size: 21px;
+  line-height: 1;
+  letter-spacing: -0.04em;
 }
 .brw-card-noillirk .brw-logo img,
 .brw-card-noillirk .brw-logo svg { flex: none; }

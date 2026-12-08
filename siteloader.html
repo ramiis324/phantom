@@ -758,6 +758,23 @@
                    keeps that address in localStorage, so give it back before
                    it boots and the Proxy can route the fetches. */
                 seed: { "skate3-source-origin": "{origin}" }
+            },
+            /* The two search engines. Each lists only its own domains, so a
+               result click is an unlisted host and the frame is covered - the
+               panel is a search box here, not a browser for the whole web. */
+            yahoo: {
+                name: "Yahoo",
+                url: "https://search.yahoo.com/",
+                /* yahoo.com covers search, consent and the sign-in hop;
+                   yimg.com serves the page's css, script and sprites. */
+                hosts: ["yahoo.com", "yimg.com"]
+            },
+            brave: {
+                name: "Brave",
+                url: "https://search.brave.com/",
+                /* search.brave.com, its suggestions and the image proxy are
+                   all under the one domain. */
+                hosts: ["brave.com"]
             }
         };
         /* Scramjet keeps its worker paths under the page's own folder, so the
