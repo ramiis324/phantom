@@ -35,8 +35,8 @@
 			} catch (e) {}
 		</script>
 		<link rel="stylesheet" href="style.css?v=5" />
-		<link rel="stylesheet" href="messenger.css?v=3" />
-		<link rel="stylesheet" href="new.css?v=192" />
+		<link rel="stylesheet" href="messenger.css?v=4" />
+		<link rel="stylesheet" href="new.css?v=193" />
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet" />
@@ -1270,10 +1270,10 @@
 		<script src="https://unpkg.com/lucide@latest"></script>
 		<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 		<script src="supabase-config.js?v=3"></script>
-			<script src="db.js?v=68"></script>
+			<script src="db.js?v=69"></script>
 			<script src="streak.js?v=2"></script>
 			<script src="online.js?v=4"></script>
-		<script src="messenger.js?v=6"></script>
+		<script src="messenger.js?v=7"></script>
 		<script>
 			/* --- Daily streak card --- Send a message, join a call or play a
 			   minute of a game to count the day. */
@@ -4920,28 +4920,66 @@ const c = window.exploreGameCat(item.game);
 			}
 
 			/* Paint the result of a probe onto its row, so each mirror reports
-			   its own state instead of the list claiming they are all up. */
+			   its own state instead of the list claiming they are all up. A
+			   mirror that did not answer is blocked from this network: its name
+			   is struck through and its link is taken away, so it cannot be
+			   opened (following it would only fail or hit the block page). */
 			function sitesStatus(row, state) {
 				const tag = row.querySelector(".sites-open");
-				if (tag) tag.textContent = state === "live" ? "Open" : state === "dead" ? "Offline" : "You're here";
+				if (tag) tag.textContent = state === "live" ? "Open" : state === "dead" ? "Blocked" : "You're here";
 				row.classList.toggle("sites-offline", state === "dead");
+				row.classList.toggle("sites-blocked", state === "dead");
+				if (row.tagName !== "A") return;
+				const host = row.dataset.host || "";
+				if (state === "live") {
+					row.href = row.dataset.href || "";
+					row.removeAttribute("aria-disabled");
+					row.removeAttribute("tabindex");
+					row.setAttribute("aria-label", "Open " + host);
+					row.title = "Open " + host;
+				} else {
+					/* An <a> without href is not a link, so it is neither
+					   clickable nor keyboard-focusable. */
+					row.removeAttribute("href");
+					row.setAttribute("aria-disabled", "true");
+					row.setAttribute("tabindex", "-1");
+					row.setAttribute("aria-label", host + " (blocked on this network)");
+					row.title = "Blocked on this network";
+				}
 			}
 
 			function sitesRow(host, isHere, handoff) {
 				/* The site you're on isn't a link to itself. */
 				const el = document.createElement(isHere ? "div" : "a");
 				el.className = "lb-row sites-row" + (isHere ? " lb-me" : "");
+				el.dataset.host = host;
 				if (!isHere) {
 					/* Carrying the session in the fragment is what makes the next
-					   mirror open already signed in (db.js adopts it on load). */
-					el.href = "https://" + host + (handoff ? "#phantom-sso=" + handoff : "");
-					el.setAttribute("aria-label", "Open " + host);
+					   mirror open already signed in (db.js adopts it on load).
+					   It is parked in data-href until the probe answers, so a
+					   blocked mirror is never a live link while it is checked. */
+					el.dataset.href = "https://" + host + (handoff ? "#phantom-sso=" + handoff : "");
+					el.setAttribute("aria-disabled", "true");
+					el.setAttribute("tabindex", "-1");
+					el.setAttribute("aria-label", host);
 				}
 				el.innerHTML = `
 					<span class="lb-medal"><i data-lucide="globe"></i></span>
 					<span class="lb-name">${host.replace(/[<>&"]/g, "")}${isHere ? " (you)" : ""}</span>
 					<span class="lb-time sites-open">${isHere ? "You're here" : "Checking..."}</span>`;
 				return el;
+			}
+
+			/* Reachable mirrors first, blocked ones last, still-checking in
+			   between. sort() is stable, so the current host stays first in its
+			   group and the manifest order is kept inside each group. */
+			function sitesRank(state) {
+				return state === "live" || state === "here" ? 0 : state === "dead" ? 2 : 1;
+			}
+			function sortSitesRows(list, rows) {
+				rows.slice()
+					.sort((a, b) => sitesRank(a.state) - sitesRank(b.state))
+					.forEach(entry => list.appendChild(entry.row));
 			}
 
 			window.buildSitesView = async function buildSitesView() {
@@ -4959,33 +4997,42 @@ const c = window.exploreGameCat(item.game);
 				if (window.DB && DB.getSites) {
 					try { (await DB.getSites()).forEach(addHost); } catch (e) {}
 				}
-				let handoff = null;
+								let handoff = null;
 				try { handoff = (window.DB && DB.handoffPayload) ? await DB.handoffPayload() : null; } catch (e) {}
 				list.innerHTML = "";
 				const rows = hosts.map(host => {
 					const row = sitesRow(host, host === here, handoff);
 					list.appendChild(row);
-					return { host, row };
+					return { host, row, state: host === here ? "here" : "unknown" };
 				});
 				if (window.lucide) lucide.createIcons();
 
 				/* Every mirror is probed on its own and its row updates the moment
-			   the answer lands, so the page describes the network rather than
-			   repeating a hardcoded claim about it. */
+				   the answer lands, so the page describes the network rather than
+				   repeating a hardcoded claim about it. The probe is a background
+				   request, never a visit: no tab, frame or navigation is opened. */
 				const probe = entry => {
-					if (entry.host === here) { sitesStatus(entry.row, "here"); return Promise.resolve(); }
-					return probeHost(entry.host).then(ok => sitesStatus(entry.row, ok ? "live" : "dead"));
+					if (entry.host === here) {
+						entry.state = "here";
+						sitesStatus(entry.row, "here");
+						return Promise.resolve();
+					}
+					return probeHost(entry.host).then(ok => {
+						entry.state = ok ? "live" : "dead";
+						sitesStatus(entry.row, entry.state);
+					});
 				};
 				await Promise.all(rows.map(probe));
+				sortSitesRows(list, rows);
 
 				/* Stay reactive while the tab is open. The timer only does work
-			   when Sites is the active view, and reopening the tab replaces
-			   it, so repeated visits cannot stack probes. */
+				   when Sites is the active view, and reopening the tab replaces
+				   it, so repeated visits cannot stack probes. */
 				if (window.__sitesProbeTimer) clearInterval(window.__sitesProbeTimer);
 				window.__sitesProbeTimer = setInterval(() => {
 					const view = document.getElementById("sites-view");
 					if (!view || !view.classList.contains("active")) return;
-					rows.forEach(probe);
+					Promise.all(rows.map(probe)).then(() => sortSitesRows(list, rows));
 				}, 60000);
 			};
 			})();

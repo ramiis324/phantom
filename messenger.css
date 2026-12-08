@@ -615,6 +615,13 @@
   overflow-y: auto;
   padding: 20px 24px 12px;
   scroll-behavior: smooth;
+  overflow-anchor: none; /* prepending older pages must not fight scroll anchoring */
+}
+.chat-older-hint {
+  text-align: center;
+  color: #777;
+  font-size: 12px;
+  padding: 2px 0 12px;
 }
 
 .chat-empty {

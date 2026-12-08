@@ -2768,6 +2768,18 @@ body.theme-day a.lb-row.sites-row:hover { background: #f6f7f9; border-color: #d1
 		   be temporarily blocked) but reads as offline instead of "Open". */
 		.sites-row.sites-offline { opacity: 0.55; }
 		.sites-row.sites-offline .sites-open { color: #9ca3af; }
+		/* A mirror this network blocks: the name is struck through and the row
+		   is not clickable at all (the code also removes its href). */
+		.sites-row.sites-blocked {
+			opacity: 0.5;
+			pointer-events: none;
+			cursor: default;
+		}
+		.sites-row.sites-blocked .lb-name {
+			text-decoration: line-through;
+			text-decoration-thickness: 2px;
+		}
+		.sites-row.sites-blocked .sites-open { color: #ef4444; }
 .sites-open { font-weight: 700; color: var(--accent, #22c55e); }
 .lb-row.lb-me .sites-open { color: inherit; opacity: 0.75; }
 

@@ -1555,6 +1555,10 @@
       type: r.type || "text",
       meta: r.meta || null,
       ts: r.created_at ? Date.parse(r.created_at) : Date.now(),
+      /* Raw timestamp: the exact cursor used to page further back in
+         history. ts loses sub-millisecond precision, which would let it
+         skip messages that share a millisecond. */
+      at: r.created_at || null,
     };
   }
   function groupFromRow(c, members) {
@@ -1712,20 +1716,15 @@
       .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
   }
 
+  /* Conversation metadata only. History is fetched a page at a time through
+     getMessagePage, so opening a chat no longer pulls 500 rows up front. */
   async function getConversationRemote(convId) {
     const dbCid = dbConvId(convId);
     const { data: conv, error } = await sb.from("conversations").select("*").eq("id", dbCid).maybeSingle();
     if (error || !conv) return null;
-    const { data: msgs } = await sb
-      .from("messages")
-      .select("*")
-      .eq("conversation_id", dbCid)
-      .order("created_at", { ascending: true })
-      .limit(500);
-    const msgsArr = (msgs || []).map(msgRowToMsg);
     if (conv.type === "group") {
       const members = await membersOfRemote(dbCid);
-      return { id: convId, type: "group", group: groupFromRow(conv, members), msgs: msgsArr };
+      return { id: convId, type: "group", group: groupFromRow(conv, members) };
     }
     const meId = myId();
     const { data: mems } = await sb
@@ -1733,7 +1732,7 @@
       .select(`user_id, profiles(${PROFILE_SELECT})`)
       .eq("conversation_id", dbCid);
     const other = (mems || []).find((r) => r.user_id !== meId && r.profiles);
-    return { id: convId, type: "dm", other: other ? rowToProfile(other.profiles) : null, msgs: msgsArr };
+    return { id: convId, type: "dm", other: other ? rowToProfile(other.profiles) : null };
   }
 
   async function getMessagesRemote(convId) {
@@ -1745,6 +1744,37 @@
       .order("created_at", { ascending: true })
       .limit(500);
     return (data || []).map(msgRowToMsg);
+  }
+
+  /* The default history window. Older pages are only requested when the
+     reader scrolls to the top of the chat. */
+  const MESSAGE_PAGE_SIZE = 50;
+
+  function pageSizeOf(limit) {
+    const n = Number(limit) || MESSAGE_PAGE_SIZE;
+    return Math.max(1, Math.min(200, Math.floor(n)));
+  }
+
+  /* One page of one conversation, oldest-first. Pass the oldest message
+     already on screen as `before` for the page before it; omit it for the
+     newest page. `hasMore` says whether anything older remains. */
+  async function getMessagePageRemote(convId, before, limit) {
+    const size = pageSizeOf(limit);
+    let q = sb
+      .from("messages")
+      .select("*")
+      .eq("conversation_id", dbConvId(convId))
+      .order("created_at", { ascending: false })
+      .limit(size + 1);
+    const cursor = before ? before.at || (before.ts ? new Date(before.ts).toISOString() : null) : null;
+    if (cursor) q = q.lt("created_at", cursor);
+    const { data, error } = await q;
+    if (error) {
+      console.warn("[db] getMessagePage", error);
+      return { msgs: [], hasMore: false };
+    }
+    const rows = data || [];
+    return { msgs: rows.slice(0, size).reverse().map(msgRowToMsg), hasMore: rows.length > size };
   }
 
   async function sendMessageRemote(convId, text, msgId, extra) {
@@ -2073,6 +2103,17 @@
     const d = local.data;
     if (convId === convIdFor(JERRY_ID)) return d.jerryMsgs || [];
     return d.msgs[convId] || [];
+  }
+  async function localGetMessagePage(convId, before, limit) {
+    const d = local.data;
+    const all = (convId === convIdFor(JERRY_ID) ? d.jerryMsgs : (d.msgs || {})[convId]) || [];
+    const size = pageSizeOf(limit);
+    const sorted = all.slice().sort((a, b) => a.ts - b.ts);
+    const older = before ? sorted.filter((m) => m.ts < before.ts) : sorted;
+    return {
+      msgs: older.slice(Math.max(0, older.length - size)),
+      hasMore: older.length > size,
+    };
   }
   /* Editing marks the row in meta rather than needing a new column, so the
      "edited" label works on the existing schema. */
@@ -2535,6 +2576,10 @@
     async getMessages(convId) {
       return MODE === "supabase" ? getMessagesRemote(convId) : localGetMessages(convId);
     },
+    async getMessagePage(convId, before, limit) {
+      return MODE === "supabase" ? getMessagePageRemote(convId, before, limit) : localGetMessagePage(convId, before, limit);
+    },
+    MESSAGE_PAGE_SIZE,
     async sendMessage(convId, text, msgId, extra) {
       const sent = MODE === "supabase"
         ? await sendMessageRemote(convId, text, msgId, extra)

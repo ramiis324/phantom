@@ -70,6 +70,24 @@
   let obUsername = "";
   let typingTimer = null;
 
+  /* Message history is paged: only the newest CHAT_PAGE_SIZE messages load
+     with a conversation, and older pages are fetched when the reader scrolls
+     to the top. chatWindow keeps what is currently rendered. */
+  const CHAT_PAGE_SIZE = 50;
+  const OLDER_SCROLL_MS = 400; // how long a failed older page waits before scroll can retry
+  let chatWindow = { convId: null, msgs: [], hasMore: false, olderLoaded: false, loadingOlder: false, retryAt: 0 };
+
+  function resetChatWindow(convId) {
+    chatWindow = { convId, msgs: [], hasMore: false, olderLoaded: false, loadingOlder: false, retryAt: 0 };
+  }
+
+  function mergeIntoWindow(incoming) {
+    const byId = new Map();
+    for (const m of chatWindow.msgs) byId.set(m.id, m);
+    for (const m of incoming) byId.set(m.id, m);
+    chatWindow.msgs = [...byId.values()].sort((a, b) => a.ts - b.ts);
+  }
+
   let picker = {
     icon: "cat",
     color: PALETTE[4],
@@ -429,15 +447,15 @@
    * ------------------------------------------------------------------ */
   async function renderChat() {
     const chat = $("#chat");
+    const convId = activeConv;
     let title = "";
     let sub = "";
     let gcolor = "";
-    let convMsgs = null;
 
-    if (activeConv) {
-      const conv = await DB.getConversation(activeConv);
+    if (convId) {
+      const conv = await DB.getConversation(convId);
+      if (activeConv !== convId) return; // a newer render took over
       if (conv) {
-        convMsgs = conv.msgs;
         if (conv.type === "dm" && conv.other) {
           title = `${conv.other.username}`;
           sub = conv.other.bot ? "News bot" : "Direct message";
@@ -463,14 +481,89 @@
       ${settingsOpen ? await settingsSheetHtml() : ""}
       ${profileSettingsOpen ? profileSettingsSheetHtml() : ""}
     `;
-    if (activeConv) {
-      const msgs = convMsgs !== null ? convMsgs : await DB.getMessages(activeConv);
-      renderMessages(mergeMsgs(activeConv, msgs));
+    const scroller = $("#chat-scroll");
+    if (scroller) scroller.addEventListener("scroll", onChatScroll, { passive: true });
+
+    if (convId) {
+      if (chatWindow.convId !== convId) resetChatWindow(convId);
+      let page = null;
+      try {
+        page = await DB.getMessagePage(convId, null, CHAT_PAGE_SIZE);
+      } catch (e) {
+        console.warn("[messenger] history load failed", e);
+      }
+      if (activeConv !== convId) return;
+      if (page) {
+        mergeIntoWindow(page.msgs);
+        /* Only the newest page decides hasMore until older pages have been
+           requested; once they have, later refreshes must not re-open the
+           door below history that has already been read. */
+        if (!chatWindow.olderLoaded) chatWindow.hasMore = page.hasMore;
+      }
+      renderMessages(mergeMsgs(convId, chatWindow.msgs));
     } else {
       paintIcons();
     }
     const input = $("#composer-input");
     if (input) input.focus();
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Older-history paging
+   * ------------------------------------------------------------------ */
+  function onChatScroll() {
+    const scroll = $("#chat-scroll");
+    if (!scroll || !activeConv) return;
+    if (scroll.scrollTop > 120) return;
+    loadOlderMessages();
+  }
+
+  async function loadOlderMessages() {
+    if (!activeConv || chatWindow.loadingOlder || !chatWindow.hasMore) return;
+    if (Date.now() < chatWindow.retryAt) return;
+    const oldest = chatWindow.msgs[0];
+    if (!oldest) {
+      chatWindow.hasMore = false;
+      return;
+    }
+    const convId = activeConv;
+    const scroll = $("#chat-scroll");
+    const prevHeight = scroll ? scroll.scrollHeight : 0;
+    const prevTop = scroll ? scroll.scrollTop : 0;
+    chatWindow.loadingOlder = true;
+
+    const hint = document.createElement("div");
+    hint.className = "chat-older-hint";
+    hint.textContent = "Loading older messages…";
+    if (scroll) scroll.prepend(hint);
+
+    let page = null;
+    try {
+      page = await DB.getMessagePage(convId, oldest, CHAT_PAGE_SIZE);
+    } catch (e) {
+      console.warn("[messenger] older history failed", e);
+    }
+    chatWindow.loadingOlder = false;
+    if (hint.parentNode) hint.remove();
+    if (activeConv !== convId) return;
+    if (!page) {
+      chatWindow.retryAt = Date.now() + OLDER_SCROLL_MS;
+      return;
+    }
+
+    const before = chatWindow.msgs.length;
+    mergeIntoWindow(page.msgs);
+    const added = chatWindow.msgs.length - before;
+    chatWindow.olderLoaded = true;
+    /* A page that adds nothing means the bottom of history is reached, even
+       if the backend thought there was another row. */
+    chatWindow.hasMore = page.hasMore && added > 0;
+    renderMessages(mergeMsgs(convId, chatWindow.msgs), { keepScroll: { height: prevHeight, top: prevTop } });
+
+    /* A short chat still under one viewport can sit at scrollTop 0 with more
+       history to read and no scrollbar to drag, so keep filling. */
+    const s2 = $("#chat-scroll");
+    if (s2 && chatWindow.hasMore && s2.scrollHeight <= s2.clientHeight) loadOlderMessages();
   }
 
   function emptyChatHtml() {
@@ -492,10 +585,20 @@
       </div>`;
   }
 
-  function renderMessages(msgs) {
+  /* Scroll corrections must not animate: smooth scrolling would visibly
+     slide the chat after older messages are prepended. */
+  function setScrollTop(scroll, top) {
+    const behavior = scroll.style.scrollBehavior;
+    scroll.style.scrollBehavior = "auto";
+    scroll.scrollTop = top;
+    scroll.style.scrollBehavior = behavior;
+  }
+
+  function renderMessages(msgs, opts) {
     const scroll = $("#chat-scroll");
     if (!scroll) return;
     const wasPinned = scroll.scrollHeight - scroll.scrollTop - scroll.clientHeight < 90;
+    const prevTop = scroll.scrollTop;
 
     let html = "";
     let prevTs = null;
@@ -540,8 +643,19 @@
     scroll.innerHTML = html || `<div class="empty-hint">No messages yet. Say hi!</div>`;
     paintIcons();
 
+    if (opts && opts.keepScroll) {
+      /* Older messages were prepended above the reader: hold their place by
+         the height that was added rather than by the old scrollTop. */
+      setScrollTop(scroll, scroll.scrollHeight - opts.keepScroll.height + opts.keepScroll.top);
+      return;
+    }
+
     if (wasPinned || typingTimer) {
       scroll.scrollTop = scroll.scrollHeight;
+    } else {
+      /* Reading back through history while a message lands: stay put rather
+         than snapping to the top of a freshly rebuilt list. */
+      setScrollTop(scroll, prevTop);
     }
   }
 
@@ -794,8 +908,17 @@
     if (!activeConv) return;
     const scroll = $("#chat-scroll");
     const pinned = scroll ? scroll.scrollHeight - scroll.scrollTop - scroll.clientHeight < 90 : true;
-    const msgs = mergeMsgs(activeConv, await DB.getMessages(activeConv));
-    renderMessages(msgs);
+    const convId = activeConv;
+    if (chatWindow.convId !== convId) resetChatWindow(convId);
+    try {
+      const page = await DB.getMessagePage(convId, null, CHAT_PAGE_SIZE);
+      if (activeConv !== convId) return;
+      mergeIntoWindow(page.msgs);
+      if (!chatWindow.olderLoaded) chatWindow.hasMore = page.hasMore;
+    } catch (e) {
+      console.warn("[messenger] history refresh failed", e);
+    }
+    renderMessages(mergeMsgs(convId, chatWindow.msgs));
     const s2 = $("#chat-scroll");
     if (s2 && pinned) s2.scrollTop = s2.scrollHeight;
   }
