@@ -1,9 +1,9 @@
 {
-	"comment": "Every mirror of this frontend. Add or remove a host here and the Sites tab picks it up on its next open - no page code needs editing or re-uploading. Entries may be plain hostnames or { host, name } objects.",
+	"comment": "Every mirror of this frontend. Add or remove a host here and the Sites tab picks it up on its next open - no page code needs editing or re-uploading. Entries may be plain hostnames or { host, name, probe } objects. probe: \"images\" checks the mirror by loading its own favicon.png / site-logo.png - a blocked network answers with its block page (HTML), which cannot decode as an image, so a blocked mirror is told apart from a working one. Leave probe off (or \"any\") for a single-file host that answers every path with the loader, since it serves no file to check.",
 	"sites": [
-		"phantom.gt.tc",
-		"phantom.fwh.is",
-		"phantom.66ghz.com",
-		"phantom.nfy.fyi"
+		{ "host": "phantom.gt.tc", "probe": "any" },
+		{ "host": "phantom.fwh.is", "probe": "images" },
+		{ "host": "phantom.66ghz.com", "probe": "images" },
+		{ "host": "phantom.nfy.fyi", "probe": "images" }
 	]
 }

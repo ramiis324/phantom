@@ -4871,9 +4871,18 @@ const c = window.exploreGameCat(item.game);
 			   above is only the seed for a first load or an older install. */
 			const SITES_MANIFEST = "sites.json";
 
+			/* Each mirror is a host plus how to check it. "images" loads the
+			   host's own favicon.png / site-logo.png, which is the only test that
+			   can tell the mirror from a block page. "any" is for a single-file
+			   host whose rewrite answers every path with the loader, so there is
+			   no file to verify and only a request that never comes back counts.
+			   Plain host strings, and hosts that announce themselves through
+			   DB.getSites, default to "any" so a working single-file mirror is
+			   never struck out just for not serving a picture. */
 			function siteHostList(raw) {
 				const list = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.sites) ? raw.sites : []);
 				const out = [];
+				const seen = Object.create(null);
 				list.forEach(entry => {
 					const value = typeof entry === "string"
 						? entry
@@ -4883,7 +4892,16 @@ const c = window.exploreGameCat(item.game);
 						.replace(/^https?:\/\//, "")
 						.replace(/\/.*$/, "")
 						.replace(/^www\./, "");
-					if (host && out.indexOf(host) === -1) out.push(host);
+					if (!host) return;
+					const probe = entry && typeof entry === "object"
+						&& String(entry.probe || "").toLowerCase() === "images" ? "images" : "any";
+					if (seen[host]) {
+						if (probe === "images") seen[host].probe = "images";
+						return;
+					}
+					const item = { host, probe };
+					seen[host] = item;
+					out.push(item);
 				});
 				return out;
 			}
@@ -4896,19 +4914,33 @@ const c = window.exploreGameCat(item.game);
 				} catch (e) { return []; }
 			}
 
-			/* Reachability, not content: a no-cors request only has to come back
-			   at all, so a mirror that is down, blocked or unreachable rejects
-			   and one that answers (even 404) counts as up. Bounded, so a dead
-			   host cannot stall the rest of the list. */
-			function probeHost(host) {
+			/* Checking a mirror, without ever visiting it. Two ways:
+			   "images" loads the host's own favicon.png / site-logo.png. Asking
+			   for a page (or any no-cors fetch) is not enough, because a network
+			   that blocks a mirror answers with its own block page — HTML — and
+			   an opaque response counts that reply as "up", which is why blocked
+			   mirrors looked live while taking longer to answer. An HTML body
+			   cannot decode as an image, so an image the mirror itself ships
+			   tells a real mirror from an interception.
+			   "any" only asks whether something answered; it is for single-file
+			   hosts that have no file to verify.
+			   Neither opens a tab, frame or navigation, and nothing is executed. */
+			const PROBE_FILES = ["favicon.png", "site-logo.png"];
+			const PROBE_MS = 5000;
+
+			/* Reachability only: did anything answer at all? Kept for single-file
+			   hosts, where every path (images included) is answered by the loader
+			   and there is nothing to verify the reply against. */
+			function probeReachable(host) {
 				return new Promise(resolve => {
 					let done = false;
-					const timeout = setTimeout(() => finish(false), 6000);
 					const ctl = typeof AbortController === "function" ? new AbortController() : null;
+					const timer = setTimeout(() => finish(false), PROBE_MS + 1000);
 					function finish(ok) {
 						if (done) return;
 						done = true;
-						clearTimeout(timeout);
+						clearTimeout(timer);
+						if (ctl) { try { ctl.abort(); } catch (e) {} }
 						resolve(ok);
 					}
 					fetch("https://" + host + "/version.json?probe=" + Date.now(), {
@@ -4917,6 +4949,55 @@ const c = window.exploreGameCat(item.game);
 						signal: ctl ? ctl.signal : undefined
 					}).then(() => finish(true)).catch(() => finish(false));
 				});
+			}
+
+			function probeFile(host, file) {
+				return new Promise(resolve => {
+					let done = false;
+					const img = new Image();
+					function finish(ok) {
+						if (done) return;
+						done = true;
+						clearTimeout(timer);
+						img.onload = img.onerror = null;
+						resolve(ok);
+					}
+					const timer = setTimeout(() => finish(false), PROBE_MS);
+					img.onload = () => finish(true);
+					img.onerror = () => finish(false);
+					/* Cache-busted: a remembered copy would answer even if the
+					   mirror is blocked right now. */
+					img.src = "https://" + host + "/" + file + "?probe=" + Date.now();
+				});
+			}
+
+			/* Two files, raced: the first image that decodes means the mirror is
+			   real, and only when every file fails is it blocked. Racing answers
+			   at the speed of the fastest real response and stops one missing
+			   file from condemning a working mirror. */
+			function probeImages(host) {
+				return new Promise(resolve => {
+					let pending = PROBE_FILES.length;
+					let settled = false;
+					PROBE_FILES.forEach(file => {
+						probeFile(host, file).then(ok => {
+							if (settled) return;
+							if (ok) {
+								settled = true;
+								resolve(true);
+								return;
+							}
+							if (--pending === 0) {
+								settled = true;
+								resolve(false);
+							}
+						});
+					});
+				});
+			}
+
+			function probeHost(host, mode) {
+				return mode === "images" ? probeImages(host) : probeReachable(host);
 			}
 
 			/* Paint the result of a probe onto its row, so each mirror reports
@@ -4989,21 +5070,32 @@ const c = window.exploreGameCat(item.game);
 				/* Current host first; one that isn't in the known list (localhost,
 				   a copy opened from disk) is still shown, just at the front. */
 				const hosts = [];
-				const addHost = h => { if (h && hosts.indexOf(h) === -1) hosts.push(h); };
+				const seenHosts = Object.create(null);
+				const addHost = (h, probe) => {
+					const host = String(h || "").trim().toLowerCase().replace(/^www\./, "");
+					if (!host) return;
+					if (seenHosts[host]) {
+						if (probe === "images") seenHosts[host].probe = "images";
+						return;
+					}
+					const item = { host, probe: probe === "images" ? "images" : "any" };
+					seenHosts[host] = item;
+					hosts.push(item);
+				};
 				addHost(here);
-				(await fetchSiteManifest()).forEach(addHost);
-				PHANTOM_SITES.forEach(addHost);
+				(await fetchSiteManifest()).forEach(entry => addHost(entry.host, entry.probe));
+				PHANTOM_SITES.forEach(h => addHost(h));
 				/* hosts that announced themselves (registerThisSite) */
 				if (window.DB && DB.getSites) {
-					try { (await DB.getSites()).forEach(addHost); } catch (e) {}
+					try { (await DB.getSites()).forEach(h => addHost(h)); } catch (e) {}
 				}
-								let handoff = null;
+				let handoff = null;
 				try { handoff = (window.DB && DB.handoffPayload) ? await DB.handoffPayload() : null; } catch (e) {}
 				list.innerHTML = "";
-				const rows = hosts.map(host => {
-					const row = sitesRow(host, host === here, handoff);
+				const rows = hosts.map(item => {
+					const row = sitesRow(item.host, item.host === here, handoff);
 					list.appendChild(row);
-					return { host, row, state: host === here ? "here" : "unknown" };
+					return { host: item.host, probe: item.probe, row, state: item.host === here ? "here" : "unknown" };
 				});
 				if (window.lucide) lucide.createIcons();
 
@@ -5017,9 +5109,12 @@ const c = window.exploreGameCat(item.game);
 						sitesStatus(entry.row, "here");
 						return Promise.resolve();
 					}
-					return probeHost(entry.host).then(ok => {
+					return probeHost(entry.host, entry.probe).then(ok => {
 						entry.state = ok ? "live" : "dead";
 						sitesStatus(entry.row, entry.state);
+						/* Re-sort as each answer lands, so a blocked mirror drops to
+						   the bottom instead of waiting for the slowest probe. */
+						sortSitesRows(list, rows);
 					});
 				};
 				await Promise.all(rows.map(probe));
