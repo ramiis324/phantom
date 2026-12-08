@@ -582,6 +582,24 @@
 
 
 	<script>
+		/* The file starts downloading on its own; the page follows it down to the
+		   steps, so the next thing to read is how to run it. */
+		(function () {
+			"use strict";
+			var button = document.querySelector(".dl-btn");
+			var steps = document.getElementById("how-to-use");
+			if (!button || !steps) return;
+			button.addEventListener("click", function () {
+				var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+				/* A beat, so the download is already on its way. */
+				setTimeout(function () {
+					steps.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+				}, 60);
+			});
+		})();
+	</script>
+
+	<script>
 		/* ============================================================
 		   Grainient surfaces.
 		   The same dependency-free WebGL2 shader login.html uses, driven two
