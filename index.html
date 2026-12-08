@@ -4883,7 +4883,7 @@ const c = window.exploreGameCat(item.game);
 			/* Bumped whenever the checker changes. The tab prints it under the
 			   list, so it is clear which checker the page is running (a mirror
 			   can serve this page from a CDN that lags behind). */
-			const SITES_BUILD = "check-8";
+			const SITES_BUILD = "check-9";
 
 			/* Hosts kept out of the list on purpose, even when sites.json or the
 			   database still names them. */
@@ -4986,7 +4986,11 @@ const c = window.exploreGameCat(item.game);
 				{ name: "favicon.png", w: 256, h: 256 },
 				{ name: "site-logo.png", w: 256, h: 256 }
 			];
+			/* A real file may be slow, so the image check keeps a long window. The
+			   reply check is short: a block page never finishes loading, so a
+			   mirror that has not answered within about a second is blocked. */
 			const PROBE_MS = 5000;
+			const REACH_MS = 1200;
 
 			/* Reachability only: did anything answer at all? Kept for single-file
 			   hosts, where every path (images included) is answered by the loader
@@ -4995,7 +4999,7 @@ const c = window.exploreGameCat(item.game);
 				return new Promise(resolve => {
 					let done = false;
 					const ctl = typeof AbortController === "function" ? new AbortController() : null;
-					const timer = setTimeout(() => finish(false), PROBE_MS + 1000);
+					const timer = setTimeout(() => finish(false), REACH_MS + 300);
 					function finish(ok) {
 						if (done) return;
 						done = true;
@@ -5003,11 +5007,12 @@ const c = window.exploreGameCat(item.game);
 						if (ctl) { try { ctl.abort(); } catch (e) {} }
 						resolve(ok);
 					}
+					const abortTimer = setTimeout(() => { if (ctl) { try { ctl.abort(); } catch (e) {} } }, REACH_MS);
 					fetch("https://" + host + "/version.json?probe=" + Date.now(), {
 						mode: "no-cors",
 						cache: "no-store",
 						signal: ctl ? ctl.signal : undefined
-					}).then(() => finish(true)).catch(() => finish(false));
+					}).finally(() => clearTimeout(abortTimer)).then(() => finish(true)).catch(() => finish(false));
 				});
 			}
 
