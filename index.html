@@ -36,7 +36,7 @@
 		</script>
 		<link rel="stylesheet" href="style.css?v=5" />
 		<link rel="stylesheet" href="messenger.css?v=3" />
-		<link rel="stylesheet" href="new.css?v=191" />
+		<link rel="stylesheet" href="new.css?v=192" />
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet" />
@@ -1588,6 +1588,8 @@ window.escHtml = function escHtml(s) {
 					   online pill (Explore only) are page effects. */
 					body.classList.toggle("explore-fade-on", key === "explore" || key === "leaderboard");
 					body.classList.toggle("online-on", key === "explore");
+					/* The download card belongs to Explore (the home tab) only. */
+					body.classList.toggle("dl-ad-off", key !== "explore");
 					buildView(key);
 					setDockActive(key);
 				}

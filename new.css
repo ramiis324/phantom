@@ -7708,6 +7708,10 @@ body.theme-day .msg-profile-btn.ghost:hover { background: #e5e7eb; color: #11182
 /* Served from phantom.html itself, the offer to download is noise. */
 html.phantom-download .dl-ad { display: none; }
 
+/* Explore is the home tab and the only place the offer belongs; on every
+   other tab the card would sit over content it has nothing to do with. */
+body.dl-ad-off .dl-ad { display: none; }
+
 /* Night + preset themes: the same surface the dock uses there. */
 
 body.theme-night .dl-ad {
