@@ -4898,8 +4898,8 @@ const c = window.exploreGameCat(item.game);
 			   host whose rewrite answers every path with the loader, so there is
 			   no file to verify and only a request that never comes back counts.
 			   Plain host strings, and hosts that announce themselves through
-			   DB.getSites, default to "any" so a working single-file mirror is
-			   never struck out just for not serving a picture. */
+			   DB.getSites, default to "images"; a single-file mirror opts out
+			   with "any" in sites.json. */
 			function siteHostList(raw) {
 				const list = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.sites) ? raw.sites : []);
 				const out = [];
@@ -4914,8 +4914,9 @@ const c = window.exploreGameCat(item.game);
 						.replace(/\/.*$/, "")
 						.replace(/^www\./, "");
 					if (!host) return;
+					/* Image check unless the entry opts out with "any". */
 					const probe = entry && typeof entry === "object"
-						&& String(entry.probe || "").toLowerCase() === "images" ? "images" : "any";
+						&& String(entry.probe || "").toLowerCase() === "any" ? "any" : "images";
 					if (seen[host]) {
 						if (probe === "images") seen[host].probe = "images";
 						return;
@@ -5109,14 +5110,18 @@ const c = window.exploreGameCat(item.game);
 				   a copy opened from disk) is still shown, just at the front. */
 				const hosts = [];
 				const seenHosts = Object.create(null);
+				/* `probe` is "images", "any", or undefined for "use the default",
+				   which is "images": most mirrors serve the repo's own files, and
+				   only a single-file host has to opt out in sites.json. A host
+				   that announces itself through the database gets the default. */
 				const addHost = (h, probe) => {
 					const host = String(h || "").trim().toLowerCase().replace(/^www\./, "");
 					if (!host) return;
 					if (seenHosts[host]) {
-						if (probe === "images") seenHosts[host].probe = "images";
+						if (probe === "images" || probe === "any") seenHosts[host].probe = probe;
 						return;
 					}
-					const item = { host, probe: probe === "images" ? "images" : "any" };
+					const item = { host, probe: probe === "any" ? "any" : "images" };
 					seenHosts[host] = item;
 					hosts.push(item);
 				};
