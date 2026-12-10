@@ -1,0 +1,18 @@
+User-agent: *
+Allow: /
+Disallow: /apps/
+Disallow: /lab/
+Disallow: /mirror/
+Disallow: /player.html
+Disallow: /flash.html
+Disallow: /siteloader.html
+Disallow: /sitehost.html
+Disallow: /loader.html
+Disallow: /blank.html
+Disallow: /test.html
+Disallow: /movie.html
+Disallow: /defense.html
+Disallow: /phantom.html
+Disallow: /login.html
+
+Sitemap: https://phant.work/sitemap.xml

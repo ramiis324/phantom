@@ -364,6 +364,27 @@ body.dock-right .dock-btn:focus-visible::before {
 .acct-wrap {
   position: relative;
 }
+/* Manual AdSense unit above the account card. It is positioned against
+   .acct-bar, so it adds no gap of its own: the 10px matches the dock's
+   own gap. Hidden until index.html fills in the ad slot id. */
+.acct-ad {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 10px);
+  width: 300px;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 16px;
+  box-shadow: 0 12px 26px -16px rgba(15, 23, 42, 0.3);
+}
+.acct-ad ins { display: block; }
+/* On a phone the floating card would sit over the page, so keep the
+   small screens clear of it until there is room. */
+@media (max-width: 760px) {
+  .acct-ad { display: none; }
+}
 /* Invisible bridge across the gap between card and dropdown so the
    hover never drops while the pointer travels between them. */
 .account-card {
