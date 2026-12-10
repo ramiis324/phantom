@@ -419,7 +419,13 @@
                            really up so it can drop its own opening note. */
                         if (window.parent !== window) window.parent.postMessage({ phantomSiteReady: siteKey }, "*");
                     });
-                    setTimeout(function () { note.hidden = true; }, 12000);
+                    /* The stage is black until the site paints, so a page that
+                       never opens says why instead of sitting there. */
+                    setTimeout(function () {
+                        if (firstDocument) return;
+                        note.hidden = false;
+                        note.textContent = site.name + " did not open. This network is blocking the connection the site needs. Try again, or open it on another network.";
+                    }, 20000);
                 } catch (err) {
                     console.warn("[sitehost]", err);
                     note.textContent = "Could not open " + site.name + " from this connection.";

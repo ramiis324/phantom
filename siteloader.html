@@ -52,6 +52,29 @@
             height: 100%;
             border: none;
         }
+        /* The stage is black until something paints, so a page that never
+           opens says why here instead of leaving it empty. The message takes
+           the whole stage so it is readable over whatever is behind it. */
+        .loading.is-stuck {
+            inset: 0;
+            top: 0;
+            left: 0;
+            transform: none;
+            width: 100%;
+            height: 100%;
+            max-width: none;
+            justify-content: center;
+            padding: 24px;
+            text-align: center;
+            background: rgba(8, 9, 12, 0.94);
+        }
+        .stuck-title { font-size: 18px; font-weight: 700; color: #e5e7eb; margin-bottom: 8px; }
+        .stuck-text { font-size: 14px; line-height: 1.55; color: #9ca3af; margin-bottom: 16px; }
+        .stuck-btn {
+            border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.08);
+            color: #fff; border-radius: 999px; padding: 10px 22px; font-size: 14px; cursor: pointer;
+        }
+        .stuck-btn:hover { background: rgba(255, 255, 255, 0.14); }
         #site-stage { position: fixed; inset: 0; background: #000; }
         #site-frame { width: 100%; height: 100%; border: none; display: block; }
         #site-blocked {
@@ -781,7 +804,11 @@
                 url: "https://skribbl.io/",
                 /* Everything it needs is on its own origin: the page, the
                    avatars, and the socket a game runs over. */
-                hosts: ["skribbl.io"]
+                hosts: ["skribbl.io"],
+                /* It sends no X-Frame-Options, so a plain frame opens it. That
+                   is the one way in on a school network that blocks the relay
+                   and github.io, where the proxy has nothing to work with. */
+                direct: true
             }
         };
         /* Scramjet keeps its worker paths under the page's own folder, so the
@@ -1917,7 +1944,50 @@
             } catch (e) {}
         }, 700);
 
-        (async function () {
+        /* A site that allows framing needs no proxy at all: a plain frame
+           loads it even on a network that blocks the relay and github.io. */
+        function mountDirect() {
+            var frame = document.createElement("iframe");
+            frame.id = "site-frame";
+            frame.setAttribute("allow", "fullscreen; autoplay; encrypted-media; picture-in-picture; screen-wake-lock; clipboard-write");
+            frame.setAttribute("allowfullscreen", "");
+            frame.src = site.url;
+            var opened = false;
+            frame.addEventListener("load", function () {
+                opened = true;
+                loadingEl.style.display = "none";
+                window.dispatchEvent(new CustomEvent("phantom-site-ready"));
+            });
+            document.getElementById("site-stage").appendChild(frame);
+            siteFrame = { element: frame };
+            fitSiteFrame();
+            /* The loader overlay sits above the stage, so it has to be faded
+               out or the site stays hidden behind it. */
+            if (window.grainient) window.grainient.ready();
+            /* A frame that never answers falls back to the proxy instead of
+               leaving the stage black. */
+            setTimeout(function () {
+                if (opened) return;
+                try { frame.remove(); } catch (e) {}
+                siteFrame = null;
+                openThroughProxy();
+            }, 12000);
+        }
+
+        /* The stage is black until something paints, so a page that never
+           opens has to say why instead of sitting there. */
+        function showStuck(name) {
+            if (!loadingEl || loadingEl.style.display === "none") return;
+            loadingEl.classList.add("is-stuck");
+            loadingEl.innerHTML =
+                '<div class="stuck-title">' + name + " did not open</div>" +
+                '<div class="stuck-text">This network is blocking the connection the site needs. Try again, or open it on another network.</div>' +
+                '<button class="stuck-btn" type="button" id="stuck-retry">Try again</button>';
+            var retry = document.getElementById("stuck-retry");
+            if (retry) retry.addEventListener("click", function () { location.reload(); });
+        }
+
+        async function openThroughProxy() {
             if (!site) {
                 loadingEl.innerHTML = "No site specified.";
                 return;
@@ -1985,13 +2055,16 @@
                     guardFrameLinks();
                     window.dispatchEvent(new CustomEvent("phantom-site-ready"));
                 });
-                setTimeout(function () { loadingEl.style.display = "none"; }, 12000);
+                setTimeout(function () { if (!firstDocument) showStuck(site.name); }, 20000);
                 if (window.grainient) window.grainient.ready();
             } catch (err) {
                 console.warn("[siteloader]", err);
                 mountRepoHost();
             }
-        })();
+        }
+
+        if (site && site.direct) mountDirect();
+        else openThroughProxy();
 
         /* Origins that only hold the site's HTML (the mirrors) cannot serve a
            service worker, so Scramjet has nothing to route through there.

@@ -92,6 +92,23 @@
     return avatarUrl((data && data.path) || name);
   }
 
+  /* Chat videos use the same public bucket and the same chat/ prefix. The
+     extension is kept so the browser gets the right content type back. */
+  async function uploadChatVideo(file) {
+    if (!sb || MODE !== "supabase") return null;
+    if (!file || !/^video\//i.test(file.type || "")) return null;
+    const ext = (String(file.name || "").match(/\.([a-z0-9]{2,5})$/i) || [])[1] || "webm";
+    const name = "chat/" + uid() + "-" + Date.now() + "." + ext.toLowerCase();
+    const { data, error } = await sb.storage
+      .from("avatars")
+      .upload(name, file, { cacheControl: "31536000", upsert: false, contentType: file.type });
+    if (error) {
+      console.warn("[db] uploadChatVideo", error);
+      return null;
+    }
+    return avatarUrl((data && data.path) || name);
+  }
+
   /* ------------------------------------------------------------------ *
    *  Playtime <-> account
    *
@@ -2296,6 +2313,7 @@
     avatarUrl: avatarUrl,
     uploadAvatar: uploadAvatar,
     uploadChatImage: uploadChatImage,
+    uploadChatVideo: uploadChatVideo,
 
     /* --- playtime --- */
     /* --- sign-in (Google OAuth / emailed 6-digit code) --- */

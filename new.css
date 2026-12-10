@@ -383,6 +383,14 @@ body.dock-right .dock-btn:focus-visible::before {
 /* Never let the unit stretch the card: it stays the 300x250 box the
    markup asks for, so the card cannot climb up over the grid. */
 .acct-ad { height: 252px; }
+/* Until an ad lands the card draws no surface of its own, so a slot that
+   has no ad yet never shows as an empty white box. index.html moves the
+   card out of this state when AdSense marks the slot filled. */
+.acct-ad[data-state="waiting"] {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
 /* On a phone the floating card would sit over the page, so keep the
    small screens clear of it until there is room. */
 @media (max-width: 760px) {
@@ -7805,3 +7813,43 @@ body.camera-mode .dl-ad { display: none; }
 
 /* A right-hand dock column runs down this edge; keep the card clear. */
 body.dock-right .dl-ad { right: 96px; }
+
+/* ---- chat photos and videos ---- */
+.msg-img-link, .msg-video-link {
+  display: block; padding: 0; border: none; background: none; line-height: 0;
+  cursor: zoom-in; position: relative;
+}
+.msg-video { display: block; max-width: 260px; max-height: 320px; width: auto; height: auto; border-radius: 10px; background: #000; }
+.msg-video-play {
+  position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px;
+  border-radius: 50%; background: rgba(0,0,0,0.55); border: 1.5px solid rgba(255,255,255,0.85);
+  pointer-events: none;
+}
+.msg-video-play::after {
+  content: ""; position: absolute; left: 18px; top: 13px;
+  border-left: 14px solid #fff; border-top: 9px solid transparent; border-bottom: 9px solid transparent;
+}
+
+/* photo and video popup */
+.msg-lightbox { z-index: 400; padding: 0; background: rgba(4,5,8,0.88); }
+.msg-lightbox-stage { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+.msg-lightbox-media {
+  max-width: 92vw; max-height: 88vh; border-radius: 14px; background: #000;
+  box-shadow: 0 30px 80px rgba(0,0,0,0.65); transform-origin: center center;
+  transition: transform .24s cubic-bezier(.2,.9,.25,1.08), opacity .2s ease;
+}
+
+/* camera photo / video switch */
+.msg-cam-bar { flex-direction: column; gap: 12px; }
+.msg-cam-modes { display: flex; gap: 6px; }
+.msg-cam-mode {
+  height: 30px; padding: 0 16px; border-radius: 999px; border: 1px solid #333;
+  background: #1b1b1f; color: #9ca3af; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+}
+.msg-cam-mode.is-on { background: var(--accent, #22c55e); border-color: transparent; color: #111827; }
+.msg-cam-shoot-row { display: flex; align-items: center; gap: 14px; }
+.msg-cam-timer { font: 600 13px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: #f87171; }
+.msg-cam-timer[hidden] { display: none; }
+.msg-cam-shutter.rec span { background: #ef4444; border-radius: 10px; transform: scale(.52); }
+.msg-cam-clip { width: 100%; height: 100%; object-fit: contain; background: #000; display: block; }
+.msg-cam-clip[hidden] { display: none; }

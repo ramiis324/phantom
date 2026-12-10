@@ -632,11 +632,11 @@
 								<div class="msg-drop-in">
 									<div class="msg-drop-area" id="msg-drop-area" role="button" tabindex="0" aria-label="Drag or click to upload an image">
 										<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="26" height="26" color="currentColor" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7.5" cy="7.5" r="1.5" stroke-linecap="round" stroke-linejoin="round"></circle><path d="M2.5 12C2.5 7.52166 2.5 5.28249 3.89124 3.89124C5.28249 2.5 7.52166 2.5 12 2.5C16.4783 2.5 18.7175 2.5 20.1088 3.89124C21.5 5.28249 21.5 7.52166 21.5 12C21.5 16.4783 21.5 18.7175 20.1088 20.1088C18.7175 21.5 16.4783 21.5 12 21.5C7.52166 21.5 5.28249 21.5 3.89124 20.1088C2.5 18.7175 2.5 16.4783 2.5 12Z"></path><path d="M5 21C9.37246 15.775 14.2741 8.88406 21.4975 13.5424"></path></svg>
-										<span class="msg-drop-title">Drag or click to upload an image</span>
-										<span class="msg-drop-hint">PNG, JPG, GIF or WebP. 12 MB max.</span>
+										<span class="msg-drop-title">Drag or click to upload a photo or video</span>
+										<span class="msg-drop-hint">PNG, JPG, GIF or WebP up to 12 MB. MP4 or WebM up to 25 MB.</span>
 									</div>
 									<div class="msg-drop-status" id="msg-drop-status"></div>
-									<input id="msg-img-input" type="file" accept="image/*" hidden />
+									<input id="msg-img-input" type="file" accept="image/*,video/*" hidden />
 								</div>
 						</div>
 						<form class="msg-compose" id="msg-compose" autocomplete="off">
@@ -709,11 +709,19 @@
 						<button class="msg-modal-close msg-cam-close" id="msg-cam-close" type="button" aria-label="Close">&times;</button>
 						<div class="msg-cam-stage">
 							<video class="msg-cam-video" id="msg-cam-video" autoplay playsinline muted></video>
+							<video class="msg-cam-clip" id="msg-cam-clip" controls playsinline hidden></video>
 							<img class="msg-cam-shot" id="msg-cam-shot" alt="Your photo" hidden />
 							<div class="msg-cam-msg" id="msg-cam-msg" hidden></div>
 						</div>
 						<div class="msg-cam-bar" id="msg-cam-bar">
-							<button class="msg-cam-shutter" id="msg-cam-shoot" type="button" aria-label="Take photo"><span></span></button>
+							<div class="msg-cam-modes" id="msg-cam-modes" role="group" aria-label="Photo or video">
+								<button class="msg-cam-mode is-on" id="msg-cam-mode-photo" type="button" aria-pressed="true">Photo</button>
+								<button class="msg-cam-mode" id="msg-cam-mode-video" type="button" aria-pressed="false">Video</button>
+							</div>
+							<div class="msg-cam-shoot-row">
+								<button class="msg-cam-shutter" id="msg-cam-shoot" type="button" aria-label="Take photo"><span></span></button>
+								<span class="msg-cam-timer" id="msg-cam-timer" hidden>0:00</span>
+							</div>
 						</div>
 						<div class="msg-cam-actions" id="msg-cam-actions" hidden>
 							<button class="msg-cam-btn ghost" id="msg-cam-cancel" type="button">Cancel</button>
@@ -721,6 +729,11 @@
 							<button class="msg-cam-btn primary" id="msg-cam-send" type="button">Send</button>
 						</div>
 					</div>
+				</div>
+
+				<!-- Photo and video popup -->
+				<div class="msg-overlay msg-lightbox" id="msg-lightbox" hidden>
+					<div class="msg-lightbox-stage" id="msg-lightbox-stage"></div>
 				</div>
 
 				<!-- Create chat popup -->
@@ -4988,8 +5001,9 @@ const c = window.exploreGameCat(item.game);
 			const SITES_BUILD = "check-9";
 
 			/* Hosts kept out of the list on purpose, even when sites.json or the
-			   database still names them. */
-			const SITES_HIDE = ["ramiis324.github.io"];
+			   database still names them. phant.work is a private copy and must
+			   not be published here. */
+			const SITES_HIDE = ["ramiis324.github.io", "phant.work"];
 
 			const SITES_MANIFEST = "sites.json";
 			/* Where the manifest can be read. The copy beside this page comes
@@ -6277,6 +6291,7 @@ const c = window.exploreGameCat(item.game);
 					if (m.type === "invite") return "Group invite";
 					if (m.type === "system") return (m.meta && m.meta.system) || "System message";
 					if (m.meta && m.meta.image) return "Photo";
+					if (m.meta && m.meta.video) return "Video";
 					const t = String(m.content || "");
 					return t.length > 40 ? t.slice(0, 40) + "…" : t;
 				}
@@ -6512,7 +6527,7 @@ const c = window.exploreGameCat(item.game);
 							${mine || grouped ? "" : avatarHtml(who || { username: name })}
 							<div class="msg-bubble-wrap">
 								${!mine && !grouped ? `<span class="msg-sender">${esc(name)}</span>` : ""}
-								<div class="msg-bubble${m.meta && m.meta.image ? " msg-bubble-img" : ""}">${m.meta && m.meta.replyTo ? `<div class="msg-quote"><span class="msg-quote-name">${esc(m.meta.replyTo.name || "")}</span><span class="msg-quote-text">${esc(m.meta.replyTo.text || "")}</span></div>` : ""}${m.meta && m.meta.image ? `<a class="msg-img-link" href="${esc(m.meta.image)}" target="_blank" rel="noopener"><img class="msg-img" src="${esc(m.meta.image)}" alt="${esc(m.meta.name || "image")}" loading="lazy" /></a>` : esc(m.content || "")}${m.meta && m.meta.edited ? '<span class="msg-edited">(edited)</span>' : ""}${mine ? `<div class="msg-acts">${m.type === "text" && !(m.meta && m.meta.image) ? `<button class="msg-act" type="button" data-edit="${esc(String(m.id))}" aria-label="Edit message" title="Edit">${MSG_EDIT_ICON}</button>` : ""}<button class="msg-act" type="button" data-del="${esc(String(m.id))}" aria-label="Delete message" title="Delete">${MSG_DEL_ICON}</button></div>` : `<div class="msg-acts"><button class="msg-act" type="button" data-reply="${esc(String(m.id))}" aria-label="Reply" title="Reply">${MSG_REPLY_ICON}</button></div>`}</div>
+								<div class="msg-bubble${m.meta && (m.meta.image || m.meta.video) ? " msg-bubble-img" : ""}">${m.meta && m.meta.replyTo ? `<div class="msg-quote"><span class="msg-quote-name">${esc(m.meta.replyTo.name || "")}</span><span class="msg-quote-text">${esc(m.meta.replyTo.text || "")}</span></div>` : ""}${m.meta && m.meta.image ? `<button class="msg-img-link" type="button" data-media="image" data-src="${esc(m.meta.image)}" data-name="${esc(m.meta.name || "image")}" aria-label="Open photo"><img class="msg-img" src="${esc(m.meta.image)}" alt="${esc(m.meta.name || "image")}" loading="lazy" /></button>` : m.meta && m.meta.video ? `<button class="msg-video-link" type="button" data-media="video" data-src="${esc(m.meta.video)}" data-name="${esc(m.meta.name || "video")}" aria-label="Play video"><video class="msg-video" src="${esc(m.meta.video)}" preload="metadata" playsinline muted></video><span class="msg-video-play" aria-hidden="true"></span></button>` : esc(m.content || "")}${m.meta && m.meta.edited ? '<span class="msg-edited">(edited)</span>' : ""}${mine ? `<div class="msg-acts">${m.type === "text" && !(m.meta && (m.meta.image || m.meta.video)) ? `<button class="msg-act" type="button" data-edit="${esc(String(m.id))}" aria-label="Edit message" title="Edit">${MSG_EDIT_ICON}</button>` : ""}<button class="msg-act" type="button" data-del="${esc(String(m.id))}" aria-label="Delete message" title="Delete">${MSG_DEL_ICON}</button></div>` : `<div class="msg-acts"><button class="msg-act" type="button" data-reply="${esc(String(m.id))}" aria-label="Reply" title="Reply">${MSG_REPLY_ICON}</button></div>`}</div>
 								${gOk ? `<a class="msg-play" href="${esc(gLink)}"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M8 5.5v13l11-6.5z"></path></svg>Play</a>` : ""}
 							</div>
 						</div>`;
@@ -6666,6 +6681,7 @@ const c = window.exploreGameCat(item.game);
 				const imgStatus = document.getElementById("msg-drop-status");
 				const imgFile = document.getElementById("msg-img-input");
 				const IMG_MAX_BYTES = 12 * 1024 * 1024;
+				const VIDEO_MAX_BYTES = 25 * 1024 * 1024;
 
 				function canSendImage() {
 					if (!active) return false;
@@ -6764,6 +6780,7 @@ const c = window.exploreGameCat(item.game);
 
 				async function sendImageFile(file) {
 					if (!file) return;
+					if (/^video\//i.test(file.type || "")) return sendVideoFile(file);
 					if (!canSendImage()) { setImgStatus("Open a chat first.", true); return; }
 					if (!/^image\//i.test(file.type || "")) { setImgStatus("That file is not an image.", true); return; }
 					if (file.size > IMG_MAX_BYTES) { setImgStatus("Image is too large (12 MB max).", true); return; }
@@ -6791,9 +6808,46 @@ const c = window.exploreGameCat(item.game);
 					}
 				}
 
+				async function sendVideoFile(file) {
+					if (!file) return;
+					if (!canSendImage()) { setImgStatus("Open a chat first.", true); return; }
+					if (!/^video\//i.test(file.type || "")) { setImgStatus("That file is not a video.", true); return; }
+					if (file.size > VIDEO_MAX_BYTES) { setImgStatus("Video is too large (25 MB max).", true); return; }
+					if (!window.DB || !DB.uploadChatVideo) { setImgStatus("Video uploads are not available.", true); return; }
+					const target = active.id;
+					setImgStatus("Uploading video\u2026");
+					try {
+						const url = await DB.uploadChatVideo(file);
+						if (!url) throw new Error("upload failed");
+						const vidMeta = { video: url, name: file.name || "video" };
+						if (replyTarget) vidMeta.replyTo = replyTarget;
+						await DB.sendMessage(target, "", null, { meta: vidMeta });
+						clearReply();
+						if (active && active.id === target) {
+							messages = await DB.getMessages(active.id);
+							renderMessages();
+						}
+						await refreshData(true);
+						scheduleUnreadRefresh(200);
+						closeImageDrawer();
+					} catch (err) {
+						console.warn("[messages] video upload", err);
+						setImgStatus("Could not upload that video.", true);
+					}
+				}
+
 				/* ---- camera: take a photo and send it ---- */
 				let camStream = null;
 				let camShotBlob = null;
+				let camClipBlob = null;
+				let camClipUrl = null;
+				let camMode = "photo";
+				let camRecorder = null;
+				let camChunks = [];
+				let camRecTimer = null;
+				let camRecStart = 0;
+				let camDiscard = false;
+				const CAM_MAX_MS = 60000;
 				let camShotUrl = null;
 				function camEls() {
 					return {
@@ -6804,6 +6858,8 @@ const c = window.exploreGameCat(item.game);
 						bar: document.getElementById("msg-cam-bar"),
 						actions: document.getElementById("msg-cam-actions"),
 						shoot: document.getElementById("msg-cam-shoot"),
+						clip: document.getElementById("msg-cam-clip"),
+						timer: document.getElementById("msg-cam-timer"),
 					};
 				}
 				function camSetMsg(text) {
@@ -6822,15 +6878,26 @@ const c = window.exploreGameCat(item.game);
 				}
 				function camResetStage() {
 					if (camShotUrl) { URL.revokeObjectURL(camShotUrl); camShotUrl = null; }
+					if (camClipUrl) { URL.revokeObjectURL(camClipUrl); camClipUrl = null; }
 					camShotBlob = null;
+					camClipBlob = null;
 					const e = camEls();
 					if (e.shot) { e.shot.hidden = true; e.shot.removeAttribute("src"); }
+					if (e.clip) { e.clip.hidden = true; try { e.clip.pause(); } catch (err) {} e.clip.removeAttribute("src"); }
 					if (e.video) e.video.hidden = false;
 					if (e.bar) e.bar.hidden = false;
 					if (e.actions) e.actions.hidden = true;
 					if (e.shoot) e.shoot.disabled = !camStream;
+					if (e.timer) e.timer.hidden = true;
 				}
 				function closeCamera() {
+					if (camRecorder) {
+						camDiscard = true;
+						const rec = camRecorder;
+						camRecorder = null;
+						try { rec.stop(); } catch (err) {}
+					}
+					if (camRecTimer) { clearInterval(camRecTimer); camRecTimer = null; }
 					stopCamera();
 					camResetStage();
 					camSetMsg("");
@@ -6851,7 +6918,7 @@ const c = window.exploreGameCat(item.game);
 						return;
 					}
 					try {
-						camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
+						camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: camMode === "video" });
 						const now = camEls();
 						if (!now.overlay || now.overlay.hidden) { stopCamera(); return; } /* closed while the prompt was open */
 						if (now.video) {
@@ -6861,7 +6928,9 @@ const c = window.exploreGameCat(item.game);
 						if (now.shoot) now.shoot.disabled = false;
 					} catch (err) {
 						console.warn("[messages] camera", err);
-						camSetMsg("Camera unavailable. Check that this site is allowed to use your camera.");
+						camSetMsg(camMode === "video"
+							? "Camera or microphone unavailable. Check that this site is allowed to use them."
+							: "Camera unavailable. Check that this site is allowed to use your camera.");
 						if (e.bar) e.bar.hidden = true;
 					}
 				}
@@ -6887,20 +6956,115 @@ const c = window.exploreGameCat(item.game);
 						if (e.actions) e.actions.hidden = false;
 					}, "image/jpeg", 0.92);
 				}
+				/* ---- photo / video mode ---- */
+				function setCamMode(mode) {
+					if (camRecorder) return;
+					camMode = mode === "video" ? "video" : "photo";
+					const photoBtn = document.getElementById("msg-cam-mode-photo");
+					const videoBtn = document.getElementById("msg-cam-mode-video");
+					if (photoBtn) { photoBtn.classList.toggle("is-on", camMode === "photo"); photoBtn.setAttribute("aria-pressed", camMode === "photo" ? "true" : "false"); }
+					if (videoBtn) { videoBtn.classList.toggle("is-on", camMode === "video"); videoBtn.setAttribute("aria-pressed", camMode === "video" ? "true" : "false"); }
+					const e = camEls();
+					if (e.shoot) e.shoot.setAttribute("aria-label", camMode === "video" ? "Start recording" : "Take photo");
+					const ov = document.getElementById("msg-cam-overlay");
+					if (ov && !ov.hidden) openCamera(); /* reopens the stream with or without sound */
+				}
+				function pickVideoMime() {
+					if (!window.MediaRecorder) return "";
+					const list = ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm", "video/mp4"];
+					for (let i = 0; i < list.length; i++) {
+						try { if (MediaRecorder.isTypeSupported(list[i])) return list[i]; } catch (err) {}
+					}
+					return "";
+				}
+				function startRecording() {
+					const e = camEls();
+					if (!camStream) { camSetMsg("Camera unavailable."); return; }
+					if (!window.MediaRecorder) { camSetMsg("This browser cannot record video."); return; }
+					const mime = pickVideoMime();
+					camChunks = [];
+					camDiscard = false;
+					try {
+						camRecorder = new MediaRecorder(camStream, mime ? { mimeType: mime, videoBitsPerSecond: 2500000 } : undefined);
+					} catch (err) {
+						console.warn("[messages] recorder", err);
+						camRecorder = null;
+						camSetMsg("This browser cannot record video.");
+						return;
+					}
+					camRecorder.addEventListener("dataavailable", (ev) => { if (ev.data && ev.data.size) camChunks.push(ev.data); });
+					camRecorder.addEventListener("stop", finishRecording);
+					try { camRecorder.start(); } catch (err) { camRecorder = null; camSetMsg("Could not start recording."); return; }
+					camRecStart = Date.now();
+					if (e.shoot) { e.shoot.classList.add("rec"); e.shoot.setAttribute("aria-label", "Stop recording"); }
+					if (e.timer) { e.timer.hidden = false; e.timer.textContent = "0:00"; }
+					camRecTimer = setInterval(() => {
+						const secs = Math.floor((Date.now() - camRecStart) / 1000);
+						const t = camEls();
+						if (t.timer) t.timer.textContent = "\u25CF " + Math.floor(secs / 60) + ":" + String(secs % 60).padStart(2, "0");
+						if (secs * 1000 >= CAM_MAX_MS) stopRecording();
+					}, 250);
+				}
+				function stopRecording() {
+					if (camRecTimer) { clearInterval(camRecTimer); camRecTimer = null; }
+					const e = camEls();
+					if (e.shoot) { e.shoot.classList.remove("rec"); e.shoot.setAttribute("aria-label", "Start recording"); }
+					if (e.timer) e.timer.hidden = true;
+					if (camRecorder && camRecorder.state !== "inactive") {
+						try { camRecorder.stop(); } catch (err) {}
+					}
+				}
+				function finishRecording() {
+					const type = (camRecorder && camRecorder.mimeType) || "video/webm";
+					camRecorder = null;
+					const blob = new Blob(camChunks, { type: type });
+					camChunks = [];
+					if (camDiscard) { camDiscard = false; return; }
+					if (!blob.size) { camSetMsg("Nothing was recorded. Try again."); return; }
+					camClipBlob = blob;
+					if (camClipUrl) URL.revokeObjectURL(camClipUrl);
+					camClipUrl = URL.createObjectURL(blob);
+					const e = camEls();
+					if (e.clip) {
+						e.clip.src = camClipUrl;
+						e.clip.hidden = false;
+						try { const p = e.clip.play(); if (p && p.catch) p.catch(() => {}); } catch (err) {}
+					}
+					if (e.video) e.video.hidden = true;
+					if (e.bar) e.bar.hidden = true;
+					if (e.actions) e.actions.hidden = false;
+					stopCamera();
+				}
+				function shoot() {
+					if (camMode === "video") { if (camRecorder) stopRecording(); else startRecording(); return; }
+					takePhoto();
+				}
 				const msgCamBtn = document.getElementById("msg-cam-btn");
 				if (msgCamBtn) msgCamBtn.addEventListener("click", openCamera);
 				{
 					const e = camEls();
-					if (e.shoot) e.shoot.addEventListener("click", takePhoto);
+					if (e.shoot) e.shoot.addEventListener("click", shoot);
+					const modePhoto = document.getElementById("msg-cam-mode-photo");
+					const modeVideo = document.getElementById("msg-cam-mode-video");
+					if (modePhoto) modePhoto.addEventListener("click", () => setCamMode("photo"));
+					if (modeVideo) modeVideo.addEventListener("click", () => setCamMode("video"));
 					const retake = document.getElementById("msg-cam-retake");
 					const cancel = document.getElementById("msg-cam-cancel");
 					const close = document.getElementById("msg-cam-close");
 					const sendShot = document.getElementById("msg-cam-send");
-					if (retake) retake.addEventListener("click", camResetStage);
+					if (retake) retake.addEventListener("click", () => { camResetStage(); openCamera(); });
 					if (cancel) cancel.addEventListener("click", closeCamera);
 					if (close) close.addEventListener("click", closeCamera);
 					if (e.overlay) e.overlay.addEventListener("click", (ev) => { if (ev.target === e.overlay) closeCamera(); });
 					if (sendShot) sendShot.addEventListener("click", async () => {
+						if (camClipBlob) {
+							const type = camClipBlob.type || "video/webm";
+							const ext = /mp4/i.test(type) ? "mp4" : "webm";
+							const clip = new File([camClipBlob], "camera-" + Date.now() + "." + ext, { type: type });
+							closeCamera();
+							await sendVideoFile(clip);
+							return;
+						}
 						if (!camShotBlob) return;
 						const file = new File([camShotBlob], "camera-" + Date.now() + ".jpg", { type: "image/jpeg" });
 						closeCamera();
@@ -6910,6 +7074,86 @@ const c = window.exploreGameCat(item.game);
 				document.addEventListener("keydown", (ev) => {
 					const ov = document.getElementById("msg-cam-overlay");
 					if (ev.key === "Escape" && ov && !ov.hidden) closeCamera();
+				});
+
+				/* ---- photo and video popup: grows out of the thumbnail ---- */
+				const lightbox = document.getElementById("msg-lightbox");
+				const lightboxStage = document.getElementById("msg-lightbox-stage");
+				let lightboxMedia = null;
+				let lightboxFrom = null;
+				let lightboxClosing = false;
+
+				function lightboxBox(el) {
+					const r = el.getBoundingClientRect();
+					return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height };
+				}
+				function lightboxGrow(media, from) {
+					const to = lightboxBox(media);
+					if (!from || !to.w || !to.h || !from.w || !from.h) return;
+					media.style.transform = `translate(${from.x - to.x}px, ${from.y - to.y}px) scale(${from.w / to.w}, ${from.h / to.h})`;
+					media.style.opacity = "0.55";
+					void media.offsetWidth;
+					media.style.transform = "none";
+					media.style.opacity = "1";
+				}
+				function openLightbox(kind, src, name, fromEl) {
+					if (!lightbox || !lightboxStage || !src) return;
+					lightboxStage.innerHTML = "";
+					let media;
+					if (kind === "video") {
+						media = document.createElement("video");
+						media.src = src;
+						media.controls = true;
+						media.autoplay = true;
+						media.playsInline = true;
+					} else {
+						media = document.createElement("img");
+						media.src = src;
+						media.alt = name || "photo";
+					}
+					media.className = "msg-lightbox-media";
+					lightboxStage.appendChild(media);
+					lightboxMedia = media;
+					lightboxFrom = fromEl ? lightboxBox(fromEl) : null;
+					lightboxClosing = false;
+					lightbox.hidden = false;
+					lightboxGrow(media, lightboxFrom);
+					if (kind === "video") { try { const p = media.play(); if (p && p.catch) p.catch(() => {}); } catch (err) {} }
+				}
+				function closeLightbox() {
+					if (!lightbox || lightbox.hidden || lightboxClosing) return;
+					lightboxClosing = true;
+					const media = lightboxMedia;
+					const from = lightboxFrom;
+					const finish = () => {
+						lightbox.hidden = true;
+						lightboxStage.innerHTML = "";
+						lightboxMedia = null;
+						lightboxFrom = null;
+						lightboxClosing = false;
+					};
+					if (media && from) {
+						const to = lightboxBox(media);
+						if (to.w && to.h) {
+							media.style.transform = `translate(${from.x - to.x}px, ${from.y - to.y}px) scale(${from.w / to.w}, ${from.h / to.h})`;
+							media.style.opacity = "0.4";
+							setTimeout(finish, 230);
+							return;
+						}
+					}
+					finish();
+				}
+				if (chatBody) chatBody.addEventListener("click", (ev) => {
+					const btn = ev.target && ev.target.closest ? ev.target.closest("[data-media]") : null;
+					if (!btn) return;
+					ev.preventDefault();
+					openLightbox(btn.getAttribute("data-media"), btn.getAttribute("data-src"), btn.getAttribute("data-name"), btn);
+				});
+				if (lightbox) lightbox.addEventListener("click", (ev) => {
+					if (ev.target === lightbox || ev.target === lightboxStage) closeLightbox();
+				});
+				document.addEventListener("keydown", (ev) => {
+					if (ev.key === "Escape") closeLightbox();
 				});
 
 				/* ---- edit, delete and reply on messages ---- */
@@ -6930,10 +7174,11 @@ const c = window.exploreGameCat(item.game);
 				function setReply(m) {
 					if (!m || !replyBar) return;
 					const isImage = !!(m.meta && m.meta.image);
+					const isVideo = !!(m.meta && m.meta.video);
 					replyTarget = {
 						id: String(m.id),
 						name: msgSenderName(m),
-						text: isImage ? "Photo" : String(m.content || "").slice(0, 120),
+						text: isVideo ? "Video" : isImage ? "Photo" : String(m.content || "").slice(0, 120),
 					};
 					if (replyLabel) replyLabel.textContent = "Replying to " + replyTarget.name;
 					if (replyTextEl) replyTextEl.textContent = replyTarget.text;
