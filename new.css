@@ -399,7 +399,9 @@ body.dock-right .dock-btn:focus-visible::before {
   max-width: 360px;
   box-sizing: border-box;
   height: 56px;
-  padding: 0 18px 0 6px;
+  /* 10px to the left of the 34px avatar: the same as the 10px it gets
+     above and below, so the circle sits centred in the card's end. */
+  padding: 0 18px 0 10px;
   justify-content: flex-start;
   text-align: left;
   background: rgba(255, 255, 255, 0.92);
