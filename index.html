@@ -368,7 +368,7 @@
 			     Display ads) where it says data-ad-slot, and the card appears.
 			     While the slot is empty the card stays hidden and no ad request
 			     is sent, so there is nothing to show and nothing to block. -->
-			<aside class="acct-ad" id="acct-ad" hidden>
+			<aside class="acct-ad" id="acct-ad" data-state="waiting" hidden>
 				<!-- Fixed 300x250 unit: a responsive unit would pick its own
 				     height here and the card would grow up over the page. -->
 				<ins class="adsbygoogle"
@@ -404,16 +404,32 @@
 				const box = document.getElementById("acct-ad");
 				if (!box) return;
 				const ins = box.querySelector(".adsbygoogle");
-				const slot = ins && (ins.getAttribute("data-ad-slot") || "").trim();
+				const slot = ins && 				(ins.getAttribute("data-ad-slot") || "").trim();
 				if (!slot) return;
 				box.hidden = false;
 				(window.adsbygoogle = window.adsbygoogle || []).push({});
-				/* An unfilled slot leaves an empty card, which reads as broken.
-				   AdSense marks the ins with data-ad-status="unfilled" when it
-				   has no ad for this slot, so put the card away again then. */
-				setTimeout(() => {
-					if (ins.getAttribute("data-ad-status") === "unfilled") box.hidden = true;
-				}, 4000);
+				/* The card has to be on screen for the request, but a slot that
+				   has no ad yet would draw an empty white box for a second or
+				   two. While it waits the card draws no surface of its own
+				   (CSS, data-state="waiting"), so the page shows through. When
+				   an ad lands it becomes a card; when the slot comes back
+				   unfilled it goes away. */
+				const sync = () => {
+					const status = ins.getAttribute("data-ad-status");
+					if (status === "unfilled") {
+						box.hidden = true;
+						return true;
+					}
+					if (status === "filled") box.dataset.state = "filled";
+					return false;
+				};
+				if (!sync()) {
+					const watcher = new MutationObserver(() => {
+						if (sync()) watcher.disconnect();
+					});
+					watcher.observe(ins, { attributes: true, attributeFilter: ["data-ad-status"] });
+					setTimeout(() => { sync(); }, 4000);
+				}
 			})();
 		</script>
 
@@ -1332,6 +1348,7 @@
 		<script src="https://unpkg.com/lucide@latest"></script>
 		<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 		<script src="supabase-config.js?v=3"></script>
+			<script src="accounts.js?v=1"></script>
 			<script src="db.js?v=69"></script>
 			<script src="streak.js?v=2"></script>
 			<script src="online.js?v=4"></script>
@@ -2374,7 +2391,8 @@ window.escHtml = function escHtml(s) {
 						if (unlinkEmailBtn) { unlinkEmailBtn.hidden = !st.email; unlinkEmailBtn.disabled = false; }
 						disarmUnlink();
 						paintCarry(st);
-						if (signoutBtn) signoutBtn.hidden = !st.signedIn;
+						/* A guest account has no session, but it still needs a way out. */
+						if (signoutBtn) signoutBtn.hidden = !(st.signedIn || st.account);
 						/* A status line is replaced (or cleared) on every refresh; a
 						   result from an action, like "Google unlinked.", is left alone. */
 						const status = !st.signedIn
@@ -2570,10 +2588,10 @@ window.escHtml = function escHtml(s) {
 						if (busy) return;
 						if (!confirm("Sign out of this browser?")) return;
 						busy = true;
-						try {
-							const st = await DB.authState();
-							if (st.signedIn && DB.signOut) await DB.signOut();
-						} catch (e) {}
+													try {
+								/* Always clears the account on this browser, session or not. */
+								if (DB.signOut) await DB.signOut();
+							} catch (e) {}
 						window.location.reload();
 					});
 

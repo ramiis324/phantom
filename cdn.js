@@ -674,6 +674,25 @@ window.gameCdn = gameCdn;
 // The r-cdn GitHub Pages build now fails (the repo is well past the Pages
 // size limit), so the catalogue is read straight from the repo: raw first for
 // freshness, then jsDelivr, then the still-deployed Pages copy as a fallback.
+// Games we host in this repo, next to the pages that load them. Their catalog
+// entry is replaced with the URL of the copy on the page's own origin, so the
+// same game works on every mirror and no iframe wrapper from another site is
+// involved. Little Alchemy 2 used to load sz-games.github.io, which framed
+// littlealchemy2.com and showed a "blocked" page.
+const OWN_GAMES = {
+    "Little Alchemy 2": "games/littlealchemy2/index.html"
+};
+function applyOwnGames(catalog) {
+    if (!Array.isArray(catalog)) return catalog;
+    for (const g of catalog) {
+        const path = g && OWN_GAMES[g.gameName];
+        if (!path) continue;
+        try { g.gameIndex = new URL(path, document.baseURI).href; }
+        catch (e) { g.gameIndex = path; }
+    }
+    return catalog;
+}
+
 async function loadGameCatalog() {
     const sources = [
         "https://raw.githubusercontent.com/ramiis324/r-cdn/main/list_games.json",
@@ -685,7 +704,7 @@ async function loadGameCatalog() {
         const timer = setTimeout(() => ctrl.abort(), 3500);
         try {
             const res = await fetch(url, { signal: ctrl.signal, cache: "no-store" });
-            if (res.ok) return await res.json();
+            if (res.ok) return applyOwnGames(await res.json());
         } catch (e) {} finally { clearTimeout(timer); }
     }
     return [];

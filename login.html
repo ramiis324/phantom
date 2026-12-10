@@ -14,6 +14,7 @@
 	<link href="https://fonts.cdnfonts.com/css/google-sans" rel="stylesheet" />
 	<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 	<script src="supabase-config.js?v=3"></script>
+	<script src="accounts.js?v=1"></script>
 	<style>
 		* { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -487,6 +488,79 @@
 		.provider-icon { display: inline-flex; }
 		.provider-icon svg { display: block; }
 
+		/* --- Accounts saved on this device ---
+		   Under the ways in, behind a divider, so the normal sign-in stays the
+		   first choice and these read as shortcuts back. */
+		.accounts-split {
+			display: flex;
+			align-items: center;
+			gap: 12px;
+			font-size: 11px;
+			line-height: 1.3;
+			letter-spacing: 0.06em;
+			text-transform: uppercase;
+			color: rgba(51, 51, 51, 0.55);
+		}
+		.accounts-split::before,
+		.accounts-split::after {
+			content: "";
+			flex: 1;
+			height: 1px;
+			background: rgba(0, 0, 0, 0.14);
+		}
+		.accounts-split[hidden] { display: none; }
+
+		.accounts-list {
+			display: flex;
+			flex-direction: column;
+			gap: 8px;
+			max-height: 190px;
+			overflow-y: auto;
+			margin: 0;
+			padding: 0;
+		}
+		.accounts-list[hidden] { display: none; }
+
+		.account-row {
+			display: flex;
+			align-items: center;
+			gap: 12px;
+			width: 100%;
+			min-height: 54px;
+			padding: 8px 14px;
+			font: inherit;
+			font-size: 15px;
+			color: var(--ink);
+			text-align: left;
+			background: transparent;
+			border: 1px solid rgba(0, 0, 0, 0.14);
+			border-radius: 14px;
+			cursor: pointer;
+			transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+		}
+		.account-row:hover { background: rgba(51, 51, 51, 0.05); border-color: rgba(0, 0, 0, 0.24); }
+		.account-row:active { transform: scale(0.99); }
+		.account-row:disabled { opacity: 0.5; cursor: not-allowed; }
+		.account-row:focus-visible { outline: 2px solid var(--ink-active); outline-offset: 2px; }
+
+		.account-avatar {
+			flex: none;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			width: 34px;
+			height: 34px;
+			border-radius: 50%;
+			overflow: hidden;
+			background: rgba(51, 51, 51, 0.08);
+			font-size: 14px;
+			font-weight: 600;
+		}
+		.account-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+		.account-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+		.account-tag { flex: none; font-size: 12px; color: rgba(51, 51, 51, 0.5); }
+
 		.code-sub {
 			margin: -10px 0 0;
 			font-size: 14px;
@@ -549,6 +623,8 @@
 					Continue with email
 				</button>
 				<button type="button" class="btn btn-ghost" id="anon-btn">Continue without email</button>
+				<div class="accounts-split" id="accounts-split" hidden><span>Saved on this device</span></div>
+				<div class="accounts-list" id="accounts-list" role="list" aria-label="Accounts saved on this device"></div>
 				<p class="msg" id="choice-msg" role="status" aria-live="polite"></p>
 			</div>
 
@@ -968,6 +1044,8 @@ var codeMsg = document.getElementById("code-msg");
 var codeSub = document.getElementById("code-sub");
 var codeVerify = document.getElementById("code-verify");
 var codeBack = document.getElementById("code-back");
+var accountsSplit = document.getElementById("accounts-split");
+var accountsList = document.getElementById("accounts-list");
 
 var authUser = null;
 var pendingEmail = "";
@@ -1341,22 +1419,26 @@ var resolving = false;
 				if (stepChoice) stepChoice.hidden = false;
 			}
 
+			/* Returns the profile it cached, so the same object can go into the
+			   saved-accounts list. */
 			function cacheProfile(row) {
+				var profile = {
+					id: row.id,
+					username: row.username,
+					avatar: row.avatar || { type: "icon", name: "user", color: "#22c55e" },
+					avatarPath: row.avatar_path || null,
+					online: true,
+					createdAt: row.created_at ? Date.parse(row.created_at) : Date.now()
+				};
 				try {
 					localStorage.setItem("social.v1", JSON.stringify({
-						profile: {
-							id: row.id,
-							username: row.username,
-							avatar: row.avatar || { type: "icon", name: "user", color: "#22c55e" },
-							avatarPath: row.avatar_path || null,
-							online: true,
-							createdAt: row.created_at ? Date.parse(row.created_at) : Date.now()
-						},
+						profile: profile,
 						friends: [], dms: {}, dmOrder: [], msgs: {}, jerryMsgs: [], groups: []
 					}));
 				} catch (e) {
 					console.warn("[accounts] could not cache profile", e);
 				}
+				return profile;
 			}
 
 			/* Google accounts carry a name and picture, so they skip the last
@@ -1443,7 +1525,7 @@ var resolving = false;
 					showChoice();
 					return;
 				}
-				if (row) { cacheProfile(row); goIndex(); return; }
+				if (row) { remember(cacheProfile(row)); goIndex(); return; }
 
 				var claimed = await claimLegacy(user);
 				if (claimed) { goIndex(); return; }
@@ -1456,7 +1538,7 @@ var resolving = false;
 							.insert({ id: user.id, username: name, avatar: googleAvatar(user) })
 							.select().single();
 						if (ins.error) throw ins.error;
-						cacheProfile(ins.data);
+						remember(cacheProfile(ins.data));
 						goIndex();
 						return;
 					} catch (e) {
@@ -1610,6 +1692,112 @@ var resolving = false;
 				}
 			});
 
+			/* ---------- accounts saved on this device ----------
+			   accounts.js keeps the list (and the Supabase refresh token that
+			   lets a click skip the email code). The page only draws it. */
+
+			function remember(profile) {
+				if (!profile || !window.PhantomAccounts) return;
+				window.PhantomAccounts.remember(profile, sb, renderAccounts);
+			}
+
+			function accountAvatarUrl(entry) {
+				if (!entry.avatarPath || !sb || !sb.storage) return null;
+				try {
+					var r = sb.storage.from(BUCKET).getPublicUrl(entry.avatarPath);
+					return (r && r.data && r.data.publicUrl) || null;
+				} catch (e) { return null; }
+			}
+
+			function renderAccounts() {
+				if (!accountsList || !window.PhantomAccounts) return;
+				var entries = window.PhantomAccounts.list();
+				var active = window.PhantomAccounts.activeId();
+				accountsList.innerHTML = "";
+				if (!entries.length) {
+					if (accountsSplit) accountsSplit.hidden = true;
+					accountsList.hidden = true;
+					return;
+				}
+				entries.forEach(function (entry) {
+					var row = document.createElement("button");
+					row.type = "button";
+					row.className = "account-row";
+					row.setAttribute("role", "listitem");
+					row.title = entry.email || entry.username || "";
+
+					var pic = document.createElement("span");
+					pic.className = "account-avatar";
+					var url = accountAvatarUrl(entry);
+					if (url) {
+						var img = document.createElement("img");
+						img.alt = "";
+						img.src = url;
+						pic.appendChild(img);
+					} else {
+						pic.textContent = String(entry.username || "?").trim().charAt(0).toUpperCase() || "?";
+					}
+
+					var name = document.createElement("span");
+					name.className = "account-name";
+					name.textContent = entry.username || entry.email || "Account";
+
+					var tag = document.createElement("span");
+					tag.className = "account-tag";
+					tag.textContent = (active && active === String(entry.id)) ? "Current" : "Enter";
+
+					row.appendChild(pic);
+					row.appendChild(name);
+					row.appendChild(tag);
+					row.addEventListener("click", function () { openSavedAccount(entry, row); });
+					accountsList.appendChild(row);
+				});
+				if (accountsSplit) accountsSplit.hidden = false;
+				accountsList.hidden = false;
+			}
+
+			function openSavedAccount(entry, row) {
+				if (busy || resolving) return;
+				var label = entry.username || entry.email || "this account";
+				setMsg(choiceMsg, "Opening " + label + "...");
+				if (row) row.disabled = true;
+				window.PhantomAccounts.enter(entry, sb).then(function (r) {
+					/* A restored session resolves the same way a fresh sign-in
+					   does, so name, picture and redirect stay in one place. */
+					if (r.ok && r.mode === "session") { resolving = false; resolveUser(r.user); return; }
+					if (r.ok && r.mode === "local") { goIndex(); return; }
+					if (r.mode === "email") {
+						if (emailInput) emailInput.value = r.email;
+						showStep(stepEmail, stepChoice);
+						setMsg(emailMsg, "Send a code to " + r.email + " to open " + label + ".");
+						setMsg(choiceMsg, "");
+						if (emailInput) emailInput.focus();
+						return;
+					}
+					if (r.mode === "provider") {
+						setMsg(choiceMsg, "Sign in with Google again to open " + label + ".");
+						return;
+					}
+					setMsg(choiceMsg, "That account can't be opened here. Sign in again.");
+				}).catch(function (e) {
+					console.warn("[accounts] open saved", e);
+					setMsg(choiceMsg, "That account can't be opened here. Sign in again.");
+				}).then(function () { if (row) row.disabled = false; });
+			}
+
+			/* The account this browser is already using is in the list too, even
+			   when it signed in before the list existed. */
+			function seedAccounts() {
+				if (!window.PhantomAccounts) return;
+									try {
+						var p = (JSON.parse(localStorage.getItem("social.v1") || "null") || {}).profile;
+						/* remember() also picks up the session this browser still has,
+						   so the account can be entered without another email. */
+						if (p && p.id) window.PhantomAccounts.remember(p, sb, renderAccounts);
+					} catch (e) {}
+					renderAccounts();
+			}
+
 			/* ---------- init ---------- */
 
 			nameSend.disabled = true;
@@ -1617,6 +1805,7 @@ var resolving = false;
 			if (codeVerify) codeVerify.disabled = false;
 
 			(function boot() {
+				seedAccounts();
 				/* Hold the buttons back until the card has landed on the left
 				   (the .intro animation: 600ms plus a 1500ms delay), then never again. */
 				if (stepChoice && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {

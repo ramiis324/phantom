@@ -9,8 +9,15 @@ smtp-key.txt~*
 **/.wrangler/
 *.log
 
+# Local-only experiment: the friend web graph stays private.
+lab/friend-web.html
+
 # CDN assets (hosted on GitHub Pages, not InfinityFree)
-games/
+# Little Alchemy 2 is an exception: it used to load through sz-games.github.io,
+# which showed a "blocked" page, so its files ship with this frontend and load
+# from the page's own origin.
+games/*
+!games/littlealchemy2/
 flash/
 ruffle/
 emulatorjs/
@@ -22,3 +29,7 @@ list_games.json
 movies/
 posters/
 list_movies.json
+
+# Little Alchemy 2 ships with this repo, and the img/ rule above would strip
+# its logo and icons, so its whole folder is re-included here at the end.
+!games/littlealchemy2/**

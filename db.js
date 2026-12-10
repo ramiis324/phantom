@@ -698,12 +698,33 @@
   }
 
   async function signOutNow() {
+    /* Signing out leaves the account, it does not delete it: keep it in the
+       login page's saved list first, so it can be entered again. */
+    try {
+      if (window.PhantomAccounts && local.data.profile) {
+        window.PhantomAccounts.save(local.data.profile, null);
+      }
+    } catch (e) {}
     if (authReady()) {
-      try { await sb.auth.signOut(); } catch (e) { console.warn("[db] signOut", e); }
+      try {
+        const r = await withTimeout(sb.auth.signOut(), 8000, "timeout");
+        if (r && r.error) console.warn("[db] signOut", r.error);
+      } catch (e) {
+        console.warn("[db] signOut", e);
+      }
+      /* The request can fail (offline, stale token) and leave the session in
+         storage, which signed the same account straight back in on the next
+         load. Clear it locally whatever the request did. */
+      try { await sb.auth.signOut({ scope: "local" }); } catch (e) {}
+      try {
+        for (const k of Object.keys(localStorage)) {
+          if (/^sb-.*-auth-token/.test(k)) localStorage.removeItem(k);
+        }
+      } catch (e) {}
     }
-    /* Only a session-backed profile can be signed out of. Dropping a legacy
-       (unlinked) account here would delete it from this browser for good. */
-    if (local.data.profile && local.data.profile.authId) {
+    /* Cleared for every account, guest ones included: a guest account has no
+       session to end, and leaving it here is what made sign-out look dead. */
+    if (local.data.profile) {
       local.data.profile = null;
       local.save();
     }
@@ -711,13 +732,17 @@
 
   async function authState() {
     const user = await authUser();
-    if (!user) return { signedIn: false, google: false, email: null, providers: [] };
+    /* account: this browser has someone signed in, session or not, so the
+       Settings page can offer Sign out for guest accounts too. */
+    const account = !!me();
+    if (!user) return { signedIn: false, google: false, email: null, providers: [], account: account };
     const providers = (user.identities || []).map((i) => i.provider);
     return {
       signedIn: true,
       google: providers.indexOf("google") !== -1,
       email: providers.indexOf("email") !== -1 ? user.email : null,
       providers: providers,
+      account: account,
     };
   }
 
@@ -766,6 +791,9 @@
     }
     local.ensure();
     local.save();
+    /* The login page offers every account this browser has used, so record it
+       here too: a sign-in made from Settings never passes that page. */
+    try { if (window.PhantomAccounts) window.PhantomAccounts.remember(local.data.profile, sb); } catch (e) {}
     return local.data.profile;
   }
 
@@ -824,9 +852,10 @@
     const cached = me();
 
     if (!user) {
-      /* Genuine sign-out: the profile was tied to a session, so drop it.
-         An unlinked legacy profile is not a session and stays. */
-      if (cached && cached.authId) { local.data.profile = null; local.save(); }
+      /* No session: keep the account this browser is on. Sign out is the
+         button in Settings, and it clears the profile itself; wiping it here
+         too would drop an account the moment its token expired, which is what
+         made entering a saved account fail on the next page load. */
       return me();
     }
 
