@@ -380,6 +380,9 @@ body.dock-right .dock-btn:focus-visible::before {
   box-shadow: 0 12px 26px -16px rgba(15, 23, 42, 0.3);
 }
 .acct-ad ins { display: block; }
+/* Never let the unit stretch the card: it stays the 300x250 box the
+   markup asks for, so the card cannot climb up over the grid. */
+.acct-ad { height: 252px; }
 /* On a phone the floating card would sit over the page, so keep the
    small screens clear of it until there is room. */
 @media (max-width: 760px) {
