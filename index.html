@@ -401,6 +401,7 @@
 				<h2 class="acct-pop-title" id="acct-pop-title">Sign in</h2>
 				<p class="acct-pop-desc">Sign in with Google, or with a code sent to your email. Your name, friends, messages and progress follow you to any link.</p>
 				<a class="acct-pop-cta" href="login.html">Sign in</a>
+				<button class="acct-pop-alt" type="button" id="acct-pop-demo">Demo Mode</button>
 			</div>
 		</div>
 
@@ -1578,6 +1579,14 @@ window.escHtml = function escHtml(s) {
 
 				function goView(key) {
 					if (!DOCK_VIEWS.includes(key)) return;
+					/* A Demo Mode guest gets the catalogue, the browser and the
+					   leaderboard only. Messages, Calls and Settings need an
+					   account, so the tab opens the sign-in card instead. */
+					if (window.__demoMode && (key === "messages" || key === "calls" || key === "settings")) {
+						const gate = document.getElementById("acct-popup");
+						if (gate) gate.hidden = false;
+						return;
+					}
 					/* The page slides in from the side the tab came from (see
 					   the view-slide-* keyframes in new.css), so a step right
 					   enters from the right. Re-clicking the current tab only
@@ -2028,6 +2037,18 @@ window.escHtml = function escHtml(s) {
 						popup.classList.toggle("acct-pop-locked", on);
 						document.body.classList.toggle("acct-lock", on);
 					}
+
+					/* Demo Mode: a guest pass for this visit only. The flag is a
+					   variable, never storage, so a reload or a later visit shows
+					   this card again. Messages, Calls and Settings stay shut for
+					   a guest - goView turns those tabs back into this card. */
+					const demoBtn = document.getElementById("acct-pop-demo");
+					if (demoBtn) demoBtn.addEventListener("click", () => {
+						window.__demoMode = true;
+						popup.hidden = true;
+						popup.classList.remove("acct-pop-locked", "acct-pop-denied");
+						document.body.classList.remove("acct-lock");
+					});
 					function localProfile() {
 						try { return (JSON.parse(localStorage.getItem("social.v1") || "null") || {}).profile || null; }
 						catch (e) { return null; }
@@ -2042,7 +2063,8 @@ window.escHtml = function escHtml(s) {
 							popup.classList.remove("acct-pop-denied");
 							lock(false);
 							if (window.pushAccent) window.pushAccent();
-						} else {
+						} else if (!window.__demoMode) {
+							/* A guest already chose Demo Mode, so leave the card shut. */
 							popup.hidden = false;
 							lock(true);
 						}
@@ -2690,7 +2712,8 @@ window.escHtml = function escHtml(s) {
 						popup.classList.add("acct-pop-denied");
 					}
 					const close = () => {
-						if (!hasProfile()) return deny();
+						/* A guest may close the card; the next visit asks again. */
+						if (!hasProfile() && !window.__demoMode) return deny();
 						popup.hidden = true;
 						popup.classList.remove("acct-pop-locked", "acct-pop-denied");
 						document.body.classList.remove("acct-lock");
