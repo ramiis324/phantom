@@ -37,7 +37,7 @@
     </style>
     <script src="scramjet/scramjet.js"></script>
     <script src="controller/controller.api.js"></script>
-    <script src="wisp-failover.js?v=1"></script>
+    <script src="wisp-failover.js?v=2"></script>
 </head>
 <body>
     <div id="site-stage"></div>
@@ -68,6 +68,36 @@
                         "tiktok.com", "tiktokv.com", "tiktokcdn.com",
                         "tiktokcdn-us.com", "ttlivecdn.com", "ttvnw.net",
                         "byteoversea.com", "ibytedtos.com", "ibyteimg.com"
+                    ]
+                },
+                instagram: {
+                    name: "Instagram",
+                    url: "https://www.instagram.com/",
+                    /* Same list as the loader: the pages, the photo and
+                       video CDNs, the Facebook login hop and Google's
+                       sign-in pages. */
+                    hosts: [
+                        "instagram.com", "cdninstagram.com", "fbcdn.net",
+                        "fbsbx.com", "facebook.com", "connect.facebook.net",
+                        "instagramstatic-a.akamaihd.net",
+                        "google.com", "gstatic.com", "googleapis.com",
+                        "googleusercontent.com"
+                    ]
+                    /* Same note as the loader: sign-in is counted per address,
+                       so a relay of your own goes here as
+                       wisp: "wss://your-relay/wisp/" when you have one that
+                       Instagram answers. */
+                },
+                youtube: {
+                    name: "YouTube",
+                    url: "https://www.youtube.com/",
+                    /* Same list as the loader: the pages, the thumbnails, the
+                       video CDN and Google's sign-in pages. */
+                    hosts: [
+                        "youtube.com", "youtu.be", "youtube-nocookie.com",
+                        "ytimg.com", "ggpht.com", "googlevideo.com",
+                        "google.com", "googleapis.com", "gstatic.com",
+                        "googleusercontent.com"
                     ]
                 },
                 krillion: {
@@ -351,7 +381,7 @@
                     var mod = await import("./libcurl/index.js");
                     var relay = await PhantomWisp.connect(function (url) {
                         return new mod.default({ wisp: url });
-                    });
+                    }, { first: site.wisp });
                     if (!relay) throw new Error("no relay answered");
                     var transport = relay.transport;
                     blockTrackers(transport);
@@ -383,7 +413,7 @@
                         import("./libcurl/index.js").then(function (lib) {
                             return PhantomWisp.failover(controller, function (url) {
                                 return new lib.default({ wisp: url });
-                            });
+                            }, { first: site.wisp });
                         }).then(function (found) {
                             if (!found) return;
                             blockTrackers(found.transport);

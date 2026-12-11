@@ -1,0 +1,425 @@
+/* ============================================================
+   lab/ — redesign sandbox
+   Loaded after style.css / messenger.css / new.css, so anything
+   here overrides the live look without touching it.
+
+   Reference: a neutral component sheet — white page, light grey
+   cards, generous radii, small muted type, no accent hue.
+   ============================================================ */
+
+:root,
+html body {
+  /* No hue: a neutral grey that still works as a background behind
+     white text and as a foreground. */
+  --accent: #3c3c3f;
+  --accent2: #1d1d1f;
+}
+
+/* --- Reference tokens ----------------------------------------------- */
+:root {
+  --lab-bg: #ffffff;
+  --lab-card: #f1f1f1;
+  --lab-card-hover: #ebebeb;
+  --lab-surface-2: #f4f4f5;
+  --lab-border: #e6e6e8;
+  --lab-text: #1d1d1f;
+  --lab-text-muted: #86868b;
+  --lab-text-soft: #9a9aa0;
+  --lab-radius-card: 18px;
+  --lab-radius-control: 10px;
+  --lab-font: Inter, "Product Sans", -apple-system, "Segoe UI", sans-serif;
+  /* Side breathing room: scales with the window instead of staying at 20px. */
+  --lab-gutter: clamp(24px, 3.6vw, 72px);
+  --lab-bar: clamp(62px, 4.6vw, 76px);
+  --lab-control: clamp(34px, 2.5vw, 42px);
+}
+
+/* --- Canvas ---------------------------------------------------------
+   White in both themes, so the dark palette cannot leak through while
+   the redesign is in progress. No aurora, no gradient wash. */
+html body,
+html body.theme-night,
+html body.theme-day {
+  background: #fff;
+  color: var(--lab-text);
+}
+
+.home-aurora-host,
+.aurora-canvas {
+  display: none !important;
+}
+
+/* --- Top bar --------------------------------------------------------
+   Sits on the page, not on a separate panel: no border, no shadow. */
+.lab-topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 400;
+  height: var(--lab-bar);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 var(--lab-gutter);
+  background: #fff;
+  border: 0;
+  box-shadow: none;
+  font-family: var(--lab-font);
+}
+
+.lab-brand {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  text-decoration: none;
+  color: var(--lab-text);
+  white-space: nowrap;
+}
+
+/* The mark sits at text size, not as a big corner logo. */
+.lab-mark {
+  height: clamp(20px, 1.65vw, 26px);
+  width: auto;
+  display: block;
+  opacity: 0.92;
+  align-self: center;
+}
+
+.lab-word {
+  font-size: clamp(17px, 1.35vw, 21px);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--lab-text);
+}
+
+.lab-slash {
+  font-size: clamp(17px, 1.35vw, 21px);
+  font-weight: 400;
+  color: #d2d2d6;
+}
+
+.lab-sub {
+  font-size: clamp(14.5px, 1.05vw, 16px);
+  font-weight: 400;
+  letter-spacing: -0.005em;
+  color: var(--lab-text-muted);
+}
+
+.lab-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* Segmented filter. */
+.lab-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  background: var(--lab-surface-2);
+  border-radius: var(--lab-radius-control);
+}
+
+.lab-seg-btn {
+  appearance: none;
+  border: 0;
+  margin: 0;
+  /* The site gives every button a fixed height; this control sizes itself. */
+  height: clamp(28px, 2.3vw, 38px);
+  display: inline-flex;
+  align-items: center;
+  padding: 0 clamp(10px, 0.85vw, 16px);
+  border-radius: 8px;
+  background: transparent;
+  color: #6e6e73;
+  font-family: inherit;
+  font-size: clamp(12.5px, 0.95vw, 15px);
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.lab-seg-btn:hover { color: var(--lab-text); }
+
+.lab-seg-btn.is-active {
+  background: #fff;
+  color: var(--lab-text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+}
+
+.lab-seg-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* Search. */
+.lab-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: clamp(220px, 20vw, 340px);
+  height: var(--lab-control);
+  box-sizing: border-box;
+  padding: 0 8px 0 10px;
+  background: var(--lab-surface-2);
+  border: 1px solid transparent;
+  border-radius: var(--lab-radius-control);
+  color: var(--lab-text-muted);
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.lab-search:focus-within {
+  background: #fff;
+  border-color: #dcdce0;
+}
+
+.lab-search-icon { flex: none; }
+
+/* style.css still dresses #search-input as the old pill: 3px border,
+   100px radius, 12px padding and a 2px accent ring. All of it has to go,
+   otherwise that older field paints over this one. */
+.lab-search input,
+.lab-topbar #search-input,
+.lab-topbar #search-input:hover,
+.lab-topbar #search-input:focus {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+  margin: 0;
+  border: 0 !important;
+  border-radius: 0 !important;
+  outline: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--lab-text) !important;
+  font-family: inherit;
+  font-size: clamp(12.5px, 0.85vw, 14px);
+  font-weight: 400;
+  letter-spacing: -0.005em;
+  padding: 0 !important;
+  transition: none;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.lab-search input::placeholder,
+.lab-topbar #search-input::placeholder {
+  color: var(--lab-text-soft) !important;
+  opacity: 1 !important;
+}
+
+.lab-search input:focus::placeholder { color: #b4b4ba !important; }
+
+.lab-kbd {
+  flex: none;
+  font-family: inherit;
+  font-size: 11px;
+  line-height: 1;
+  color: #8e8e93;
+  background: #fff;
+  border: 1px solid #e2e2e6;
+  border-radius: 5px;
+  padding: 2px 5px;
+  font-weight: 500;
+}
+
+.lab-search #clear-btn {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  min-height: 0;
+  display: none;
+  position: static;
+  transform: none;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--lab-text-muted);
+  font-family: inherit;
+  font-size: 10px;
+  line-height: 16px;
+  text-align: center;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.lab-search #clear-btn:hover { color: var(--lab-text); }
+
+/* Square icon button next to the search. */
+.lab-icon-btn {
+  appearance: none;
+  flex: none;
+  width: var(--lab-control);
+  height: var(--lab-control);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--lab-radius-control);
+  background: var(--lab-surface-2);
+  color: #4c4c51;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.lab-icon-btn:hover { background: #ececee; color: var(--lab-text); }
+
+.lab-icon-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.lab-icon-btn .ico-dense { display: none; }
+body.lab-dense .lab-icon-btn .ico-dense { display: block; }
+body.lab-dense .lab-icon-btn .ico-cozy { display: none; }
+
+/* --- Frame ----------------------------------------------------------
+   The live page pads main by 20px on each side; the gutter replaces it so
+   the grid really does run edge to edge inside one margin. */
+main.main {
+  padding-top: var(--lab-bar);
+  padding-left: 0;
+  padding-right: 0;
+}
+
+/* Account card is hidden for now. */
+.acct-wrap { display: none !important; }
+
+/* The live page caps the explore view at 1100px. The lab stretches it
+   to the window, with the gutter as the only margin. */
+#games-view {
+  max-width: none !important;
+  width: 100%;
+  margin: 0;
+  padding: clamp(20px, 1.9vw, 32px) var(--lab-gutter) 0;
+  box-sizing: border-box;
+}
+
+/* --- Cards ---------------------------------------------------------
+   The reference: a dense grid of light grey squares with the label
+   centred in the middle, no borders, generous radii. */
+/* new.css pins the list to flex with !important and styles rows at
+   #games-view .game-row, so the card rules carry an extra id. */
+#games-view #game-links {
+  --lab-cols: 4;
+  display: grid !important;
+  grid-template-columns: repeat(var(--lab-cols), minmax(0, 1fr));
+  gap: clamp(16px, 1.15vw, 22px);
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  align-items: stretch;
+  justify-content: stretch;
+  flex-wrap: nowrap;
+  overflow: visible;
+}
+
+body.lab-dense #games-view #game-links { --lab-cols: 6; }
+
+#games-view #game-links .game-divider {
+  grid-column: 1 / -1;
+  margin: 10px 0 2px;
+  padding: 0;
+  border: 0;
+  display: block;
+}
+
+#games-view #game-links .game-divider span {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--lab-text-soft);
+}
+
+#games-view #game-links .game-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 1 / 1;
+  padding: clamp(16px, 1.3vw, 24px);
+  background: var(--lab-card);
+  border: 0;
+  border-radius: clamp(18px, 1.7vw, 26px);
+  box-shadow: none;
+  text-align: center;
+  overflow: hidden;
+  transform: none;
+  transition: background 0.15s ease;
+}
+
+#games-view #game-links .game-row:hover {
+  background: var(--lab-card-hover);
+  transform: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+#games-view #game-links .game-info {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+}
+
+#games-view #game-links .game-row .name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  width: 100%;
+  font-size: clamp(13.5px, 1.1vw, 17px);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+  color: var(--lab-text);
+  text-align: center;
+  white-space: normal;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+}
+
+/* Hover meta (playtime, remove button) does not belong in the card. */
+#games-view #game-links .game-pop { display: none !important; }
+
+/* Section labels and empty states span the whole grid. */
+#games-view #game-links .no-results { grid-column: 1 / -1; }
+
+@media (max-width: 900px) {
+  #game-links { --lab-cols: 3; }
+  body.lab-dense #game-links { --lab-cols: 4; }
+}
+
+@media (max-width: 620px) {
+  .lab-topbar { gap: 10px; padding: 0 var(--lab-gutter); height: 58px; }
+  .lab-search { width: 150px; }
+  .lab-seg-btn { padding: 0 9px; }
+  .lab-word, .lab-slash { font-size: 15px; }
+  .lab-sub { font-size: 13px; }
+  main.main { padding-top: 58px; }
+  #game-links { --lab-cols: 2; gap: 12px; }
+  body.lab-dense #game-links { --lab-cols: 3; }
+  #game-links .game-row { padding: 10px; border-radius: 14px; }
+  #game-links .game-row .name { font-size: 12px; }
+}

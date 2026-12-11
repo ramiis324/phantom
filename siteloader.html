@@ -32,7 +32,7 @@
     <link rel="stylesheet" href="toolbox.css?v=23" />
     <script src="scramjet/scramjet.js"></script>
     <script src="controller/controller.api.js"></script>
-    <script src="wisp-failover.js?v=1"></script>
+    <script src="wisp-failover.js?v=2"></script>
         <style>
         :root {
             --accent: greenyellow;
@@ -711,6 +711,46 @@
                     "tiktok.com", "tiktokv.com", "tiktokcdn.com",
                     "tiktokcdn-us.com", "ttlivecdn.com", "ttvnw.net",
                     "byteoversea.com", "ibytedtos.com", "ibyteimg.com"
+                ]
+            },
+            instagram: {
+                name: "Instagram",
+                url: "https://www.instagram.com/",
+                /* The pages come from instagram.com, every photo and video
+                   from cdninstagram.com and fbcdn.net, and the login hop
+                   opens facebook.com. "Continue with Google" then hands off
+                   to Google's own pages; an unlisted host at any of these
+                   covers the frame with the note, so keep the set whole. */
+                hosts: [
+                    "instagram.com", "cdninstagram.com", "fbcdn.net",
+                    "fbsbx.com", "facebook.com", "connect.facebook.net",
+                    "instagramstatic-a.akamaihd.net",
+                    "google.com", "gstatic.com", "googleapis.com",
+                    "googleusercontent.com"
+                ]
+                /* Instagram counts a sign-in against the address it comes
+                   from, and the public relays put every user of this build on
+                   one shared address, so a first try can read as a rate
+                   limit: the password is called wrong, and the account lookup
+                   says "Something went wrong". A relay of your own that
+                   Instagram answers fixes that. Name it here as
+                   wisp: "wss://your-relay/wisp/", or try one once with
+                   ?wisp=wss://your-relay/wisp/ - the chain falls back to the
+                   public relays if it is down. */
+            },
+            youtube: {
+                name: "YouTube",
+                url: "https://www.youtube.com/",
+                /* The pages and the player come from youtube.com, the
+                   thumbnails from ytimg.com and ggpht.com, the video from
+                   googlevideo.com, and the sign-in from Google's own pages.
+                   youtu.be covers a shared link, which its own player
+                   follows back to youtube.com. */
+                hosts: [
+                    "youtube.com", "youtu.be", "youtube-nocookie.com",
+                    "ytimg.com", "ggpht.com", "googlevideo.com",
+                    "google.com", "googleapis.com", "gstatic.com",
+                    "googleusercontent.com"
                 ]
             },
             krillion: {
@@ -1763,7 +1803,7 @@
                 var mod = await import("./libcurl/index.js");
                 var found = await PhantomWisp.failover(siteController, function (url) {
                     return new mod.default({ wisp: url });
-                });
+                }, { first: site.wisp });
                 if (found) {
                     blockTrackers(found.transport);
                     watchNetwork(found.transport);
@@ -2009,7 +2049,7 @@
                 var mod = await import("./libcurl/index.js");
                 var relay = await PhantomWisp.connect(function (url) {
                     return new mod.default({ wisp: url });
-                });
+                }, { first: site.wisp });
                 if (!relay) throw new Error("no relay answered");
                 var transport = relay.transport;
                 blockTrackers(transport);

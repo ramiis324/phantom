@@ -6306,6 +6306,58 @@ body.theme-day .brw-card:hover { background: #f6f7f9; }
   border-radius: 8px;
   image-rendering: auto;
 }
+/* Instagram: the name is set in the brand's own face, Instagram Sans, which
+   is also the family behind the 2026 redraw of the wordmark. Meta does not
+   give the family out, so the Bold cut is linked from cdnfonts, the same
+   host the Google Sans link in index.html comes from. If that link ever
+   stops answering, the name falls back to Inter. */
+@font-face {
+  font-family: "Instagram Sans";
+  src: url("https://fonts.cdnfonts.com/s/83263/InstagramSansBold.woff") format("woff");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+.brw-name-instagram {
+  font-family: "Instagram Sans", "Inter", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 40px;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-transform: none;
+  white-space: nowrap;
+}
+/* Its glyph is the camera in the brand gradient, drawn here so it stays
+   sharp at card size, a little larger than the plain marks beside it. */
+.brw-card-instagram .brw-mark svg {
+  width: 34px;
+  height: 34px;
+}
+/* YouTube: YouTube Sans is the brand's own face, and the Bold cut sets the
+   wordmark. Like Instagram Sans it is not given out, so it is linked from
+   cdnfonts, and Inter carries the name if that link stops answering. */
+@font-face {
+  font-family: "YouTube Sans";
+  src: url("https://fonts.cdnfonts.com/s/66594/YouTubeSansBold.woff") format("woff");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+.brw-name-youtube {
+  font-family: "YouTube Sans", "Inter", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 40px;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  text-transform: none;
+  white-space: nowrap;
+}
+/* Its glyph is the red tile with the white play mark, drawn here at the size
+   of the plain marks beside it. */
+.brw-card-youtube .brw-mark svg {
+  width: 36px;
+  height: 36px;
+}
 /* Its mark is a square red lockup on a white tile, so it keeps the smooth
    scaling the pixel-logos opt out of. */
 .brw-card-espn .brw-logo img {

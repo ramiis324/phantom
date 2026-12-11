@@ -118,14 +118,18 @@
         writeRaw(GOOD_KEY, url);
     }
 
-    /* Order is preference: a chosen relay, then the one that last worked,
-       then the fastest public one, then the rest. */
-    function candidates() {
+    /* Order is preference: a relay picked for this site, then a chosen relay,
+       then the one that last worked, then the fastest public one, then the
+       rest. A site relay is passed in, not stored: a site that counts one
+       sign-in per address needs its own address without moving every other
+       site off the shared one. */
+    function candidates(first) {
         var out = [];
         function add(url) {
             var u = clean(url);
             if (u && out.indexOf(u) === -1) out.push(u);
         }
+        add(first);
         add(override());
         add(readRaw(GOOD_KEY));
         add(PRIMARY);
@@ -221,11 +225,12 @@
     function connect(makeTransport, opts) {
         opts = opts || {};
         var skip = opts.skip || [];
+        var first = clean(opts.first);
         var onTry = opts.onTry;
         var half = null;
 
         function urls(ignoreDead) {
-            return candidates().filter(function (url) {
+            return candidates(first).filter(function (url) {
                 if (skip.indexOf(url) !== -1) return false;
                 return ignoreDead ? true : !isDead(url);
             });
@@ -241,7 +246,13 @@
                     if (!up) { markDead(url); return next(); }
                     return attempt(makeTransport, url).then(function (found) {
                         if (!found) { markDead(url); return next(); }
-                        if (found.verified) { markAlive(url); return found; }
+                        if (found.verified) {
+                            /* A site's own relay wins for that site only, so it
+                               does not become the "last good" relay that every
+                               other site then tries first. */
+                            if (url !== first) markAlive(url);
+                            return found;
+                        }
                         markDead(url);
                         if (!half) half = found;
                         return next();
