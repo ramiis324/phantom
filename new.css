@@ -3974,6 +3974,9 @@ body.theme-night .msg-unread-dot { box-shadow: 0 0 0 2px #111; }
 .msg-modal-close:hover { background: #333; }
 .msg-modal-search { padding: 12px 16px; border-bottom: 1px solid #2b2b31; }
 .msg-search-input {
+  /* border-box: a 100% width plus side padding and a border would be wider
+     than the modal, which clips the right edge of the box */
+  box-sizing: border-box;
   width: 100%; height: 40px; border: 1px solid #333; border-radius: 10px; background: #141417;
   color: #f5f5f5; padding: 0 12px; font: inherit; font-size: 14px; outline: none;
 }
@@ -4198,6 +4201,9 @@ body.theme-night .site-logo img {
    Calls tab (UI shell - backend comes later)
    ============================================================ */
 .calls-wrap {
+  /* border-box: the 20px side padding must sit inside the 100% width, or the
+     wrap overflows its parent by 40px and the stage centre drifts right */
+  box-sizing: border-box;
   width: 100%;
   max-width: 980px;
   margin: 0 auto;
@@ -4209,6 +4215,9 @@ body.theme-night .site-logo img {
   justify-content: center;
   gap: 22px;
 }
+/* the session wrap is display:flex, so the hidden attribute alone would not
+   hide it: nothing but the start area shows until a call starts */
+.calls-wrap[hidden] { display: none; }
 .calls-stage {
   width: 100%;
   display: flex;
@@ -4219,7 +4228,9 @@ body.theme-night .site-logo img {
 .calls-card {
   position: relative;
   flex: 1 1 0;
-  max-width: 460px;
+  /* 380px wide (285px tall at 4:3) keeps the tiles compact in a call;
+     updateCallLayout() uses the same width to cap the multi-card stage */
+  max-width: 380px;
   min-width: 0;
   aspect-ratio: 4 / 3;
   border-radius: 22px;
@@ -4232,6 +4243,8 @@ body.theme-night .site-logo img {
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 body.theme-night .calls-card { background: #1d1d21; border-color: #2a2a2f; }
+/* .calls-card is display:flex, so the hidden attribute alone does not hide it */
+.calls-card[hidden] { display: none; }
 .calls-avatar {
   width: 84px;
   height: 84px;
@@ -4359,7 +4372,11 @@ body.theme-day .msg-icon-opt:hover { background: #e2e5ea; }
    Calls v1: friends hub + live session + ring overlay
    ============================================================ */
 .calls-hub {
-  max-width: 460px;
+  /* width: 100% so the two halves use the whole calls column; a shrink-to-fit
+     hub stayed at its content width and the halves looked cramped */
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 980px;
   margin: 0 auto;
   padding: 24px 20px 90px;
 }
@@ -4401,6 +4418,20 @@ body.theme-day .msg-icon-opt:hover { background: #e2e5ea; }
 body.theme-night .calls-friend { background: #1d1d21; border-color: #2a2a2f; }
 .calls-friend:hover { filter: brightness(0.97); }
 .calls-friend-info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+/* call picker: one gap between the cards (the rows themselves have no
+   margin), plus a small label when groups and people share the list */
+#calls-pick-list { display: flex; flex-direction: column; gap: 8px; }
+#calls-pick-list .calls-pick-head {
+  margin: 6px 2px 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.55;
+}
+#calls-pick-list .calls-pick-head:first-child { margin-top: 0; }
+.calls-friend[disabled] { opacity: 0.55; cursor: default; }
+.calls-friend[disabled]:hover { filter: none; }
 .calls-friend-name { font-weight: 600; font-size: 14px; }
 .calls-friend-sub { font-size: 12px; opacity: 0.6; }
 .calls-friend-sub.online { color: #22c55e; opacity: 1; }
@@ -4537,7 +4568,7 @@ body.theme-night .calls-idle-card { background: #1d1d21; border-color: #2a2a2f; 
 .calls-idle-card .calls-avatar { width: 84px; height: 84px; }
 .calls-idle-text { font-size: 14px; font-weight: 600; opacity: 0.7; }
 .calls-bar-idle { margin-top: 18px; justify-content: center; }
-.calls-stage.single .calls-peer-card { max-width: 520px; }
+.calls-stage.single .calls-peer-card { max-width: 440px; }
 #calls-leave.danger { background: #ef4444 !important; color: #fff !important; }
 #calls-leave.danger:hover { background: #dc2626 !important; }
 
@@ -4548,11 +4579,112 @@ body.theme-night .calls-idle-card { background: #1d1d21; border-color: #2a2a2f; 
 /* message toast sits lower if needed; simple fixed offset below call toast area */
 .call-toast.msg-toast { top: 170px; }
 
-/* idle hub layout cleanup */
+/* idle hub: two halves — your card and the call controls on the left,
+   quick calls (friends and groups in one list) on the right */
 .calls-idle-wrap { min-height: calc(100vh - 170px); }
-.calls-idle-card-main { max-width: 420px; }
+.calls-idle-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+  width: 100%;
+}
+.calls-idle-left {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  min-width: 0;
+}
+.calls-idle-card-main {
+  /* flex: none + auto height so the 4:3 card keeps its size in the column;
+     the shared .calls-card rule sets flex: 1 1 0, which flattened it */
+  flex: none;
+  height: auto;
+  width: 100%;
+  max-width: 420px;
+  flex-direction: column;
+  gap: 10px;
+}
 .calls-idle-card-main .calls-avatar { width: 88px; height: 88px; }
+.calls-idle-name { font-size: 18px; font-weight: 700; }
+.calls-idle-sub { font-size: 12px; font-weight: 600; opacity: 0.6; }
+.calls-idle-sub.online { color: #22c55e; opacity: 1; }
+.calls-idle-sub.away { color: #eab308; opacity: 1; }
+.calls-quick {
+  box-sizing: border-box;
+  justify-self: center;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 460px;
+  max-height: min(480px, calc(100vh - 220px));
+  min-height: 0;
+  padding: 16px;
+  border-radius: 22px;
+  border: 1px solid #e5e7eb;
+  background: #f5f6f8;
+}
+body.theme-night .calls-quick { background: #1d1d21; border-color: #2a2a2f; }
+.calls-quick-head h2 { margin: 0; font-size: 15px; font-weight: 700; }
+.calls-quick-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  min-height: 0;
+  padding-right: 2px;
+  /* five rows fit (row 60px + 8px gap), the rest scrolls */
+  max-height: calc(5 * 60px + 4 * 8px);
+}
+/* rows keep their full height in the scrolling column instead of being
+   squeezed to fit the max-height above */
+.calls-quick-list > .calls-friend { flex: 0 0 auto; min-height: 60px; }
+@media (max-width: 820px) {
+  .calls-idle-grid { grid-template-columns: minmax(0, 1fr); }
+  .calls-quick { max-height: none; }
+}
 .calls-debug { margin-top: 14px; font-size: 11px; opacity: 0.55; text-align: center; word-break: break-all; }
+
+/* a person we rang who has not joined yet: their card shows the ring */
+.calls-card.is-ringing .calls-avatar { opacity: 0.6; }
+
+/* unread chat badge on the chat button */
+#calls-chat-btn { position: relative; }
+.calls-chat-badge {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #ef4444;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  box-shadow: 0 0 0 2px #fff;
+  pointer-events: none;
+}
+.calls-chat-badge[hidden] { display: none; }
+body.theme-night .calls-chat-badge { box-shadow: 0 0 0 2px #1d1d21; }
+/* bottom right, so it never covers the name tag on the same card */
+.calls-pending-label {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  z-index: 3;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  pointer-events: none;
+}
 
 /* multi-party: remotes container + dynamic peer cards */
 .calls-remotes {

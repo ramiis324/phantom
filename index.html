@@ -63,7 +63,7 @@
 		</script>
 		<link rel="stylesheet" href="style.css?v=5" />
 		<link rel="stylesheet" href="messenger.css?v=4" />
-		<link rel="stylesheet" href="new.css?v=196" />
+		<link rel="stylesheet" href="new.css?v=200" />
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet" />
@@ -976,11 +976,13 @@
 						<section id="calls-view" class="view">
 				<div class="calls-hub" id="calls-hub">
 					<div class="calls-wrap calls-idle-wrap">
-						<div class="calls-stage single">
+						<div class="calls-idle-grid">
+						<div class="calls-idle-left">
 							<div class="calls-card calls-idle-card-main">
 								<div class="calls-avatar" id="calls-idle-avatar"></div>
+								<div class="calls-idle-name" id="calls-idle-name">You</div>
+								<div class="calls-idle-sub" id="calls-idle-sub">Ready to call</div>
 							</div>
-						</div>
 						<div class="calls-bar">
 							<button class="calls-call-btn" id="calls-start-btn" type="button">
 								<span class="calls-primary-ico" id="calls-start-ico"></span>
@@ -996,6 +998,14 @@
 								<svg class="calls-ico-on" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" color="currentColor" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.8135V9.18646C14 6.04126 14 4.46866 13.0747 4.0773C12.1494 3.68593 11.0603 4.79793 8.88232 7.02192C7.75439 8.17365 7.11085 8.42869 5.50604 8.42869C4.10257 8.42869 3.40084 8.42869 2.89675 8.77262C1.85035 9.48655 2.00852 10.882 2.00852 12C2.00852 13.118 1.85035 14.5134 2.89675 15.2274C3.40084 15.5713 4.10257 15.5713 5.50604 15.5713C7.11085 15.5713 7.75439 15.8264 8.88232 16.9781C11.0603 19.2021 12.1494 20.3141 13.0747 19.9227C14 19.5313 14 17.9587 14 14.8135Z"></path><path d="M17 9C17.6254 9.81968 18 10.8634 18 12C18 13.1366 17.6254 14.1803 17 15"></path><path d="M20 7C21.2508 8.36613 22 10.1057 22 12C22 13.8943 21.2508 15.6339 20 17"></path></svg>
 								<svg class="calls-ico-off" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" color="currentColor" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 22L2 2"></path><path d="M17 10C17.6296 10.7667 18 11.7054 18 12.7195C18 13.1635 17.929 13.593 17.7963 14"></path><path d="M20 8C21.2508 9.22951 22 10.7952 22 12.5C22 13.9164 21.4829 15.2367 20.5906 16.348"></path><path d="M14 14C14 17.1452 14 19.5313 13.074 19.9227C12.1481 20.3141 11.0583 19.2021 8.8787 16.9781C7.7499 15.8264 7.106 15.5713 5.5 15.5713C4.3879 15.5713 3.02749 15.7187 2.33706 14.6643C2 14.1496 2 13.4331 2 12C2 10.5669 2 9.85038 2.33706 9.33566C3.02749 8.28131 4.3879 8.42869 5.5 8.42869C6.60725 8.42869 7.3569 8.43869 7.96 7.96M14 9.5C14 6.3548 14.026 4.46866 13.1 4.0773C12.3292 3.75147 11.5323 4.46765 10 6"></path></svg>
 							</button>
+						</div>
+						</div>
+						<div class="calls-quick">
+							<div class="calls-quick-head">
+								<h2>Quick calls</h2>
+							</div>
+							<div class="calls-quick-list" id="calls-quick-list"></div>
+						</div>
 						</div>
 					</div>
 				</div>
@@ -1034,7 +1044,7 @@
 							<span class="calls-primary-label">Call</span>
 						</button>
 						<button class="calls-round" id="calls-leave" type="button" data-tip="Leave call" title="Leave call">
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" color="currentColor" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 17L20 12L15 7" /><path d="M4 12H20" /><path d="M4 12C4 7.58172 7.58172 4 12 4M4 12C4 16.4183 7.58172 20 12 20" /></svg>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" color="currentColor" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6C14.4534 4.90658 14.3147 4.20985 13.9025 3.67376C13.7426 3.46574 13.5561 3.27954 13.3476 3.11992C12.5381 2.5 11.363 2.5 9.01286 2.5H8.51184C5.67786 2.5 4.26087 2.5 3.38046 3.37867C2.50006 4.25734 2.50004 5.67157 2.50003 8.49997L2.50002 15.5C2.50001 18.3284 2.5 19.7426 3.38042 20.6213C4.26083 21.5 5.67783 21.5 8.51184 21.5H9.01281C11.363 21.5 12.5381 21.5 13.3476 20.8801C13.556 20.7205 13.7426 20.5343 13.9025 20.3263C14.3147 19.7901 14.4534 19.0933 14.5 17.9996"></path><path d="M20.5 11.9999H8.50002M18 15.5C18 15.5 21.5 12.9223 21.5 12C21.5 11.0777 18 8.5 18 8.5"></path></svg>
 						</button>
 						<button class="calls-round off" id="calls-cam" type="button" aria-pressed="false" data-tip="Camera" title="Toggle camera">
 							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" color="currentColor" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12.6974 3.5H11.303C10.5884 3.5 10.2311 3.5 9.91067 3.612C9.71499 3.68039 9.53113 3.77879 9.36568 3.90367C9.09474 4.10816 8.89655 4.40544 8.50018 5L8.50017 5.00001C8.29717 5.30453 7.99794 5.75337 7.87867 5.87871C7.58314 6.18927 7.19563 6.39666 6.77329 6.47029C6.60284 6.5 6.41985 6.5 6.05387 6.5C5.07379 6.5 4.58376 6.5 4.18307 6.61342C3.18074 6.89716 2.39734 7.68055 2.1136 8.68289C2.00018 9.08357 2.00018 9.57361 2.00018 10.5537V14.5C2.00018 17.3284 2.00018 18.7426 2.87886 19.6213C3.75754 20.5 5.17176 20.5 8.00018 20.5H16.0002C18.8286 20.5 20.2428 20.5 21.1215 19.6213C22.0002 18.7426 22.0002 17.3284 22.0002 14.5V10.5537C22.0002 9.57361 22.0002 9.08357 21.8868 8.68289C21.603 7.68055 20.8196 6.89716 19.8173 6.61342C19.4166 6.5 18.9266 6.5 17.9465 6.5C17.5805 6.5 17.3975 6.5 17.2271 6.47029C16.8047 6.39666 16.4172 6.18927 16.1217 5.87871C16.0024 5.75336 15.7032 5.30451 15.5002 5C15.1038 4.40544 14.9056 4.10816 14.6347 3.90367C14.4692 3.77879 14.2854 3.68039 14.0897 3.612C13.7693 3.5 13.412 3.5 12.6974 3.5Z" stroke-linejoin="round"></path><path d="M16.0002 13C16.0002 15.2091 14.2093 17 12.0002 17C9.79104 17 8.00018 15.2091 8.00018 13C8.00018 10.7909 9.79104 9 12.0002 9C14.2093 9 16.0002 10.7909 16.0002 13Z" stroke-linejoin="round"></path><path d="M19.1252 9.5H19.0002M19.2502 9.5C19.2502 9.63807 19.1383 9.75 19.0002 9.75C18.8621 9.75 18.7502 9.63807 18.7502 9.5C18.7502 9.36193 18.8621 9.25 19.0002 9.25C19.1383 9.25 19.2502 9.36193 19.2502 9.5Z"></path></svg>
@@ -1047,6 +1057,7 @@
 							<svg class="calls-ico-off" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" color="currentColor" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 22L2 2"></path><path d="M17 10C17.6296 10.7667 18 11.7054 18 12.7195C18 13.1635 17.929 13.593 17.7963 14"></path><path d="M20 8C21.2508 9.22951 22 10.7952 22 12.5C22 13.9164 21.4829 15.2367 20.5906 16.348"></path><path d="M14 14C14 17.1452 14 19.5313 13.074 19.9227C12.1481 20.3141 11.0583 19.2021 8.8787 16.9781C7.7499 15.8264 7.106 15.5713 5.5 15.5713C4.3879 15.5713 3.02749 15.7187 2.33706 14.6643C2 14.1496 2 13.4331 2 12C2 10.5669 2 9.85038 2.33706 9.33566C3.02749 8.28131 4.3879 8.42869 5.5 8.42869C6.60725 8.42869 7.3569 8.43869 7.96 7.96M14 9.5C14 6.3548 14.026 4.46866 13.1 4.0773C12.3292 3.75147 11.5323 4.46765 10 6"></path></svg>
 						</button>
 						<button class="calls-round" id="calls-chat-btn" type="button" aria-pressed="false" data-tip="Chat" title="Chat">
+							<span class="calls-chat-badge" id="calls-chat-badge" hidden>0</span>
 							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" color="currentColor" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.87038 6.13264L14.7327 4.19538C18.033 3.10476 19.6831 2.55945 20.5579 3.43426C21.4327 4.30907 20.8874 5.95922 19.7968 9.25953L17.8595 15.1218C16.6236 18.8619 16.0056 20.7319 14.8796 20.9603C14.6411 21.0087 14.3955 21.0129 14.1549 20.9727C13.019 20.7832 12.3132 18.9359 10.9016 15.2413C10.6328 14.5376 10.4983 14.1858 10.2574 13.9127C10.2018 13.8497 10.1424 13.7903 10.0795 13.7348C9.80638 13.4938 9.45455 13.3594 8.75089 13.0906C5.05627 11.679 3.20896 10.9732 3.01945 9.83727C2.97931 9.59669 2.98353 9.35108 3.03189 9.11259C3.26025 7.98657 5.13029 7.36859 8.87038 6.13264Z"></path><path d="M12.8008 11.1865L15.498 8.48926"></path></svg>
 						</button>
 					</div>
@@ -1062,7 +1073,7 @@
 							</div>
 						</div>
 						<div class="msg-modal-search">
-							<input class="msg-search-input" id="calls-pick-search" type="text" placeholder="Search friends..." maxlength="40" autocomplete="off" />
+							<input class="msg-search-input" id="calls-pick-search" type="text" placeholder="Search friends or groups..." maxlength="40" autocomplete="off" />
 						</div>
 						<div class="msg-modal-body" id="calls-pick-list"></div>
 					</div>
@@ -7820,6 +7831,7 @@ const c = window.exploreGameCat(item.game);
 				const callsPrimaryLabel = callsPrimary ? callsPrimary.querySelector(".calls-primary-label") : null;
 				const callsLeave = document.getElementById("calls-leave");
 				const callsChatBtn = document.getElementById("calls-chat-btn");
+				const callsChatBadge = document.getElementById("calls-chat-badge");
 				const callsChatEl = document.getElementById("calls-chat");
 				const callsChatLogEl = document.getElementById("calls-chat-log");
 				const callsChatFormEl = document.getElementById("calls-chat-form");
@@ -7830,6 +7842,9 @@ const c = window.exploreGameCat(item.game);
 				const callsPickSearch = document.getElementById("calls-pick-search");
 				const callsIdleAvatar = document.getElementById("calls-idle-avatar");
 				const callsStage = document.getElementById("calls-stage");
+				const callsQuickList = document.getElementById("calls-quick-list");
+				const callsIdleName = document.getElementById("calls-idle-name");
+				const callsIdleSub = document.getElementById("calls-idle-sub");
 				const callsRemotes = document.getElementById("calls-remotes");
 				const camBtn = document.getElementById("calls-cam");
 				const micBtn = document.getElementById("calls-mic");
@@ -7904,6 +7919,12 @@ const c = window.exploreGameCat(item.game);
 					if (callsLocalAvatar) callsLocalAvatar.innerHTML = avatarHtml(p);
 					if (callsLocalName) setNameText(callsLocalName, p.username || "You");
 					if (callsIdleAvatar) callsIdleAvatar.innerHTML = avatarHtml(p);
+					if (callsIdleName) callsIdleName.textContent = p.username || "You";
+					if (callsIdleSub) {
+						const st = statusClass(p);
+						callsIdleSub.textContent = st === "online" ? "Online" : st === "away" ? "Away" : "Offline";
+						callsIdleSub.className = "calls-idle-sub " + st;
+					}
 				}
 				function renderCallsDebug() {
 					const el = document.getElementById("calls-debug");
@@ -7926,19 +7947,76 @@ const c = window.exploreGameCat(item.game);
 					paintLocalAvatar();
 					syncIdleToggles();
 					paintCallIcons();
+					renderCallsQuick();
 					renderCallsDebug();
+				}
+				/* Quick calls: friends and groups in one list, with no sections between
+				   them, sorted by name the way the message list mixes both kinds. */
+				function quickCallRows(meId) {
+					const rows = [];
+					(friends || []).forEach(p => {
+						if (!p || p.bot) return;
+						const st = statusClass(p);
+						rows.push({
+							key: "f:" + p.id,
+							name: p.username || "User",
+							sub: st === "online" ? "Online" : st === "away" ? "Away" : "Offline",
+							subClass: st,
+							person: p,
+							profile: p,
+						});
+					});
+					(groups || []).forEach(g => {
+						if (!g || !g.id) return;
+						const n = groupCallPeople(g, meId).length;
+						rows.push({
+							key: "g:" + g.id,
+							name: g.name || "Group",
+							sub: n ? "Group · " + n + (n === 1 ? " person" : " people") : "Group · nobody to call",
+							subClass: "",
+							group: g,
+							profile: g,
+						});
+					});
+					rows.sort((a, b) => String(a.name).localeCompare(String(b.name), undefined, { sensitivity: "base" }));
+					return rows;
+				}
+				function renderCallsQuick() {
+					const host = callsQuickList;
+					if (!host) return;
+					const meId = String((myProfile && myProfile.id) || getMyId() || "");
+					const rows = quickCallRows(meId);
+					if (!rows.length) {
+						host.innerHTML = `<div class="msg-empty-inline">No friends or groups yet.</div>`;
+						return;
+					}
+					host.innerHTML = rows.map(r => {
+						const attr = r.group ? `data-callgroup="${esc(r.group.id)}"` : `data-call="${esc(r.person.id)}"`;
+						return `<button class="calls-friend" type="button" ${attr}>
+							${avatarHtml(r.profile, r.person ? { status: true } : undefined)}
+							<span class="calls-friend-info">
+								<span class="calls-friend-name">${esc(r.name)}</span>
+								<span class="calls-friend-sub ${r.subClass}">${esc(r.sub)}</span>
+							</span>
+							${CALL_ICON_SM}
+						</button>`;
+					}).join("");
 				}
 				/* Card rows: full row of ceil(n/2) on top, the rest under it, centred.
 				   2 -> 2 | 3 -> 2+1 | 4 -> 2+2 | 5 -> 3+2 | 6 -> 3+3 | 7 -> 4+3 ... */
 				function updateCallLayout() {
-					const joined = !!(call && call.state === "active");
-					const extra = call ? Object.keys(call.remotes || {}).filter(id => !call.peer || String(call.peer.id) !== String(id)).length : 0;
+					/* your card shows as soon as you start or accept a call, so a group
+					   call shows you beside everyone who is ringing */
+					const joined = !!(call && call.state !== "incoming");
 					if (callsLocalCard) callsLocalCard.hidden = !joined;
 					if (!callsStage) return;
+					/* every card counts, so people who are still ringing keep a tile of
+					   their own before any media arrives */
+					const cards = Array.prototype.slice.call(callsStage.querySelectorAll(".calls-card")).filter(c => !c.hidden);
+					const extra = Math.max(0, cards.length - (joined ? 2 : 1));
 					const multi = joined && extra > 0;
 					callsStage.classList.toggle("single", !joined);
 					callsStage.classList.toggle("multi", multi);
-					const cards = Array.prototype.slice.call(callsStage.querySelectorAll(".calls-card")).filter(c => !c.hidden);
 					if (!multi || !cards.length) {
 						callsStage.style.removeProperty("grid-template-columns");
 						callsStage.style.removeProperty("max-width");
@@ -7953,7 +8031,7 @@ const c = window.exploreGameCat(item.game);
 					/* Cap the stage at `top` cards of the same width a 2-person call uses
 					   (460px + gaps), so joining a third person never resizes the cards;
 					   auto margins keep it centred in the calls column. */
-					callsStage.style.maxWidth = "calc(" + top + " * 460px + " + (top - 1) + " * 16px)";
+					callsStage.style.maxWidth = "calc(" + top + " * 380px + " + (top - 1) + " * 16px)";
 					const rowStart = bottom ? (top - bottom) + 1 : 1;
 					cards.forEach((c, i) => {
 						/* one declaration for start + span: setting grid-column-start on
@@ -7984,18 +8062,38 @@ const c = window.exploreGameCat(item.game);
 				}
 
 				/* --- call picker popup (friends list) --- */
+				/* people in a group who can actually be rung: no bots, not me */
+				function groupCallPeople(g, meId) {
+					const members = Array.isArray(g && g.members) ? g.members : [];
+					return members.filter(p => p && !p.bot && String(p.id) !== String(meId || ""));
+				}
 				function renderCallsPickList(q) {
 					const host = callsPickList;
 					if (!host) return;
 					const query = (q || "").toLowerCase().trim();
+					const meId = String((myProfile && myProfile.id) || getMyId() || "");
+					let callsGroups = (groups || []).filter(g => g && g.id);
+					if (query) callsGroups = callsGroups.filter(g => String(g.name || "").toLowerCase().includes(query));
 					let list = (friends || []).filter(p => p && !p.bot);
 					if (query) list = list.filter(p => String(p.username || "").toLowerCase().includes(query));
-					if (!list.length) {
-						host.innerHTML = `<div class="msg-empty-inline">${query ? "No friends match." : "No friends yet. Use Add friends."}</div>`;
+					if (!list.length && !callsGroups.length) {
+						host.innerHTML = `<div class="msg-empty-inline">${query ? "No friends or groups match." : "No friends yet. Use Add friends."}</div>`;
 						return;
 					}
-					const inCall = !!(call && call.state === "active");
-					host.innerHTML = list.map(p => {
+					/* group rows ring everyone in the group at once */
+					const groupsHtml = callsGroups.map(g => {
+						const n = groupCallPeople(g, meId).length;
+						const sub = n ? n + (n === 1 ? " person to call" : " people to call") : "Nobody to call";
+						return `<button class="calls-friend" type="button" data-callgroup="${esc(g.id)}"${n ? "" : " disabled"}>
+							${avatarHtml(g)}
+							<span class="calls-friend-info">
+								<span class="calls-friend-name">${esc(g.name || "Group")}</span>
+								<span class="calls-friend-sub">${sub}</span>
+							</span>
+							${CALL_ICON_SM}
+						</button>`;
+					}).join("");
+					const peopleHtml = list.map(p => {
 						const st = statusClass(p);
 						const label = st === "online" ? "Online" : st === "away" ? "Away" : "Offline";
 						return `<button class="calls-friend" type="button" data-call="${esc(p.id)}">
@@ -8007,12 +8105,108 @@ const c = window.exploreGameCat(item.game);
 							${CALL_ICON_SM}
 						</button>`;
 					}).join("");
+					host.innerHTML =
+						(groupsHtml ? `<div class="calls-pick-head">Group calls</div>` + groupsHtml : "") +
+						(peopleHtml ? `<div class="calls-pick-head">People</div>` + peopleHtml : "");
 				}
 				function openCallPicker() {
 					if (!callsPickOverlay) return;
 					openOverlay(callsPickOverlay);
 					if (callsPickSearch) { callsPickSearch.value = ""; callsPickSearch.focus(); }
 					renderCallsPickList("");
+				}
+				/* Invite people into the call I am in (or just started): each one gets
+				   a ringing row that points at the same room, so they all join it. */
+				async function invitePeopleIntoCall(people, roomId) {
+					for (const p of people) {
+						if (!call) return;
+						const pid = String(p.id);
+						const alreadyHere = (call.peer && String(call.peer.id) === pid) ||
+							!!(call.remotes && call.remotes[pid]) || !!(call.pcs && call.pcs[pid]);
+						if (alreadyHere) continue;
+						const here = 1 + Object.keys(call.remotes || {}).length;
+						if (here >= CALL_MAX_PEOPLE) {
+							setCallStatus("Call is full (" + CALL_MAX_PEOPLE + ")");
+							return;
+						}
+						try {
+							const inviteRow = await DB.startCall(pid, "video", roomId);
+							addPendingPeer(p, inviteRow && inviteRow.id);
+						} catch (err) { console.warn("[calls] invite", err); }
+					}
+					updateCallLayout();
+					renderCallFloat();
+				}
+				/* One person from the picker or the quick list: ring them, or invite
+				   them into the call that is already running. */
+				async function callFriendById(id) {
+					if (!id) return;
+					let peer = profileById(id);
+					if (!peer && window.DB && DB.getProfileById) {
+						try { peer = await DB.getProfileById(id); } catch (err) {}
+					}
+					if (!peer) peer = { id, username: "User" };
+					if (peer.bot) return;
+					if (call) {
+						if (call.state === "incoming" && call.peer && String(call.peer.id) === String(peer.id)) { acceptIncoming(); return; }
+						const pid = String(peer.id);
+						const alreadyHere = (call.peer && String(call.peer.id) === pid) || !!(call.remotes && call.remotes[pid]) || !!(call.pcs && call.pcs[pid]);
+						if (alreadyHere) {
+							setCallStatus((peer.username || "They") + " is already here");
+							setTimeout(() => { if (call && call.state === "active") setCallStatus(fmtElapsed()); }, 2200);
+							return;
+						}
+						const here = 1 + Object.keys(call.remotes || {}).length;
+						if (here >= CALL_MAX_PEOPLE) {
+							setCallStatus("Call is full (" + CALL_MAX_PEOPLE + ")");
+							setTimeout(() => { if (call && call.state === "active") setCallStatus(fmtElapsed()); }, 2500);
+							return;
+						}
+						/* anyone in the call can ring someone new into the same room */
+						try {
+							if (!window.DB || !DB.startCall) throw new Error("calls unavailable");
+							const inviteRow = await DB.startCall(pid, "video", (call.roomId || call.id));
+							addPendingPeer(peer, inviteRow && inviteRow.id);
+							setCallStatus("Invited " + (peer.username || "user") + "...");
+							setTimeout(() => { if (call && call.state === "active") setCallStatus(fmtElapsed()); }, 2500);
+						} catch (e) { console.warn("[calls] invite", e); setCallStatus("Could not invite"); }
+						return;
+					}
+					try { await startCallTo(peer); } catch (err) { console.warn("[calls] start", err); }
+				}
+				/* Call a whole group in one click: the first person starts the room,
+				   every other member is invited into that same room. If a call is
+				   already running, the group just joins it. */
+				async function startGroupCall(g) {
+					if (!g || !g.id) return;
+					if (!window.DB || !DB.startCall) {
+						setCallStatus("Could not start call: calls unavailable");
+						return;
+					}
+					const meId = String((myProfile && myProfile.id) || getMyId() || "");
+					let members = Array.isArray(g.members) ? g.members : [];
+					if (!members.length && DB.getGroupMembers) {
+						try { members = await DB.getGroupMembers(g.id); } catch (err) { members = []; }
+					}
+					const people = members.filter(p => p && !p.bot && String(p.id) !== meId);
+					if (!people.length) {
+						setCallStatus("Nobody in " + (g.name || "this group") + " to call");
+						setTimeout(() => { if (call && call.state === "active") setCallStatus(fmtElapsed()); }, 2500);
+						return;
+					}
+					if (call) {
+						setCallStatus("Inviting " + (g.name || "the group") + "...");
+						await invitePeopleIntoCall(people, call.roomId || call.id);
+						setTimeout(() => { if (call && call.state === "active") setCallStatus(fmtElapsed()); }, 2500);
+						return;
+					}
+					await startCallTo(people[0]);
+					if (!call || !call.roomId) return; // the first ring did not start
+					if (people.length > 1) {
+						/* each ringing card carries its own "Ringing…", so no count here */
+						await invitePeopleIntoCall(people.slice(1), call.roomId);
+						setTimeout(() => { if (call && call.state === "active") setCallStatus(fmtElapsed()); }, 3000);
+					}
 				}
 				const callsStartIco = document.getElementById("calls-start-ico");
 				if (callsStartIco) callsStartIco.innerHTML = CALL_ICON_SM;
@@ -8080,40 +8274,31 @@ const c = window.exploreGameCat(item.game);
 					}
 				});
 				if (callsPickList) callsPickList.addEventListener("click", async (e) => {
+					const gb = e.target.closest("[data-callgroup]");
+					if (gb) {
+						if (callsPickOverlay) closeOverlay(callsPickOverlay);
+						const g = (groups || []).find(x => x && String(x.id) === String(gb.dataset.callgroup));
+						if (!g) return;
+						try { await startGroupCall(g); } catch (err) { console.warn("[calls] group call", err); }
+						return;
+					}
 					const b = e.target.closest("[data-call]");
 					if (!b) return;
 					if (callsPickOverlay) closeOverlay(callsPickOverlay);
-					let peer = profileById(b.dataset.call);
-					if (!peer && window.DB && DB.getProfileById) {
-						try { peer = await DB.getProfileById(b.dataset.call); } catch (err) {}
-					}
-					if (!peer) peer = { id: b.dataset.call, username: "User" };
-					if (peer.bot) return;
-					if (call) {
-						if (call.state === "incoming" && call.peer && String(call.peer.id) === String(peer.id)) { acceptIncoming(); return; }
-						const pid = String(peer.id);
-						const alreadyHere = (call.peer && String(call.peer.id) === pid) || !!(call.remotes && call.remotes[pid]) || !!(call.pcs && call.pcs[pid]);
-						if (alreadyHere) {
-							setCallStatus((peer.username || "They") + " is already here");
-							setTimeout(() => { if (call && call.state === "active") setCallStatus(fmtElapsed()); }, 2200);
-							return;
-						}
-						const here = 1 + Object.keys(call.remotes || {}).length;
-						if (here >= CALL_MAX_PEOPLE) {
-							setCallStatus("Call is full (" + CALL_MAX_PEOPLE + ")");
-							setTimeout(() => { if (call && call.state === "active") setCallStatus(fmtElapsed()); }, 2500);
-							return;
-						}
-						/* anyone in the call can ring someone new into the same room */
-						try {
-							if (!window.DB || !DB.startCall) throw new Error("calls unavailable");
-							await DB.startCall(pid, "video", (call.roomId || call.id));
-							setCallStatus("Invited " + (peer.username || "user") + "...");
-							setTimeout(() => { if (call && call.state === "active") setCallStatus(fmtElapsed()); }, 2500);
-						} catch (e) { console.warn("[calls] invite", e); setCallStatus("Could not invite"); }
+					try { await callFriendById(b.dataset.call); } catch (err) { console.warn("[calls] click", err); }
+				});
+				/* Quick calls on the start area: a friend row or a group row */
+				if (callsQuickList) callsQuickList.addEventListener("click", async (e) => {
+					const gb = e.target.closest("[data-callgroup]");
+					if (gb) {
+						const g = (groups || []).find(x => x && String(x.id) === String(gb.dataset.callgroup));
+						if (!g) return;
+						try { await startGroupCall(g); } catch (err) { console.warn("[calls] group call", err); }
 						return;
 					}
-					try { await startCallTo(peer); } catch (err) { console.warn("[calls] click", err); }
+					const b = e.target.closest("[data-call]");
+					if (!b) return;
+					try { await callFriendById(b.dataset.call); } catch (err) { console.warn("[calls] quick call", err); }
 				});
 				let callsPickTimer = null;
 				if (callsPickSearch) callsPickSearch.addEventListener("input", () => {
@@ -8544,6 +8729,15 @@ const c = window.exploreGameCat(item.game);
 					callsChatLogEl.scrollTop = callsChatLogEl.scrollHeight;
 				}
 
+				/* unread chat count: a red badge on the chat button until the panel
+				   is opened again */
+				function paintCallChatUnread() {
+					if (!callsChatBadge) return;
+					const n = (call && call.chatUnread) || 0;
+					callsChatBadge.hidden = n <= 0;
+					callsChatBadge.textContent = n > 99 ? "99+" : String(n);
+					if (callsChatBtn) callsChatBtn.classList.toggle("has-unread", n > 0);
+				}
 				function appendCallChat(from, text) {
 					if (!call) return;
 					if (!Array.isArray(call.chat)) call.chat = [];
@@ -8551,6 +8745,12 @@ const c = window.exploreGameCat(item.game);
 					if (!clean) return;
 					call.chat.push({ from: String(from || ""), text: clean, at: Date.now() });
 					if (call.chat.length > 200) call.chat.splice(0, call.chat.length - 200);
+					const me = myCallId();
+					const mine = !!(from && me && String(from) === String(me));
+					if (!mine && (!callsChatEl || callsChatEl.hidden)) {
+						call.chatUnread = (call.chatUnread || 0) + 1;
+						paintCallChatUnread();
+					}
 					renderCallChat();
 				}
 
@@ -8571,6 +8771,7 @@ const c = window.exploreGameCat(item.game);
 						callsChatBtn.classList.toggle("active", next);
 						callsChatBtn.setAttribute("aria-pressed", String(next));
 					}
+					if (next && call) { call.chatUnread = 0; paintCallChatUnread(); }
 					if (!next) return;
 					renderCallChat();
 					if (callsChatInputEl) callsChatInputEl.focus();
@@ -8583,7 +8784,8 @@ const c = window.exploreGameCat(item.game);
 						callsChatBtn.setAttribute("aria-pressed", "false");
 					}
 					if (callsChatLogEl) callsChatLogEl.textContent = "";
-					if (call) call.chat = [];
+					if (call) { call.chat = []; call.chatUnread = 0; }
+					paintCallChatUnread();
 				}
 
 				if (callsChatBtn) callsChatBtn.addEventListener("click", () => setCallChatOpen(callsChatEl ? callsChatEl.hidden : true));
@@ -8637,6 +8839,108 @@ const c = window.exploreGameCat(item.game);
 					ensurePeerProfile(id);
 					return rec;
 				}
+				/* --- people we rang who have not joined yet -------------------------
+				   Each one gets a card straight away, so a group call shows everyone
+				   it rang. The card is taken away when that person declines, leaves
+				   or never answers. */
+				function pendingForCallId(callId) {
+					if (!call || !call.pending || !callId) return null;
+					const cid = String(callId);
+					const ids = Object.keys(call.pending);
+					for (const id of ids) {
+						if (call.pending[id] && call.pending[id].callId && call.pending[id].callId === cid) return id;
+					}
+					return null;
+				}
+				function paintPendingLabel(card, text) {
+					if (!card) return;
+					let el = card.querySelector(".calls-pending-label");
+					if (!text) { if (el) el.remove(); return; }
+					if (!el) { el = document.createElement("div"); el.className = "calls-pending-label"; card.appendChild(el); }
+					el.textContent = text;
+				}
+				function addPendingPeer(person, callId) {
+					if (!call) return null;
+					const id = String((person && person.id) || person || "");
+					if (!id) return null;
+					call.pending = call.pending || {};
+					const entry = { callId: callId ? String(callId) : null, profile: person || null };
+					call.pending[id] = entry;
+					/* every person we ring says "Ringing…" at the bottom of their own
+					   card, including the first one (the built-in card) */
+					const tile = peerTile(id);
+					if (tile && tile.card) {
+						tile.card.classList.add("is-ringing");
+						paintPendingLabel(tile.card, "Ringing…");
+					}
+					updateCallLayout();
+					renderCallFloat();
+					/* safety net: a ring that never answers or is never marked gone */
+					setTimeout(() => {
+						if (call && call.pending && call.pending[id] === entry) retirePendingPeer(id);
+					}, CALL_RING_MS + 5000);
+					return id;
+				}
+				/* a person we rang is no longer coming: drop their card. If it was the
+				   built-in card, hand that card to someone still in the call. */
+				function retirePendingPeer(peerId) {
+					if (!call) return;
+					const id = String(peerId);
+					if (!call.pending || !call.pending[id]) return;
+					const isPrimary = !!(call.peer && String(call.peer.id) === id);
+					if (!isPrimary) {
+						delete call.pending[id];
+						if (call.muted) delete call.muted[id];
+						if (call.peers) delete call.peers[id];
+						dropPc(id);
+						if (peerCards[id]) { try { peerCards[id].card.remove(); } catch (e) {} delete peerCards[id]; }
+						updateCallLayout();
+						renderCallFloat();
+						return;
+					}
+					delete call.pending[id];
+					const next = Object.keys(call.remotes || {})[0] || Object.keys(call.pending || {})[0] || "";
+					if (!next) {
+						setCallStatus("Declined");
+						updateCallLayout();
+						renderCallFloat();
+						setTimeout(() => {
+							if (call && !Object.keys(call.remotes || {}).length && !Object.keys(call.pending || {}).length) teardownCall(false);
+						}, 1200);
+						return;
+					}
+					const pNext = call.pending && call.pending[next];
+					const prof = (pNext && pNext.profile) || peerProfile(next) || { id: next, username: peerName(next) };
+					call.peer = prof;
+					call.remoteStream = (call.remotes && call.remotes[next]) || null;
+					paintCallAvatar(prof);
+					/* the promoted card keeps the ring label only while that person rings */
+					const stillRinging = !!(call.pending && call.pending[next]);
+					if (callsPeerCard) callsPeerCard.classList.toggle("is-ringing", stillRinging);
+					paintPendingLabel(callsPeerCard, stillRinging ? "Ringing…" : "");
+					if (callsRemoteV) { callsRemoteV.srcObject = call.remoteStream || null; callsRemoteV.muted = !volOn; }
+					if (peerCards[next]) { try { peerCards[next].card.remove(); } catch (e) {} delete peerCards[next]; }
+					updateCallLayout();
+					renderCallFloat();
+				}
+				function clearPendingFlag(peerId) {
+					if (!call || !call.pending) return;
+					const id = String(peerId);
+					if (!call.pending[id]) return;
+					delete call.pending[id];
+					const tile = peerCards[id] ? peerCards[id] : (call.peer && String(call.peer.id) === id ? { card: callsPeerCard } : null);
+					if (tile && tile.card) { tile.card.classList.remove("is-ringing"); paintPendingLabel(tile.card, ""); }
+					updateCallLayout();
+				}
+				/* a row for someone we invited changed: they declined or never
+				   answered, so their card comes down */
+				function pendingRowChanged(row) {
+					if (!row || !row.id) return false;
+					const id = pendingForCallId(row.id);
+					if (!id) return false;
+					if (/^(declined|missed|ended|canceled|cancelled)$/i.test(row.status || "")) retirePendingPeer(id);
+					return true;
+				}
 				function paintPeerTile(peerId, stream) {
 					const tile = peerTile(peerId);
 					if (!tile) return;
@@ -8647,6 +8951,7 @@ const c = window.exploreGameCat(item.game);
 						if (hasVideo) { try { tile.video.play(); } catch (e) {} }
 					}
 					tile.card.classList.toggle("live", hasVideo);
+					clearPendingFlag(peerId); // they are in: no more "Ringing…"
 					if (tile.nameEl) setNameText(tile.nameEl, peerName(peerId));
 					setMutedBadge(tile.card, !!(call && call.muted && call.muted[String(peerId)]));
 					if (tile.primary) {
@@ -8864,6 +9169,7 @@ const c = window.exploreGameCat(item.game);
 						   then connect. The lower id makes the offer so the two sides never
 						   offer at the same time (glare). */
 						if (from) { call.peers = call.peers || {}; call.peers[from] = true; }
+						clearPendingFlag(from); // they answered
 					if (call.state === "ringing" && call.role === "caller") {
 							if (call.timer) { clearTimeout(call.timer); call.timer = null; }
 							call.state = "connecting";
@@ -9022,7 +9328,7 @@ const c = window.exploreGameCat(item.game);
 					camOn = camBtn ? camBtn.getAttribute("aria-pressed") === "true" : false;
 					micOn = micBtn ? micBtn.getAttribute("aria-pressed") === "true" : true;
 
-					call = { role: "caller", peer, state: "ringing", pcs: {}, remotes: {}, helloReplied: {} };
+					call = { role: "caller", peer, state: "ringing", pcs: {}, remotes: {}, helloReplied: {}, pending: {} };
 					showCallSession();
 					paintCallAvatar(peer);
 					renderCallsBar();
@@ -9058,6 +9364,7 @@ const c = window.exploreGameCat(item.game);
 						if (!call || call.state !== "ringing") return;
 						call.id = row.id;
 						call.roomId = row.roomId || row.id; // everyone signals on the room channel
+						addPendingPeer(peer, row.id); // their card shows before they answer
 						subscribeSignal();
 						call.timer = setTimeout(endCallMissed, CALL_RING_MS);
 					} catch (err) {
@@ -9391,7 +9698,7 @@ const c = window.exploreGameCat(item.game);
 				}
 				/* --- surviving a refresh + floating in-call widget --- */
 				const CALL_SESSION_KEY = "rcdn-call-session";
-				const LEAVE_ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" color="currentColor" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 17L20 12L15 7" /><path d="M4 12H20" /><path d="M4 12C4 7.58172 7.58172 4 12 4M4 12C4 16.4183 7.58172 20 12 20" /></svg>';
+				const LEAVE_ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" color="currentColor" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6C14.4534 4.90658 14.3147 4.20985 13.9025 3.67376C13.7426 3.46574 13.5561 3.27954 13.3476 3.11992C12.5381 2.5 11.363 2.5 9.01286 2.5H8.51184C5.67786 2.5 4.26087 2.5 3.38046 3.37867C2.50006 4.25734 2.50004 5.67157 2.50003 8.49997L2.50002 15.5C2.50001 18.3284 2.5 19.7426 3.38042 20.6213C4.26083 21.5 5.67783 21.5 8.51184 21.5H9.01281C11.363 21.5 12.5381 21.5 13.3476 20.8801C13.556 20.7205 13.7426 20.5343 13.9025 20.3263C14.3147 19.7901 14.4534 19.0933 14.5 17.9996"></path><path d="M20.5 11.9999H8.50002M18 15.5C18 15.5 21.5 12.9223 21.5 12C21.5 11.0777 18 8.5 18 8.5"></path></svg>';
 				/* sessionStorage (not localStorage): it survives a reload of this tab and
 				   dies with it, so a second tab never inherits the call */
 				function saveCallSession() {
@@ -9624,8 +9931,9 @@ const c = window.exploreGameCat(item.game);
 							pendingRing = null;
 							if (p.timer) { clearTimeout(p.timer); p.timer = null; }
 							hideRingOverlay();
-						} else if (call && call.id === c.id && c.status !== "ringing") {
-							remoteStatusChanged(c);
+						} else if (call && c.status !== "ringing") {
+							remoteStatusChanged(c); // the main row (their status pill)
+							pendingRowChanged(c);  // an invite row: that person's card
 						}
 					});
 				}
