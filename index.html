@@ -63,7 +63,7 @@
 		</script>
 		<link rel="stylesheet" href="style.css?v=5" />
 		<link rel="stylesheet" href="messenger.css?v=4" />
-		<link rel="stylesheet" href="new.css?v=200" />
+		<link rel="stylesheet" href="new.css?v=205" />
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet" />
@@ -597,6 +597,9 @@
 								<button class="msg-head-icon-btn" id="msg-group-invite-btn" type="button" aria-label="Invite friends" title="Invite friends">
 									<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
 								</button>
+								<button class="msg-head-icon-btn" id="msg-group-call-btn" type="button" aria-label="Call the group" title="Call the group">
+									<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+								</button>
 							</div>
 						</div>
 						<div class="msg-chat-body" id="msg-chat-body">
@@ -979,7 +982,7 @@
 						<div class="calls-idle-grid">
 						<div class="calls-idle-left">
 							<div class="calls-card calls-idle-card-main">
-								<div class="calls-avatar" id="calls-idle-avatar"></div>
+								<div class="calls-avatar sk-circle" id="calls-idle-avatar" aria-busy="true"></div>
 								<div class="calls-idle-name" id="calls-idle-name">You</div>
 								<div class="calls-idle-sub" id="calls-idle-sub">Ready to call</div>
 							</div>
@@ -1004,7 +1007,12 @@
 							<div class="calls-quick-head">
 								<h2>Quick calls</h2>
 							</div>
-							<div class="calls-quick-list" id="calls-quick-list"></div>
+							<div class="calls-quick-list" id="calls-quick-list" aria-busy="true">
+								<!-- circle skeletons until the friend and group rows arrive -->
+								<div class="calls-friend" aria-hidden="true"><span class="calls-sk-circle"></span></div>
+								<div class="calls-friend" aria-hidden="true"><span class="calls-sk-circle"></span></div>
+								<div class="calls-friend" aria-hidden="true"><span class="calls-sk-circle"></span></div>
+							</div>
 						</div>
 						</div>
 					</div>
@@ -1398,7 +1406,7 @@
 			<div id="toast" class="toast">Trash mode</div>
 		</main>
 
-		<script src="cdn.js?v=6"></script>
+		<script src="cdn.js?v=7"></script>
 		<script src="pixel-snow.js?v=1"></script>
 		<script src="movies-folders.js?v=1"></script>
 		<script src="https://unpkg.com/lucide@latest"></script>
@@ -5467,6 +5475,7 @@ const c = window.exploreGameCat(item.game);
 				const gsUpload = document.getElementById("msg-gs-upload");
 				const gsColors = document.getElementById("msg-gs-colors");
 				const groupInviteBtn = document.getElementById("msg-group-invite-btn");
+				const groupCallBtn = document.getElementById("msg-group-call-btn");
 				const inviteOverlay = document.getElementById("msg-invite-overlay");
 				const inviteList = document.getElementById("msg-invite-list");
 				const inviteHint = document.getElementById("msg-invite-hint");
@@ -7914,11 +7923,28 @@ const c = window.exploreGameCat(item.game);
 					if (callsAvatar && p) callsAvatar.innerHTML = avatarHtml(p);
 					setNameText(callsPeerName, (p && (p.username || p.name)) || "User");
 				}
+				/* Skeleton circle: keep the shimmer on an avatar until the picture
+				   inside it has loaded, then drop the class. An icon avatar has no
+				   picture, so it drops the shimmer at once. */
+				function holdCallsSkeleton(box) {
+					if (!box) return;
+					const img = box.querySelector("img");
+					if (!img) { box.classList.remove("sk-circle"); return; }
+					box.classList.add("sk-circle");
+					const done = () => box.classList.remove("sk-circle");
+					if (img.complete && img.naturalWidth) { done(); return; }
+					img.addEventListener("load", done, { once: true });
+					img.addEventListener("error", done, { once: true });
+				}
 				function paintLocalAvatar() {
 					const p = myProfile || { username: "You", avatar: { type: "icon", name: "user", color: "#22c55e" } };
 					if (callsLocalAvatar) callsLocalAvatar.innerHTML = avatarHtml(p);
 					if (callsLocalName) setNameText(callsLocalName, p.username || "You");
-					if (callsIdleAvatar) callsIdleAvatar.innerHTML = avatarHtml(p);
+					if (callsIdleAvatar) {
+						callsIdleAvatar.innerHTML = avatarHtml(p);
+						callsIdleAvatar.removeAttribute("aria-busy");
+						holdCallsSkeleton(callsIdleAvatar);
+					}
 					if (callsIdleName) callsIdleName.textContent = p.username || "You";
 					if (callsIdleSub) {
 						const st = statusClass(p);
@@ -7988,6 +8014,7 @@ const c = window.exploreGameCat(item.game);
 					const rows = quickCallRows(meId);
 					if (!rows.length) {
 						host.innerHTML = `<div class="msg-empty-inline">No friends or groups yet.</div>`;
+						host.removeAttribute("aria-busy");
 						return;
 					}
 					host.innerHTML = rows.map(r => {
@@ -8001,6 +8028,9 @@ const c = window.exploreGameCat(item.game);
 							${CALL_ICON_SM}
 						</button>`;
 					}).join("");
+					host.removeAttribute("aria-busy");
+					/* a picture that is still downloading keeps its shimmer circle */
+					host.querySelectorAll(".calls-friend .msg-avatar").forEach(holdCallsSkeleton);
 				}
 				/* Card rows: full row of ceil(n/2) on top, the rest under it, centred.
 				   2 -> 2 | 3 -> 2+1 | 4 -> 2+2 | 5 -> 3+2 | 6 -> 3+3 | 7 -> 4+3 ... */
@@ -8208,6 +8238,15 @@ const c = window.exploreGameCat(item.game);
 						setTimeout(() => { if (call && call.state === "active") setCallStatus(fmtElapsed()); }, 3000);
 					}
 				}
+				/* The Messages view runs in its own script, so the call button in a
+				   group chat header reaches this code through this one hook. It
+				   opens the Calls view first, or the ringing call would start on a
+				   tab the person is not looking at. */
+				window.phantomGroupCall = async function (group) {
+					const callsTab = document.querySelector('.dock-btn[data-view="calls"]');
+					if (callsTab) callsTab.click();
+					await startGroupCall(group);
+				};
 				const callsStartIco = document.getElementById("calls-start-ico");
 				if (callsStartIco) callsStartIco.innerHTML = CALL_ICON_SM;
 				if (callsStartBtn) callsStartBtn.addEventListener("click", () => openCallPicker());
@@ -10222,6 +10261,22 @@ const c = window.exploreGameCat(item.game);
 					renderInviteGrid();
 				}
 				if (groupInviteBtn) groupInviteBtn.addEventListener("click", openInvitePopup);
+				/* Call the whole group from the chat header. The ringing lives in
+				   the Calls code, which is another script, so it is reached
+				   through window.phantomGroupCall. */
+				if (groupCallBtn) groupCallBtn.addEventListener("click", async () => {
+					if (!active || active.type !== "group") return;
+					const g = groups.find(x => String(x.id) === String(active.id));
+					if (!g) return;
+					if (!window.phantomGroupCall) {
+						console.warn("[messages] group call unavailable");
+						return;
+					}
+					groupCallBtn.disabled = true;
+					try { await window.phantomGroupCall(g); }
+					catch (err) { console.warn("[messages] group call", err); }
+					groupCallBtn.disabled = false;
+				});
 				if (inviteList) inviteList.addEventListener("click", (e) => {
 					const card = e.target.closest("[data-invite-pick]");
 					if (!card) return;

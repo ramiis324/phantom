@@ -682,14 +682,94 @@ window.gameCdn = gameCdn;
 const OWN_GAMES = {
     "Little Alchemy 2": "games/littlealchemy2/index.html"
 };
+// A game in this repo sits next to the page that lists it, so the page's own
+// address is the base. On the web version that is the page itself. Opened from
+// disk the page's address is a file, and there is no games folder next to
+// phantom.html - so the base comes from this script instead, which the
+// download's loader fetches from the copy of the repo it got the page from.
+const OWN_GAME_BASE = (function () {
+    var src = "";
+    try { if (document.currentScript) src = document.currentScript.src || ""; } catch (e) {}
+    if (!src) {
+        var tags = document.getElementsByTagName("script");
+        for (var i = tags.length - 1; i >= 0; i--) {
+            var here = tags[i].src || "";
+            if (/\/cdn\.js(\?|$)/.test(here)) { src = here; break; }
+        }
+    }
+    if (/^https?:\/\//i.test(src)) return src.replace(/[^/]*$/, "");
+    if (location.protocol !== "file:") return document.baseURI;
+    return "https://ramiis324.github.io/phantom/";
+})();
 function applyOwnGames(catalog) {
     if (!Array.isArray(catalog)) return catalog;
     for (const g of catalog) {
         const path = g && OWN_GAMES[g.gameName];
         if (!path) continue;
-        try { g.gameIndex = new URL(path, document.baseURI).href; }
+        try { g.gameIndex = new URL(path, OWN_GAME_BASE).href; }
         catch (e) { g.gameIndex = path; }
     }
+    return catalog;
+}
+
+// Games this repo adds to the list by itself. The catalogue file is kept in
+// another repo, so a game goes live from here: the entry is added unless the
+// catalogue already has that name, so a later catalogue entry is not doubled.
+// PolyTrack is the 3D racing game by Kodub, hosted on the Sz Games site.
+const EXTRA_GAMES = [
+    { gameIndex: "https://sz-games.github.io/Games11/polytrack/index.html", gameName: "PolyTrack", popular: false, new: true, added: "2026-12-13" }
+];
+function applyExtraGames(catalog) {
+    if (!Array.isArray(catalog)) return catalog;
+    const have = new Set(catalog.map((g) => String((g && g.gameName) || "").toLowerCase()));
+    for (const extra of EXTRA_GAMES) {
+        const name = extra.gameName.toLowerCase();
+        if (have.has(name)) continue;
+        catalog.push(Object.assign({}, extra));
+        have.add(name);
+    }
+    return catalog;
+}
+
+// The New row of the games list. A game marked "new" sits there for a week and
+// then leaves by itself, so no entry has to be edited twice. An entry that
+// carries "added": "2026-12-13" uses that day for everyone; one without a day
+// starts its week the first time a browser sees it, and that start is kept in
+// this browser, so a game added to the list still leaves on its own.
+const NEW_DAYS = 7;
+// Games this repo puts in the New row itself, with the day they went in.
+const NEW_GAMES = {
+    "Little Alchemy 2": "2026-12-13"
+};
+function applyNewRow(catalog) {
+    if (!Array.isArray(catalog)) return catalog;
+    const now = Date.now();
+    const week = NEW_DAYS * 24 * 60 * 60 * 1000;
+    let seen = {};
+    try { seen = JSON.parse(localStorage.getItem("rcdn-new-since") || "{}") || {}; } catch (e) { seen = {}; }
+    let dirty = false;
+    for (const g of catalog) {
+        if (!g || typeof g.gameName !== "string") continue;
+        const name = g.gameName.toLowerCase();
+        if (NEW_GAMES[g.gameName]) {
+            g.new = true;
+            if (!g.added) g.added = NEW_GAMES[g.gameName];
+        }
+        if (!g.new) {
+            if (seen[name]) { delete seen[name]; dirty = true; }
+            continue;
+        }
+        let start = g.added ? Date.parse(g.added) : NaN;
+        if (!isFinite(start)) {
+            start = Number(seen[name]) || 0;
+            if (!start) { start = now; seen[name] = now; dirty = true; }
+        }
+        if (now - start > week) {
+            g.new = false;
+            if (seen[name]) { delete seen[name]; dirty = true; }
+        }
+    }
+    if (dirty) { try { localStorage.setItem("rcdn-new-since", JSON.stringify(seen)); } catch (e) {} }
     return catalog;
 }
 
@@ -704,7 +784,7 @@ async function loadGameCatalog() {
         const timer = setTimeout(() => ctrl.abort(), 3500);
         try {
             const res = await fetch(url, { signal: ctrl.signal, cache: "no-store" });
-            if (res.ok) return applyOwnGames(await res.json());
+            if (res.ok) return applyNewRow(applyExtraGames(applyOwnGames(await res.json())));
         } catch (e) {} finally { clearTimeout(timer); }
     }
     return [];
