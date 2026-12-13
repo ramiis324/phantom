@@ -9,8 +9,6 @@ smtp-key.txt~*
 **/.wrangler/
 *.log
 
-# Local-only experiment: the friend web graph stays private.
-lab/friend-web.html
 
 # CDN assets (hosted on GitHub Pages, not InfinityFree)
 # Little Alchemy 2 is an exception: it used to load through sz-games.github.io,
