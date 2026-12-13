@@ -31,3 +31,7 @@ list_movies.json
 # Little Alchemy 2 ships with this repo, and the img/ rule above would strip
 # its logo and icons, so its whole folder is re-included here at the end.
 !games/littlealchemy2/**
+# PolyTrack ships here too: its models, sounds, tracks and worker come with
+# the game, so it no longer loads from another site.
+!games/polytrack/
+!games/polytrack/**

@@ -678,10 +678,18 @@ window.gameCdn = gameCdn;
 // entry is replaced with the URL of the copy on the page's own origin, so the
 // same game works on every mirror and no iframe wrapper from another site is
 // involved. Little Alchemy 2 used to load sz-games.github.io, which framed
-// littlealchemy2.com and showed a "blocked" page.
+// littlealchemy2.com and showed a "blocked" page. PolyTrack used to point at
+// the same site, so it now ships here too, with all of its models, sounds and
+// tracks.
 const OWN_GAMES = {
-    "Little Alchemy 2": "games/littlealchemy2/index.html"
+    "Little Alchemy 2": "games/littlealchemy2/index.html",
+    "PolyTrack": "games/polytrack/index.html"
 };
+// The address of a game file in this repo, on the page's own origin.
+function ownGameUrl(path) {
+    try { return new URL(path, OWN_GAME_BASE).href; }
+    catch (e) { return path; }
+}
 // A game in this repo sits next to the page that lists it, so the page's own
 // address is the base. On the web version that is the page itself. Opened from
 // disk the page's address is a file, and there is no games folder next to
@@ -706,8 +714,7 @@ function applyOwnGames(catalog) {
     for (const g of catalog) {
         const path = g && OWN_GAMES[g.gameName];
         if (!path) continue;
-        try { g.gameIndex = new URL(path, OWN_GAME_BASE).href; }
-        catch (e) { g.gameIndex = path; }
+        g.gameIndex = ownGameUrl(path);
     }
     return catalog;
 }
@@ -715,9 +722,10 @@ function applyOwnGames(catalog) {
 // Games this repo adds to the list by itself. The catalogue file is kept in
 // another repo, so a game goes live from here: the entry is added unless the
 // catalogue already has that name, so a later catalogue entry is not doubled.
-// PolyTrack is the 3D racing game by Kodub, hosted on the Sz Games site.
+// A game in this repo is named by its path here, not by an address on another
+// site, so the copy travels with the page and no other host has to answer.
 const EXTRA_GAMES = [
-    { gameIndex: "https://sz-games.github.io/Games11/polytrack/index.html", gameName: "PolyTrack", popular: false, new: true, added: "2026-12-13" }
+    { gameIndex: "games/polytrack/index.html", gameName: "PolyTrack", popular: false, new: true, added: "2026-12-13" }
 ];
 function applyExtraGames(catalog) {
     if (!Array.isArray(catalog)) return catalog;
@@ -725,7 +733,9 @@ function applyExtraGames(catalog) {
     for (const extra of EXTRA_GAMES) {
         const name = extra.gameName.toLowerCase();
         if (have.has(name)) continue;
-        catalog.push(Object.assign({}, extra));
+        const row = Object.assign({}, extra);
+        if (!/^(https?:|data:|blob:)/i.test(String(row.gameIndex || ""))) row.gameIndex = ownGameUrl(row.gameIndex);
+        catalog.push(row);
         have.add(name);
     }
     return catalog;
