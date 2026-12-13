@@ -65,6 +65,14 @@
 			var REPO = "https://ramiis324.github.io/phantom/";
 			var BASES = [
 				REPO,
+				/* Whole copies of the same branch on hosts that are not GitHub.
+				   They stand second and third on purpose: a network that blocks
+				   github.io still gets every page and every resource from a full
+				   copy, where the CDNs below hold only the frontend. Both answer
+				   with Access-Control-Allow-Origin: * from the _headers file in the
+				   repo, which this cross-origin fetch needs. */
+				"https://phantom.runger324.workers.dev/",
+				"https://phantom-fr27.netlify.app/",
 				"https://raw.githack.com/ramiis324/phantom/main/",
 				"https://cdn.statically.io/gh/ramiis324/phantom/main/",
 				"https://cdn.jsdelivr.net/gh/ramiis324/phantom@main/"
@@ -216,10 +224,25 @@
 			   page is the copy this visit uses, and every resource URL is pointed at
 			   it. A copy that is blocked fails like a dead host, so the next one is
 			   asked, which is what keeps a mirror usable where github.io is not. */
+			/* A network that blocks a host often drops the request instead of
+			   refusing it, and a dropped request never fails by itself: the page
+			   would sit on "Loading the site…" until the browser gave up. Each
+			   copy gets this long, then the next one is asked. */
+			var TIMEOUT_MS = 8000;
+
+			function get(url, init) {
+				var ctl = typeof AbortController === "function" ? new AbortController() : null;
+				var timer = ctl ? setTimeout(function () { ctl.abort(); }, TIMEOUT_MS) : null;
+				init = init || {};
+				if (ctl) init.signal = ctl.signal;
+				function done() { if (timer) clearTimeout(timer); }
+				return fetch(url, init).then(function (res) { done(); return res; }, function (err) { done(); throw err; });
+			}
+
 			function fromBase(i) {
 				if (i >= BASES.length) return Promise.reject(new Error("no copy of the site answered"));
 				var base = BASES[i];
-				return fetch(base + path + location.search, { cache: "no-store", credentials: "omit" })
+				return get(base + path + location.search, { cache: "no-store", credentials: "omit" })
 					.then(function (res) {
 						if (!res.ok) throw new Error(base + " answered " + res.status + " for " + path);
 						return res.text();

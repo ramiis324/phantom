@@ -18,6 +18,12 @@
 	   one that answers, so a blocked copy costs one failed request. */
 	var BASES = [
 		"https://ramiis324.github.io/phantom/",
+		/* Whole copies of the same branch on hosts that are not GitHub, so a
+		   network that blocks github.io still gets a page and every resource
+		   from one of them. Both send Access-Control-Allow-Origin: * through the
+		   _headers file in the repo, which this cross-origin fetch needs. */
+		"https://phantom.runger324.workers.dev/",
+		"https://phantom-fr27.netlify.app/",
 		"https://raw.githack.com/ramiis324/phantom/main/",
 		"https://cdn.statically.io/gh/ramiis324/phantom/main/",
 		"https://cdn.jsdelivr.net/gh/ramiis324/phantom@main/"
@@ -398,12 +404,26 @@
 
 	var currentPage = pageFromHash(location.hash);
 
+	/* A blocked host usually drops the request rather than refusing it, and a
+	   dropped request never fails by itself, so each copy gets a deadline and
+	   the next one is asked after it. */
+	var TIMEOUT_MS = 8000;
+
+	function get(url, init) {
+		var ctl = typeof AbortController === "function" ? new AbortController() : null;
+		var timer = ctl ? setTimeout(function () { ctl.abort(); }, TIMEOUT_MS) : null;
+		init = init || {};
+		if (ctl) init.signal = ctl.signal;
+		function done() { if (timer) clearTimeout(timer); }
+		return fetch(url, init).then(function (res) { done(); return res; }, function (err) { done(); throw err; });
+	}
+
 	/* Ask each copy in turn; the first that answers with a page is the copy for
 	   this visit. */
 	function fromBase(i) {
 		if (i >= BASES.length) return Promise.reject(new Error("no copy of the site answered"));
 		var base = BASES[i];
-		return fetch(base + path, { cache: "no-store", credentials: "omit" })
+		return get(base + path, { cache: "no-store", credentials: "omit" })
 			.then(function (res) {
 				if (!res.ok) throw new Error(base + " answered " + res.status);
 				return res.text();

@@ -35,9 +35,26 @@ page; whichever answers is used for every resource URL in that page.
 | Base | What it is |
 | --- | --- |
 | `https://ramiis324.github.io/phantom/` | the repo's Pages copy |
+| `https://phantom.runger324.workers.dev/` | a full copy on Cloudflare Pages |
+| `https://phantom-fr27.netlify.app/` | a full copy on Netlify |
 | `https://raw.githack.com/ramiis324/phantom/main/` | the GitHub repo served through githack |
 | `https://cdn.statically.io/gh/ramiis324/phantom/main/` | the GitHub repo served through statically |
 | `https://cdn.jsdelivr.net/gh/ramiis324/phantom@main/` | the same branch through jsDelivr (caches up to ~12h, so it is last) |
+
+The two full copies are deployed from this same repo, so a push updates them
+with the rest. Cloudflare answers `/index.html` with a redirect to `/`, which
+the fetch follows, so no path special case is needed.
+
+Each copy gives up after `TIMEOUT_MS` (8 s) and the next one is asked. A blocked
+host often drops the request instead of refusing it, and a dropped request never
+fails on its own.
+
+**Every base must send `Access-Control-Allow-Origin`.** The loader lives on the
+mirror's domain and fetches the page from the base, so the request is
+cross-origin. GitHub Pages sends `*` by itself; Netlify and Cloudflare Pages do
+not. The `_headers` file in the repo root adds it on those two, and both read
+that file at deploy time. Without it the fetch fails and the loader treats a
+good copy as blocked.
 
 Those CDN copies keep the *pages* working. They cannot host the site viewer:
 Scramjet needs a service worker, and a worker can only come from the origin the

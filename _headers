@@ -1,0 +1,14 @@
+# ------------------------------------------------------------------
+# CORS for the mirror loader.
+#
+# mirror/index.html and phantom.loader.js fetch a page from a copy of the
+# site on another host, so that copy has to allow the request. GitHub Pages
+# sends Access-Control-Allow-Origin: * by itself; Netlify and Cloudflare
+# Pages do not, and without it every fetch to them fails and the loader
+# moves on as if the copy were blocked.
+#
+# Both hosts read this file from the deploy root. GitHub Pages ignores it.
+# ------------------------------------------------------------------
+/*
+  Access-Control-Allow-Origin: *
+  Access-Control-Allow-Methods: GET, HEAD, OPTIONS
