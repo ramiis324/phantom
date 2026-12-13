@@ -156,6 +156,14 @@
                     /* Same seed as the loader: the engine asks its own origin
                        for its files, which here is this shell. */
                     seed: { "skate3-source-origin": "{origin}" }
+                },
+                skribbl: {
+                    name: "skribbl.io",
+                    url: "https://skribbl.io/",
+                    /* Same list as the loader: the page, the avatars and the
+                       game socket share one origin. It had no entry here, so
+                       the fallback opened nothing for it. */
+                    hosts: ["skribbl.io", "www.skribbl.io"]
                 }
             };
             /* Same folder-relative worker paths as the loader. */
@@ -179,8 +187,13 @@
                 "tapad.com", "bidgx.com", "ymmobi.com", "admixer.net",
                 "smilewanted.com", "fwmrm.net", "33across.com", "rlcdn.com",
                 "gumgum.com", "yieldmo.com", "triplelift.com", "crwdcntrl.net",
-                "demdex.net", "everesttech.net", "adsrvr.org", "agkn.com"
-            ];
+                    "demdex.net", "everesttech.net", "adsrvr.org", "agkn.com",
+                    /* Same list as the loader: skribbl.io's two ad networks,
+                       the identity syncs behind them and Google's IMA SDK. */
+                    "adinplay.com", "atmtd.com", "liadm.com", "affec.tv",
+                    "hyth.io", "creativecdn.com", "openxcdn.net",
+                    "analytics.yahoo.com", "imasdk.googleapis.com"
+                ];
             function hostBlocked(host) {
                 var h = String(host || "").toLowerCase();
                 if (!h) return false;

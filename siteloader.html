@@ -842,13 +842,12 @@
             skribbl: {
                 name: "skribbl.io",
                 url: "https://skribbl.io/",
-                /* Everything it needs is on its own origin: the page, the
-                   avatars, and the socket a game runs over. */
-                hosts: ["skribbl.io"],
-                /* It sends no X-Frame-Options, so a plain frame opens it. That
-                   is the one way in on a school network that blocks the relay
-                   and github.io, where the proxy has nothing to work with. */
-                direct: true
+                /* The page, the avatars and the game socket are all on its own
+                   origin, so the list stays short. It used to be the one site
+                   opened in a plain frame, because it sends no X-Frame-Options;
+                   that skipped the proxy, so it now goes through Scramjet and
+                   the relay chain like every other site here. */
+                hosts: ["skribbl.io", "www.skribbl.io"]
             }
         };
         /* Scramjet keeps its worker paths under the page's own folder, so the
@@ -876,7 +875,13 @@
             "tapad.com", "bidgx.com", "ymmobi.com", "admixer.net",
             "smilewanted.com", "fwmrm.net", "33across.com", "rlcdn.com",
             "gumgum.com", "yieldmo.com", "triplelift.com", "crwdcntrl.net",
-            "demdex.net", "everesttech.net", "adsrvr.org", "agkn.com"
+            "demdex.net", "everesttech.net", "adsrvr.org", "agkn.com",
+            /* What skribbl.io pulls on its first view: two ad networks, the
+               identity syncs behind them, and Google's IMA SDK for the ad
+               that plays before a round. */
+            "adinplay.com", "atmtd.com", "liadm.com", "affec.tv",
+            "hyth.io", "creativecdn.com", "openxcdn.net",
+            "analytics.yahoo.com", "imasdk.googleapis.com"
         ];
         function hostBlocked(host) {
             /* A site whose own loading screen waits on an ad keeps its ad
@@ -1984,36 +1989,6 @@
             } catch (e) {}
         }, 700);
 
-        /* A site that allows framing needs no proxy at all: a plain frame
-           loads it even on a network that blocks the relay and github.io. */
-        function mountDirect() {
-            var frame = document.createElement("iframe");
-            frame.id = "site-frame";
-            frame.setAttribute("allow", "fullscreen; autoplay; encrypted-media; picture-in-picture; screen-wake-lock; clipboard-write");
-            frame.setAttribute("allowfullscreen", "");
-            frame.src = site.url;
-            var opened = false;
-            frame.addEventListener("load", function () {
-                opened = true;
-                loadingEl.style.display = "none";
-                window.dispatchEvent(new CustomEvent("phantom-site-ready"));
-            });
-            document.getElementById("site-stage").appendChild(frame);
-            siteFrame = { element: frame };
-            fitSiteFrame();
-            /* The loader overlay sits above the stage, so it has to be faded
-               out or the site stays hidden behind it. */
-            if (window.grainient) window.grainient.ready();
-            /* A frame that never answers falls back to the proxy instead of
-               leaving the stage black. */
-            setTimeout(function () {
-                if (opened) return;
-                try { frame.remove(); } catch (e) {}
-                siteFrame = null;
-                openThroughProxy();
-            }, 12000);
-        }
-
         /* The stage is black until something paints, so a page that never
            opens has to say why instead of sitting there. */
         function showStuck(name) {
@@ -2103,8 +2078,7 @@
             }
         }
 
-        if (site && site.direct) mountDirect();
-        else openThroughProxy();
+        openThroughProxy();
 
         /* Origins that only hold the site's HTML (the mirrors) cannot serve a
            service worker, so Scramjet has nothing to route through there.
