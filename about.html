@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+	<meta http-equiv="Pragma" content="no-cache" />
+	<meta http-equiv="Expires" content="0" />
+	<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+	<title>About Phantom</title>
+	<meta name="description" content="What Phantom is, what you can do on it, how it stays free, and how to reach the people who run it." />
+	<link rel="canonical" href="https://phant.work/about.html" />
+	<meta property="og:type" content="website" />
+	<meta property="og:site_name" content="Phantom" />
+	<meta property="og:title" content="About Phantom" />
+	<meta property="og:description" content="What Phantom is, what you can do on it, how it stays free, and how to reach the people who run it." />
+	<meta property="og:url" content="https://phant.work/about.html" />
+	<meta property="og:image" content="https://phant.work/site-logo-large.png" />
+	<meta name="twitter:card" content="summary_large_image" />
+	<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8269770295880336"
+		crossorigin="anonymous"></script>
+	<script src="incognito-tab.js?v=2"></script>
+	<link rel="icon" type="image/png" href="favicon.png?v=1" />
+	<link href="https://fonts.cdnfonts.com/css/google-sans" rel="stylesheet" />
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&display=swap" rel="stylesheet" />
+	<style>
+		/* About. Same shell as downloads.html: white page, Product Sans, the
+		   small centred page title, ink on white, one gradient plate in the
+		   hero. The sections under the hero stack in one column. */
+		* { margin: 0; padding: 0; box-sizing: border-box; }
+
+		:root {
+			--ink: #111111;
+			--ink-2: #333333;
+			--ink-soft: rgba(51, 51, 51, 0.72);
+		}
+
+		html, body { min-height: 100%; }
+		html { scroll-behavior: smooth; }
+
+		body {
+			background: #fff;
+			font-family: "Product Sans", "Inter", Arial, sans-serif;
+			color: var(--ink-2);
+			overflow-x: hidden;
+			-webkit-font-smoothing: antialiased;
+		}
+
+		/* Same mark and placement as the main site's top-left corner. */
+		.site-logo {
+			position: fixed;
+			top: 16px;
+			left: 18px;
+			width: 44px;
+			height: 44px;
+			z-index: 10;
+			border-radius: 10px;
+			transition: transform 0.15s ease;
+		}
+		.site-logo:hover { transform: scale(1.06); }
+		.site-logo img {
+			width: 100%;
+			height: 100%;
+			object-fit: contain;
+			display: block;
+			filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.18));
+		}
+
+		/* Small centred page title, as on the other inner pages. */
+		.page-title {
+			position: fixed;
+			top: clamp(20px, 4vh, 40px);
+			left: 0;
+			right: 0;
+			margin: 0;
+			text-align: center;
+			font-size: clamp(13px, 1.4vw, 16px);
+			font-weight: 600;
+			letter-spacing: 0.04em;
+			color: var(--ink-2);
+			opacity: 0.82;
+			pointer-events: none;
+			z-index: 5;
+		}
+
+		.stage {
+			position: relative;
+			min-height: 100vh;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			padding: clamp(96px, 14vh, 140px) clamp(20px, 4vw, 56px) clamp(48px, 8vh, 90px);
+		}
+
+		.hero {
+			width: 100%;
+			max-width: 1180px;
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+			gap: clamp(32px, 5vw, 76px);
+			align-items: center;
+		}
+
+		.hero-copy {
+			max-width: 470px;
+			opacity: 0;
+			animation: copyIn 700ms cubic-bezier(0.16, 0.84, 0.28, 1) 80ms forwards;
+		}
+
+		@keyframes copyIn {
+			from { opacity: 0; transform: translateY(14px); }
+			to { opacity: 1; transform: translateY(0); }
+		}
+
+		.hero-title {
+			font-size: clamp(38px, 4.6vw, 60px);
+			font-weight: 500;
+			letter-spacing: -0.025em;
+			line-height: 1.03;
+			color: var(--ink);
+		}
+
+		.hero-desc {
+			margin: 20px 0 30px;
+			max-width: 42ch;
+			font-size: clamp(15px, 1.3vw, 17px);
+			line-height: 1.55;
+			color: var(--ink-soft);
+		}
+
+		/* Black button, the shape the other inner pages use. */
+		.dl-btn {
+			display: inline-flex;
+			align-items: center;
+			gap: 10px;
+			height: 52px;
+			padding: 0 24px;
+			border-radius: 12px;
+			border: 1px solid var(--ink);
+			background: var(--ink);
+			color: #fff;
+			font: inherit;
+			font-size: 15px;
+			font-weight: 500;
+			text-decoration: none;
+			cursor: pointer;
+			transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.12s ease;
+		}
+		.dl-btn:hover { background: #000; border-color: #000; }
+		.dl-btn:active { transform: scale(0.985); }
+		.dl-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+		.dl-btn svg { width: 20px; height: 20px; display: block; }
+
+		/* The gradient plate, the same colours as the Downloads hero. */
+		.hero-art {
+			position: relative;
+			width: 100%;
+			aspect-ratio: 1 / 1.1;
+			border-radius: 28px;
+			overflow: hidden;
+			background: linear-gradient(150deg, #6b4cff 0%, #ff7a59 55%, #160d2c 100%);
+			opacity: 0;
+			animation: artIn 900ms cubic-bezier(0.16, 0.84, 0.28, 1) 160ms forwards;
+		}
+
+		@keyframes artIn {
+			from { opacity: 0; transform: translateY(18px) scale(0.99); }
+			to { opacity: 1; transform: translateY(0) scale(1); }
+		}
+
+		/* The mark knocked out in white, as on the Downloads plate. */
+		.hero-logo {
+			position: absolute;
+			top: 50%;
+			left: 50%;
+			width: 50%;
+			height: auto;
+			transform: translate(-50%, -50%);
+			filter: brightness(0) invert(1) drop-shadow(0 12px 26px rgba(0, 0, 0, 0.28));
+			pointer-events: none;
+			user-select: none;
+			-webkit-user-drag: none;
+		}
+
+		/* --- The text under the hero --- */
+		.about {
+			max-width: 1180px;
+			margin: 0 auto;
+			padding: 0 clamp(20px, 4vw, 56px) clamp(64px, 10vh, 104px);
+		}
+
+		.about-section {
+			padding: clamp(40px, 6vh, 64px) 0;
+			border-top: 1px solid rgba(17, 17, 17, 0.08);
+			scroll-margin-top: 24px;
+		}
+
+		.about-section h2 {
+			margin-bottom: 18px;
+			font-size: clamp(24px, 2.6vw, 32px);
+			font-weight: 500;
+			letter-spacing: -0.02em;
+			color: var(--ink);
+		}
+
+		.about-text {
+			max-width: 68ch;
+			font-size: clamp(15px, 1.2vw, 17px);
+			line-height: 1.65;
+			color: var(--ink-soft);
+		}
+
+		.about-text + .about-text { margin-top: 14px; }
+
+		.about-text strong { font-weight: 600; color: var(--ink); }
+
+		/* The list of things to do, two columns on a wide screen. */
+		.about-list {
+			list-style: none;
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 18px 32px;
+			max-width: 900px;
+			margin-top: 6px;
+		}
+
+		.about-list li {
+			padding-top: 16px;
+			border-top: 1px solid rgba(17, 17, 17, 0.08);
+			font-size: clamp(14.5px, 1.15vw, 16px);
+			line-height: 1.6;
+			color: var(--ink-soft);
+		}
+
+		.about-list b {
+			display: block;
+			margin-bottom: 4px;
+			font-weight: 600;
+			color: var(--ink);
+		}
+
+		.page-foot {
+			max-width: 1180px;
+			margin: 0 auto;
+			padding: 0 clamp(20px, 4vw, 56px) clamp(40px, 7vh, 72px);
+			display: flex;
+			flex-wrap: wrap;
+			gap: 10px 22px;
+			align-items: center;
+			justify-content: space-between;
+			font-size: 13px;
+			color: rgba(51, 51, 51, 0.58);
+		}
+
+		.page-foot a {
+			color: var(--ink-2);
+			text-decoration: none;
+			border-bottom: 1px solid rgba(51, 51, 51, 0.25);
+			padding-bottom: 1px;
+		}
+		.page-foot a:hover { border-bottom-color: var(--ink); }
+		.page-foot a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+		.page-foot nav { display: flex; flex-wrap: wrap; gap: 18px; }
+
+		@media (max-width: 900px) {
+			.stage { padding-top: clamp(84px, 12vh, 120px); }
+			.hero { grid-template-columns: 1fr; gap: 30px; }
+			.hero-copy { max-width: 560px; }
+			.hero-art { aspect-ratio: 4 / 3; border-radius: 22px; }
+			.hero-logo { width: 34%; }
+			.about-list { grid-template-columns: 1fr; }
+		}
+
+		@media (max-width: 640px) {
+			.site-logo { top: 6px; left: 10px; width: 40px; height: 40px; }
+			.page-title { display: none; }
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			html { scroll-behavior: auto; }
+			.hero-copy, .hero-art { animation: none; opacity: 1; }
+			.hero-art { transform: none; }
+		}
+	</style>
+</head>
+<body>
+	<a class="site-logo" href="index.html" aria-label="Phantom home">
+		<img src="site-logo.png?v=1" alt="Phantom" draggable="false" />
+	</a>
+	<p class="page-title">About</p>
+
+	<main class="stage">
+		<section class="hero" aria-labelledby="about-title">
+			<div class="hero-copy">
+				<h1 class="hero-title" id="about-title">About Phantom</h1>
+				<p class="hero-desc">Phantom is a free web page that holds games, films, a private browser and a messenger. Everything runs in your own browser, so there is nothing to install.</p>
+				<a class="dl-btn" href="index.html">
+					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<path d="M5 12h14"></path>
+						<path d="m12 5 7 7-7 7"></path>
+					</svg>
+					<span>Open Phantom</span>
+				</a>
+			</div>
+
+			<div class="hero-art">
+				<img class="hero-logo" src="site-logo-large.png?v=1" alt="" aria-hidden="true" draggable="false" />
+			</div>
+		</section>
+	</main>
+
+	<div class="about">
+		<section class="about-section" id="what-is-phantom" aria-labelledby="what-heading">
+			<h2 id="what-heading">What Phantom is</h2>
+			<p class="about-text">Phantom is one page that opens four things: a list of browser games, a small shelf of films, a private browser, and a messenger. You can use the games and the films without an account. The messenger needs one, because it keeps your friends and your chats.</p>
+			<p class="about-text">Most of the games are made by other people. Phantom keeps a list of them and opens them inside its own page. A few small games are stored with Phantom itself, so they work even when another site is down.</p>
+			<p class="about-text">The private browser opens another site inside Phantom. It helps when a school or work network blocks a page you need.</p>
+		</section>
+
+		<section class="about-section" id="what-you-can-do" aria-labelledby="do-heading">
+			<h2 id="do-heading">What you can do here</h2>
+			<ul class="about-list">
+				<li><b>Play games</b>Over 600 games in one list. Search it, keep favourites, and see what you played last.</li>
+				<li><b>Watch films</b>A small set of films, with a player that keeps your place.</li>
+				<li><b>Open other sites</b>The private browser loads a site through Phantom, so a block on your network can be stepped around.</li>
+				<li><b>Talk to friends</b>Send messages, photos and videos, make group chats, and start a call from the Calls tab.</li>
+				<li><b>Keep a profile</b>A name and a picture are enough. Friends see who you are, and nothing more.</li>
+				<li><b>Take it with you</b>The Download page hands you a copy of Phantom that runs from your own computer.</li>
+			</ul>
+		</section>
+
+		<section class="about-section" id="free" aria-labelledby="free-heading">
+			<h2 id="free-heading">How it stays free</h2>
+			<p class="about-text">Phantom costs you nothing, and no page asks for a card. The domain and the servers are paid for by the ads on some pages.</p>
+			<p class="about-text">Google serves these ads, and its code may set cookies in your browser to choose them. You can change which ads you see in your Google ad settings. Phantom does not sell anything about you to anyone.</p>
+		</section>
+
+		<section class="about-section" id="account" aria-labelledby="account-heading">
+			<h2 id="account-heading">Your account and your data</h2>
+			<p class="about-text">You do not need an account to play a game or watch a film. You need one for friends, messages and calls.</p>
+			<p class="about-text">An account holds a name and a picture. An email address is only used to sign in. Phantom never asks for your real name, your address or your phone number.</p>
+			<p class="about-text">Your game progress and your bookmarks are kept in your own browser. When you are signed in, a copy goes to your account, so a second browser keeps the same progress. Your profile, friends and messages are kept in a database.</p>
+		</section>
+
+		<section class="about-section" id="who" aria-labelledby="who-heading">
+			<h2 id="who-heading">Who runs Phantom</h2>
+			<p class="about-text">Phantom is an independent project. It is not part of a company.</p>
+			<p class="about-text">The same small group builds it, fixes it and uses it. That is why a game that stops working gets fixed quickly: someone on the team plays it too.</p>
+		</section>
+
+		<section class="about-section" id="contact" aria-labelledby="contact-heading">
+			<h2 id="contact-heading">Contact</h2>
+			<p class="about-text">Found a game that will not load, a film that will not play, or a problem with your account? Send a message to <strong>rydr</strong> on the Messages tab. That is the quickest way to reach the people who run Phantom.</p>
+			<p class="about-text">Please say which page you were on and what happened. A screenshot helps.</p>
+		</section>
+	</div>
+
+	<footer class="page-foot">
+		<span>Phantom &middot; Last updated December 2026</span>
+		<nav aria-label="Other pages">
+			<a href="index.html">Home</a>
+			<a href="downloads.html">Downloads</a>
+		</nav>
+	</footer>
+</body>
+</html>
