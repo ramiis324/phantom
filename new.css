@@ -3437,8 +3437,8 @@ body.theme-night .lb-pager-dots { color: #6b7280; }
    Square button beside the search field. It filters the games list itself down
    to the games this browser already opened, newest first, rather than opening
    a panel of its own. */
-.history-wrap { position: relative; flex: none; align-self: stretch; width: 48px; }
-.history-btn {
+.history-wrap, .random-wrap { position: relative; flex: none; align-self: stretch; width: 48px; }
+.history-btn, .random-btn {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3453,25 +3453,25 @@ body.theme-night .lb-pager-dots { color: #6b7280; }
   cursor: pointer;
   transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
 }
-.history-btn svg { width: 19px; height: 19px; }
-.history-btn:hover { color: #fff; background: #292929; }
+.history-btn svg, .random-btn svg { width: 19px; height: 19px; }
+.history-btn:hover, .random-btn:hover { color: #fff; background: #292929; }
 .history-btn[aria-pressed="true"] { color: #fff; background: #292929; border-color: var(--accent); }
 
-body.theme-day .history-btn { background: #fff; color: #6b7280; }
-body.theme-day .history-btn:hover { color: #111827; }
+body.theme-day .history-btn, body.theme-day .random-btn { background: #fff; color: #6b7280; }
+body.theme-day .history-btn:hover, body.theme-day .random-btn:hover { color: #111827; }
 body.theme-day .history-btn[aria-pressed="true"] { color: #111827; border-color: var(--accent2); }
 
-body[data-theme][data-theme] .history-btn { background: var(--t-surface); color: var(--t-text-2); border-color: var(--t-line); }
-body[data-theme][data-theme] .history-btn:hover { color: var(--t-text); background: var(--t-surface-2); }
+body[data-theme][data-theme] .history-btn, body[data-theme][data-theme] .random-btn { background: var(--t-surface); color: var(--t-text-2); border-color: var(--t-line); }
+body[data-theme][data-theme] .history-btn:hover, body[data-theme][data-theme] .random-btn:hover { color: var(--t-text); background: var(--t-surface-2); }
 body[data-theme][data-theme] .history-btn[aria-pressed="true"] { color: var(--t-text); background: var(--t-surface-2); border-color: var(--accent); }
 
 @media (max-height: 800px), (max-width: 1500px) {
-  .history-wrap { width: 41px; }
-  .history-btn svg { width: 17px; height: 17px; }
+  .history-wrap, .random-wrap { width: 41px; }
+  .history-btn svg, .random-btn svg { width: 17px; height: 17px; }
 }
 @media (max-height: 650px) {
-  .history-wrap { width: 35px; }
-  .history-btn svg { width: 16px; height: 16px; }
+  .history-wrap, .random-wrap { width: 35px; }
+  .history-btn svg, .random-btn svg { width: 16px; height: 16px; }
 }
 
 /* ---------------- Home (games-view): shrink-to-fit on smaller screens ----------------
@@ -6618,7 +6618,7 @@ body.theme-day .brw-card:hover { background: #f6f7f9; }
    readable on every preset surface. */
 :where(.game-row, .account-card, .acct-save, .settings-btn, .exit-option,
   .accent-swatch, .acct-link-btn, .theme-filter button, .theme-pager button,
-  .history-btn, .clear-btn, .lb-tab, .explore-cat,
+  .history-btn, .random-btn, .clear-btn, .lb-tab, .explore-cat,
   .msg-send, .msg-img-btn, .msg-action-btn, .empty-state-cta,
   .brw-card):focus-visible {
   outline: 2px solid var(--t-text, #111827);
@@ -6851,6 +6851,7 @@ body[data-theme][data-theme] .brw-card:hover {
 .exit-option,
 .theme-filter button,
 .history-btn,
+.random-btn,
 .msg-send,
 .msg-img-btn,
 .msg-action-btn {
@@ -6863,6 +6864,7 @@ body[data-theme][data-theme] .brw-card:hover {
 .exit-option:active,
 .theme-filter button:active,
 .history-btn:active,
+.random-btn:active,
 .msg-send:not(:disabled):active,
 .msg-img-btn:not(:disabled):active,
 .msg-action-btn:active {
@@ -6911,6 +6913,7 @@ body[data-theme][data-theme] .brw-card:hover {
   .exit-option,
   .theme-filter button,
   .history-btn,
+  .random-btn,
   .msg-send,
   .msg-img-btn,
   .msg-action-btn,
