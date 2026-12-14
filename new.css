@@ -6545,6 +6545,20 @@ body.theme-day .brw-card:hover { background: #f6f7f9; }
   border-radius: 6px;
   image-rendering: auto;
 }
+/* ChatGPT: its knot is a thin line drawing that fades on a white card, so the
+   mark sits on its own black tile, the way the brand ships it. That tile reads
+   on the light cards and on the dark ones, so no theme can wash it out. */
+.brw-card-chatgpt .brw-logo {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 5px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  background: #0d0d0d;
+}
+.brw-card-chatgpt .brw-logo svg { display: block; width: 100%; height: 100%; }
+.brw-card-chatgpt .brw-logo svg path { fill: #fff; }
 /* GeForce NOW: NVIDIA Sans is the face the service ships with since its 2022
    rebrand, but it is NVIDIA's own and not distributed as a webfont, so Chakra
    Petch, a squared tech grotesque, carries the name until a licensed
