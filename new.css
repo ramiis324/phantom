@@ -6552,10 +6552,17 @@ body.theme-day .brw-card:hover { background: #f6f7f9; }
   flex: none;
   width: 32px;
   height: 32px;
-  padding: 5px;
+  padding: 4px;
   box-sizing: border-box;
   border-radius: 8px;
   background: #0d0d0d;
+}
+/* The shared .brw-mark is a fixed 32px square, so inside this padded tile it
+   overflowed the 24px of room and sat off centre, too large for the tile.
+   Here the mark takes the tile's inner box instead, so the knot is centred. */
+.brw-card-chatgpt .brw-logo .brw-mark {
+  width: 100%;
+  height: 100%;
 }
 .brw-card-chatgpt .brw-logo svg { display: block; width: 100%; height: 100%; }
 .brw-card-chatgpt .brw-logo svg path { fill: #fff; }
