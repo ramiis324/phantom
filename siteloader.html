@@ -719,14 +719,19 @@
                 /* The pages come from instagram.com, every photo and video
                    from cdninstagram.com and fbcdn.net, and the login hop
                    opens facebook.com. "Continue with Google" then hands off
-                   to Google's own pages; an unlisted host at any of these
-                   covers the frame with the note, so keep the set whole. */
+                   to Google's own pages. A sign-in from a shared address
+                   often gets a security check, which loads its puzzle from
+                   Arkose, hCaptcha or Cloudflare, so those are allowed too:
+                   an unlisted host at any of these covers the frame with the
+                   note, so keep the set whole. */
                 hosts: [
                     "instagram.com", "cdninstagram.com", "fbcdn.net",
                     "fbsbx.com", "facebook.com", "connect.facebook.net",
                     "instagramstatic-a.akamaihd.net",
                     "google.com", "gstatic.com", "googleapis.com",
-                    "googleusercontent.com"
+                    "googleusercontent.com",
+                    "arkoselabs.com", "funcaptcha.com", "hcaptcha.com",
+                    "challenges.cloudflare.com"
                 ]
                 /* Instagram counts a sign-in against the address it comes
                    from, and the public relays put every user of this build on

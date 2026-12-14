@@ -74,14 +74,16 @@
                     name: "Instagram",
                     url: "https://www.instagram.com/",
                     /* Same list as the loader: the pages, the photo and
-                       video CDNs, the Facebook login hop and Google's
-                       sign-in pages. */
+                       video CDNs, the Facebook login hop, Google's sign-in
+                       pages and the puzzle a security check loads. */
                     hosts: [
                         "instagram.com", "cdninstagram.com", "fbcdn.net",
                         "fbsbx.com", "facebook.com", "connect.facebook.net",
                         "instagramstatic-a.akamaihd.net",
                         "google.com", "gstatic.com", "googleapis.com",
-                        "googleusercontent.com"
+                        "googleusercontent.com",
+                        "arkoselabs.com", "funcaptcha.com", "hcaptcha.com",
+                        "challenges.cloudflare.com"
                     ]
                     /* Same note as the loader: sign-in is counted per address,
                        so a relay of your own goes here as
