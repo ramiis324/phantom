@@ -37,7 +37,7 @@
     </style>
     <script src="scramjet/scramjet.js"></script>
     <script src="controller/controller.api.js"></script>
-    <script src="wisp-failover.js?v=2"></script>
+    <script src="wisp-failover.js?v=3"></script>
 </head>
 <body>
     <div id="site-stage"></div>
@@ -178,6 +178,13 @@
                        game socket share one origin. It had no entry here, so
                        the fallback opened nothing for it. */
                     hosts: ["skribbl.io", "www.skribbl.io"]
+                },
+                slowroads: {
+                    name: "Slow Roads",
+                    url: "https://slowroads.io/",
+                    /* Same list as the loader: the game runs from its own
+                       origin, with no other host to allow. */
+                    hosts: ["slowroads.io", "www.slowroads.io"]
                 }
             };
             /* Same folder-relative worker paths as the loader. */
@@ -408,7 +415,7 @@
                     var mod = await import("./libcurl/index.js");
                     var relay = await PhantomWisp.connect(function (url) {
                         return new mod.default({ wisp: url });
-                    }, { first: site.wisp });
+                    }, { first: site.wisp, verifyUrl: site.url });
                     if (!relay) throw new Error("no relay answered");
                     var transport = relay.transport;
                     blockTrackers(transport);
@@ -440,7 +447,7 @@
                         import("./libcurl/index.js").then(function (lib) {
                             return PhantomWisp.failover(controller, function (url) {
                                 return new lib.default({ wisp: url });
-                            }, { first: site.wisp });
+                            }, { first: site.wisp, verifyUrl: site.url });
                         }).then(function (found) {
                             if (!found) return;
                             blockTrackers(found.transport);

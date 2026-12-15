@@ -32,7 +32,7 @@
     <link rel="stylesheet" href="toolbox.css?v=23" />
     <script src="scramjet/scramjet.js"></script>
     <script src="controller/controller.api.js"></script>
-    <script src="wisp-failover.js?v=2"></script>
+    <script src="wisp-failover.js?v=3"></script>
         <style>
         :root {
             --accent: greenyellow;
@@ -862,12 +862,17 @@
                 url: "https://skribbl.io/",
                 /* The page, the avatars and the game socket are all on its own
                    origin, so the list stays short. It goes through Scramjet
-                   and the relay chain like every other site here, but it also
-                   sends no X-Frame-Options, so a plain frame opens it. That is
-                   the one way in where the proxy cannot run at all - a page
-                   opened from disk has no service worker to route through. */
-                hosts: ["skribbl.io", "www.skribbl.io"],
-                direct: true
+                   and the relay chain like every other site here, also when
+                   the loader is opened from disk: it is never framed directly,
+                   so the school network never sees skribbl.io itself. */
+                hosts: ["skribbl.io", "www.skribbl.io"]
+            },
+            slowroads: {
+                name: "Slow Roads",
+                url: "https://slowroads.io/",
+                /* The game and its assets share one origin. It sends
+                   X-Frame-Options, so it opens only through the proxy. */
+                hosts: ["slowroads.io", "www.slowroads.io"]
             }
         };
         /* Scramjet keeps its worker paths under the page's own folder, so the
@@ -1828,7 +1833,7 @@
                 var mod = await import("./libcurl/index.js");
                 var found = await PhantomWisp.failover(siteController, function (url) {
                     return new mod.default({ wisp: url });
-                }, { first: site.wisp });
+                }, { first: site.wisp, verifyUrl: site.url });
                 if (found) {
                     blockTrackers(found.transport);
                     watchNetwork(found.transport);
@@ -2009,37 +2014,6 @@
             } catch (e) {}
         }, 700);
 
-        /* A page opened from disk cannot register the service worker every
-           proxied request is routed through, so the proxy has nothing to work
-           with there. A site that allows framing (it sends no
-           X-Frame-Options) opens in a plain frame instead: the frame talks to
-           the site itself, so no worker and no relay is involved. */
-        function mountDirect() {
-            var frame = document.createElement("iframe");
-            frame.id = "site-frame";
-            frame.setAttribute("allow", "fullscreen; autoplay; encrypted-media; picture-in-picture; screen-wake-lock; clipboard-write");
-            frame.setAttribute("allowfullscreen", "");
-            frame.src = site.url;
-            var opened = false;
-            frame.addEventListener("load", function () {
-                opened = true;
-                loadingEl.style.display = "none";
-                window.dispatchEvent(new CustomEvent("phantom-site-ready"));
-            });
-            document.getElementById("site-stage").appendChild(frame);
-            siteFrame = { element: frame };
-            fitSiteFrame();
-            if (window.grainient) window.grainient.ready();
-            /* A frame that never answers goes to the repo copy, which proxies
-               the site with its own worker. */
-            setTimeout(function () {
-                if (opened) return;
-                try { frame.remove(); } catch (e) {}
-                siteFrame = null;
-                mountRepoHost();
-            }, 12000);
-        }
-
         /* The stage is black until something paints, so a page that never
            opens has to say why instead of sitting there. */
         function showStuck(name) {
@@ -2075,7 +2049,7 @@
                 var mod = await import("./libcurl/index.js");
                 var relay = await PhantomWisp.connect(function (url) {
                     return new mod.default({ wisp: url });
-                }, { first: site.wisp });
+                }, { first: site.wisp, verifyUrl: site.url });
                 if (!relay) throw new Error("no relay answered");
                 var transport = relay.transport;
                 blockTrackers(transport);
@@ -2129,15 +2103,7 @@
             }
         }
 
-        /* The proxy routes every request through a service worker, and a page
-           opened from disk cannot register one. */
-        function proxyWorkerUnavailable() {
-            if (location.protocol === "file:") return true;
-            return !("serviceWorker" in navigator);
-        }
-
-        if (site && site.direct && proxyWorkerUnavailable()) mountDirect();
-        else openThroughProxy();
+        openThroughProxy();
 
         /* Origins that only hold the site's HTML (the mirrors) cannot serve a
            service worker, so Scramjet has nothing to route through there.

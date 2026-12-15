@@ -6400,6 +6400,16 @@ body.theme-day .brw-card:hover { background: #f6f7f9; }
   text-transform: none;
   white-space: nowrap;
 }
+/* Slow Roads: two words in Inter, sized to stay on one line in the card. */
+.brw-name-slowroads {
+  font-family: "Inter", "Outfit", system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 30px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-transform: none;
+  white-space: nowrap;
+}
 /* Hitmarker is the display face of the Call of Duty franchise; this is its
    condensed bold cut, kept alongside the page so the wordmark needs no
    webfont request. The normal cut sets nearly twice as wide as Inter, which

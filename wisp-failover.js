@@ -52,6 +52,11 @@
     /* A relay that just failed is not asked again this session-ish, but the
        hour is short enough that a network change does not lock it out. */
     var DEAD_MS = 60 * 60 * 1000;
+    /* A relay can pass the general probe and still fail one site: a relay on
+       Cloudflare Workers cannot finish a TLS handshake to a site behind
+       Cloudflare. That is kept per site, so the relay stays usable for every
+       other site. */
+    var TARGET_DEAD = {};
     var PROBE_MS = 4500;
     var VERIFY_MS = 9000;
     /* Tiny, cacheable, and answered by nearly every network: a relay that
@@ -117,6 +122,13 @@
         }
         writeRaw(GOOD_KEY, url);
     }
+    function targetIsDead(target, url) {
+        var until = TARGET_DEAD[target + " " + url];
+        return typeof until === "number" && until > Date.now();
+    }
+    function markTargetDead(target, url) {
+        TARGET_DEAD[target + " " + url] = Date.now() + DEAD_MS;
+    }
 
     /* Order is preference: a relay picked for this site, then a chosen relay,
        then the one that last worked, then the fastest public one, then the
@@ -179,16 +191,17 @@
     /* The handshake says the relay is there; this says it actually carries
        traffic. libcurl's init() only loads its wasm and stores the address,
        so without this a dead relay still looks like a good choice. */
-    function verify(transport) {
+    function verify(transport, target) {
         var ctl = typeof AbortController === "function" ? new AbortController() : null;
         var timer = null;
+        var url = target || VERIFY_URL;
         var timeout = new Promise(function (resolve) {
             timer = setTimeout(function () { resolve(false); }, VERIFY_MS);
         });
         var request = new Promise(function (resolve) {
             try {
                 resolve(Promise.resolve(
-                    transport.request(new URL(VERIFY_URL), "GET", null, [], ctl ? ctl.signal : undefined)
+                    transport.request(new URL(url), "GET", null, [], ctl ? ctl.signal : undefined)
                 ));
             } catch (e) { resolve(Promise.reject(e)); }
         }).then(function () { return true; }, function () { return false; });
@@ -202,13 +215,13 @@
     /* makeTransport(url) must return a transport with init(), the same object
        the loader would have built for a single relay. The result says whether
        the relay also carried a request (verified) or only answered. */
-    function attempt(makeTransport, url) {
+    function attempt(makeTransport, url, target) {
         var transport;
         try { transport = makeTransport(url); } catch (e) { return Promise.resolve(null); }
         return Promise.resolve()
             .then(function () { return transport.init(); })
             .then(function () {
-                return verify(transport).then(function (ok) {
+                return verify(transport, target).then(function (ok) {
                     return { transport: transport, url: url, verified: !!ok };
                 });
             })
@@ -227,11 +240,13 @@
         var skip = opts.skip || [];
         var first = clean(opts.first);
         var onTry = opts.onTry;
+        var target = opts.verifyUrl ? String(opts.verifyUrl) : null;
         var half = null;
 
         function urls(ignoreDead) {
             return candidates(first).filter(function (url) {
                 if (skip.indexOf(url) !== -1) return false;
+                if (target && targetIsDead(target, url)) return false;
                 return ignoreDead ? true : !isDead(url);
             });
         }
@@ -244,7 +259,7 @@
                 if (onTry) { try { onTry(url, index, list.length); } catch (e) {} }
                 return probe(url, PROBE_MS).then(function (up) {
                     if (!up) { markDead(url); return next(); }
-                    return attempt(makeTransport, url).then(function (found) {
+                    return attempt(makeTransport, url, target).then(function (found) {
                         if (!found) { markDead(url); return next(); }
                         if (found.verified) {
                             /* A site's own relay wins for that site only, so it
@@ -253,7 +268,8 @@
                             if (url !== first) markAlive(url);
                             return found;
                         }
-                        markDead(url);
+                        if (target) markTargetDead(target, url);
+                        else markDead(url);
                         if (!half) half = found;
                         return next();
                     });
