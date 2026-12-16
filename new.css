@@ -7312,6 +7312,8 @@ body.dock-right .dl-ad { right: 96px; }
    Homepage intro, site footer and settings help links
    ============================================================ */
 .games-intro {
+  position: relative;
+  z-index: 1;
   width: 100%;
   max-width: 760px;
   margin: 12vh auto 0;
