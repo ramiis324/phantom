@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+	<meta http-equiv="Pragma" content="no-cache" />
+	<meta http-equiv="Expires" content="0" />
+	<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+	<title>Slope Game Guide: Controls, Tips and How to Score Higher | Phantom</title>
+	<meta name="description" content="Learn how to play Slope on Phantom: controls, how scoring works, and practical steering tips to keep the ball on the track longer." />
+	<link rel="canonical" href="https://phant.work/guide-slope.html" />
+	<meta property="og:type" content="article" />
+	<meta property="og:site_name" content="Phantom" />
+	<meta property="og:title" content="Slope Game Guide: Controls, Tips and How to Score Higher" />
+	<meta property="og:description" content="Controls, scoring and steering tips for the endless ball game Slope." />
+	<meta property="og:url" content="https://phant.work/guide-slope.html" />
+	<meta property="og:image" content="https://phant.work/site-logo-large.png" />
+	<meta name="twitter:card" content="summary_large_image" />
+	<link rel="icon" type="image/png" href="favicon.png?v=1" />
+	<link href="https://fonts.cdnfonts.com/css/google-sans" rel="stylesheet" />
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&display=swap" rel="stylesheet" />
+	<style>
+		* { margin: 0; padding: 0; box-sizing: border-box; }
+
+		:root {
+			--ink: #111111;
+			--ink-2: #333333;
+			--ink-soft: rgba(51, 51, 51, 0.74);
+			--line: rgba(17, 17, 17, 0.08);
+		}
+
+		html, body { min-height: 100%; }
+		html { scroll-behavior: smooth; }
+
+		body {
+			background: #fff;
+			font-family: "Product Sans", "Inter", Arial, sans-serif;
+			color: var(--ink-2);
+			overflow-x: hidden;
+			-webkit-font-smoothing: antialiased;
+		}
+
+		.site-logo {
+			position: fixed;
+			top: 16px;
+			left: 18px;
+			width: 44px;
+			height: 44px;
+			z-index: 10;
+			border-radius: 10px;
+			transition: transform 0.15s ease;
+		}
+		.site-logo:hover { transform: scale(1.06); }
+		.site-logo img {
+			width: 100%;
+			height: 100%;
+			object-fit: contain;
+			display: block;
+			filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.18));
+		}
+
+		.page-title {
+			position: fixed;
+			top: clamp(20px, 4vh, 40px);
+			left: 0;
+			right: 0;
+			margin: 0;
+			text-align: center;
+			font-size: clamp(13px, 1.4vw, 16px);
+			font-weight: 600;
+			letter-spacing: 0.04em;
+			color: var(--ink-2);
+			opacity: 0.82;
+			pointer-events: none;
+			z-index: 5;
+		}
+
+		.stage {
+			width: 100%;
+			max-width: 1180px;
+			margin: 0 auto;
+			padding: clamp(104px, 13vh, 140px) clamp(20px, 4vw, 56px) clamp(20px, 4vh, 36px);
+		}
+
+		.hero { max-width: 860px; }
+
+		.hero-title {
+			font-size: clamp(32px, 4vw, 50px);
+			font-weight: 500;
+			letter-spacing: -0.025em;
+			line-height: 1.06;
+			color: var(--ink);
+		}
+
+		.hero-desc {
+			margin: 18px 0 0;
+			max-width: 66ch;
+			font-size: clamp(16px, 1.3vw, 18px);
+			line-height: 1.6;
+			color: var(--ink-soft);
+		}
+
+		.hero-meta {
+			margin: 14px 0 0;
+			font-size: 12.5px;
+			font-weight: 600;
+			letter-spacing: 0.06em;
+			text-transform: uppercase;
+			color: rgba(51, 51, 51, 0.55);
+		}
+
+		.cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+
+		.dl-btn {
+			display: inline-flex;
+			align-items: center;
+			gap: 10px;
+			height: 52px;
+			padding: 0 24px;
+			border-radius: 12px;
+			border: 1px solid var(--ink);
+			background: var(--ink);
+			color: #fff;
+			font: inherit;
+			font-size: 15px;
+			font-weight: 500;
+			text-decoration: none;
+			cursor: pointer;
+			transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.12s ease;
+		}
+		.dl-btn:hover { background: #000; border-color: #000; }
+		.dl-btn:active { transform: scale(0.985); }
+		.dl-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+		.dl-btn svg { width: 20px; height: 20px; display: block; }
+		.dl-btn.ghost { background: #fff; color: var(--ink); border-color: rgba(17, 17, 17, 0.18); }
+		.dl-btn.ghost:hover { background: #f6f7f9; border-color: var(--ink); }
+
+		.about {
+			max-width: 1180px;
+			margin: 0 auto;
+			padding: 0 clamp(20px, 4vw, 56px) clamp(56px, 9vh, 96px);
+		}
+
+		.about-section {
+			padding: clamp(30px, 4.6vh, 48px) 0;
+			border-top: 1px solid var(--line);
+			scroll-margin-top: 24px;
+		}
+		.about-section:first-child { border-top: 0; padding-top: 8px; }
+
+		.about-section h2 {
+			margin-bottom: 16px;
+			font-size: clamp(22px, 2.3vw, 29px);
+			font-weight: 500;
+			letter-spacing: -0.02em;
+			color: var(--ink);
+		}
+
+		.about-text {
+			max-width: 68ch;
+			font-size: clamp(15px, 1.2vw, 17px);
+			line-height: 1.68;
+			color: var(--ink-soft);
+		}
+		.about-text + .about-text { margin-top: 14px; }
+		.about-text strong, .guide-list strong { font-weight: 600; color: var(--ink); }
+
+		.guide-list {
+			max-width: 68ch;
+			margin: 14px 0 0;
+			padding-left: 22px;
+			font-size: clamp(15px, 1.2vw, 17px);
+			line-height: 1.65;
+			color: var(--ink-soft);
+		}
+		.guide-list li + li { margin-top: 8px; }
+		.guide-list li::marker { color: rgba(17, 17, 17, 0.45); font-weight: 600; }
+		.guide-list + .about-text { margin-top: 16px; }
+
+		.tip-box {
+			max-width: 68ch;
+			margin-top: 18px;
+			padding: 18px 20px;
+			border-radius: 16px;
+			background: #f6f7f9;
+			border: 1px solid var(--line);
+			font-size: clamp(14.5px, 1.15vw, 16px);
+			line-height: 1.62;
+			color: var(--ink-2);
+		}
+		.tip-box b { display: block; margin-bottom: 4px; color: var(--ink); font-weight: 600; }
+
+		.faq { max-width: 68ch; }
+		.faq-item { padding: 18px 0; border-top: 1px solid var(--line); }
+		.faq-item:first-child { border-top: 0; padding-top: 0; }
+		.faq-item:last-child { padding-bottom: 0; }
+		.faq-item h3 {
+			margin-bottom: 8px;
+			font-size: clamp(16px, 1.3vw, 18px);
+			font-weight: 600;
+			color: var(--ink);
+			letter-spacing: -0.01em;
+		}
+
+		.guide-cards {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+			gap: 16px;
+			max-width: 1000px;
+			margin-top: 6px;
+		}
+		.guide-card {
+			display: flex;
+			flex-direction: column;
+			gap: 6px;
+			height: 100%;
+			padding: 18px 20px;
+			border: 1px solid rgba(17, 17, 17, 0.1);
+			border-radius: 16px;
+			background: #fff;
+			color: inherit;
+			text-decoration: none;
+			transition: border-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+		}
+		.guide-card:hover {
+			border-color: rgba(17, 17, 17, 0.35);
+			transform: translateY(-2px);
+			box-shadow: 0 10px 24px rgba(17, 17, 17, 0.06);
+		}
+		.guide-card:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+		.guide-card b { font-size: 16px; font-weight: 600; color: var(--ink); line-height: 1.3; }
+		.guide-card span { font-size: 14px; line-height: 1.5; color: var(--ink-soft); }
+
+		.page-foot {
+			max-width: 1180px;
+			margin: 0 auto;
+			padding: clamp(20px, 3vh, 28px) clamp(20px, 4vw, 56px) clamp(36px, 6vh, 60px);
+			border-top: 1px solid var(--line);
+			display: flex;
+			flex-wrap: wrap;
+			gap: 10px 22px;
+			align-items: center;
+			justify-content: space-between;
+			font-size: 13px;
+			color: rgba(51, 51, 51, 0.58);
+		}
+		.page-foot a {
+			color: var(--ink-2);
+			text-decoration: underline;
+			text-underline-offset: 3px;
+		}
+		.page-foot a:hover { color: var(--ink); }
+		.page-foot a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+		.page-foot nav { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+
+		@media (max-width: 640px) {
+			.site-logo { top: 6px; left: 10px; width: 40px; height: 40px; }
+			.page-title { display: none; }
+			.stage { padding-top: 84px; }
+			.cta-row .dl-btn { width: 100%; justify-content: center; }
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			html { scroll-behavior: auto; }
+		}
+	</style>
+</head>
+<body>
+	<a class="site-logo" href="index.html" aria-label="Phantom home">
+		<img src="site-logo.png?v=1" alt="Phantom" draggable="false" />
+	</a>
+	<p class="page-title">Guides</p>
+
+	<main class="stage">
+		<header class="hero">
+			<h1 class="hero-title">Slope Guide: Controls, Tips and How to Score Higher</h1>
+			<p class="hero-desc">Slope is a fast endless runner with only two controls. That sounds simple until the track starts twisting and speeding up. Here is how the game works, how scoring works, and how to keep the ball alive for longer runs.</p>
+			<p class="hero-meta">Endless runner &middot; Updated December 16, 2026 &middot; About 4 min read</p>
+			<div class="cta-row">
+				<a class="dl-btn" href="player.html?slope">
+					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<path d="M5 12h14"></path>
+						<path d="m12 5 7 7-7 7"></path>
+					</svg>
+					<span>Play Slope on Phantom</span>
+				</a>
+				<a class="dl-btn ghost" href="guides.html">All guides</a>
+			</div>
+		</header>
+	</main>
+
+	<article class="about">
+		<section class="about-section" id="what" aria-labelledby="what-heading">
+			<h2 id="what-heading">What is Slope?</h2>
+			<p class="about-text">Slope is a 3D-style browser game created by Rob Kay and first released in 2014. You control a ball rolling down an endless neon track. The ball moves forward on its own and gets faster the longer you survive, so your only job is to steer left and right.</p>
+			<p class="about-text">The track is made of narrow paths, ramps, tunnels and sharp turns. Red blocks and walls sit in your way, and the edges of the track drop into empty space. Touch a red obstacle, roll off the side or fall through a gap and the run is over.</p>
+			<p class="about-text"> There is no finish line. A run ends when you crash, and your score is simply how far you rolled.</p>
+		</section>
+
+		<section class="about-section" id="how" aria-labelledby="how-heading">
+			<h2 id="how-heading">How to play Slope</h2>
+			<ol class="guide-list">
+				<li><strong>Start the run.</strong> Press Play on the game menu. The ball begins rolling through a tunnel and out onto the track.</li>
+				<li><strong>Steer left and right.</strong> Use the Left and Right arrow keys, or A and D. On a touch screen, hold the left or right side of the screen.</li>
+				<li><strong>Stay on the track.</strong> Avoid red blocks and walls, and keep away from the edges and gaps. Ramps can launch the ball into the air, so line yourself up before you reach them.</li>
+				<li><strong>Watch your speed.</strong> The game speeds up as you go. The score counter at the top of the screen shows how far you have travelled.</li>
+				<li><strong>Start again.</strong> After a crash, press the play again button for a fresh run. Each run is different.</li>
+			</ol>
+			<div class="tip-box">
+				<b>Phantom tip</b>
+				There is no jump key and no brake in Slope. If a run feels too fast, that is the game speeding up, not a problem with your keyboard. Press the exit button in the corner when you want to return to Phantom.
+			</div>
+		</section>
+
+		<section class="about-section" id="tips" aria-labelledby="tips-heading">
+			<h2 id="tips-heading">Tips for longer runs</h2>
+			<ol class="guide-list">
+				<li><strong>Look ahead of the ball, not at it.</strong> Your eyes should be on the next obstacle, not on the ball. The earlier you see a red block, the smaller the correction you need.</li>
+				<li><strong>Tap instead of holding.</strong> Short presses give you fine control. Holding a direction for too long pushes you across the track and often straight off the edge.</li>
+				<li><strong>Line up before the obstacle.</strong> Pick the open side early and move toward it while there is still room. Last-second swerves are what send the ball off the track.</li>
+				<li><strong>Return to the middle after each dodge.</strong> Once you pass a block, ease back toward the center so you have space for the next one.</li>
+				<li><strong>Pick one key pair and stick with it.</strong> Choose the arrow keys or A and D and use the same pair every run. Switching between them adds mistakes for no benefit.</li>
+				<li><strong>Do not fight the speed.</strong> The ball keeps accelerating no matter what you do. Make calm, small adjustments and let the track come to you.</li>
+				<li><strong>Play in fullscreen.</strong> A bigger view makes it easier to see upcoming turns and gaps, especially on a small laptop screen.</li>
+				<li><strong>Learn from each crash.</strong> After a run, notice whether you hit a red block, fell off the side or missed a gap. Each mistake has a different fix, and knowing yours helps next time.</li>
+			</ol>
+			<p class="about-text">High scores in Slope come from consistency, not from one lucky run. Even a small improvement in how early you spot obstacles can add a lot of distance.</p>
+		</section>
+
+		<section class="about-section" id="faq" aria-labelledby="faq-heading">
+			<h2 id="faq-heading">Frequently asked questions</h2>
+			<div class="faq">
+				<div class="faq-item">
+					<h3>Does Slope ever end?</h3>
+					<p class="about-text">No. The track is endless. A run ends only when the ball hits a red obstacle or falls off the track, and your score is the distance you covered.</p>
+				</div>
+				<div class="faq-item">
+					<h3>Can the ball jump?</h3>
+					<p class="about-text">No. There is no jump button. Ramps and slopes can launch the ball into the air on their own, but you only control left and right steering.</p>
+				</div>
+				<div class="faq-item">
+					<h3>Is Slope free to play?</h3>
+					<p class="about-text">Yes. It runs in your browser on Phantom, and you do not need an account or a download to play.</p>
+				</div>
+				<div class="faq-item">
+					<h3>Can I play Slope on a phone or tablet?</h3>
+					<p class="about-text">Yes. Hold the left or right side of the screen to steer. A keyboard gives finer control if you have one, but touch controls work well once you get used to them.</p>
+				</div>
+			</div>
+		</section>
+
+		<section class="about-section" id="more" aria-labelledby="more-heading">
+			<h2 id="more-heading">Keep reading</h2>
+			<div class="guide-cards">
+				<a class="guide-card" href="guide-how-to-play-on-phantom.html">
+					<b>How to Play Games on Phantom</b>
+					<span>Find games, save favorites and use the game controls.</span>
+				</a>
+				<a class="guide-card" href="guide-subway-surfers.html">
+					<b>Subway Surfers Guide</b>
+					<span>Dodge trains, use power-ups and keep a long run going.</span>
+				</a>
+				<a class="guide-card" href="guide-motox3m.html">
+					<b>Moto X3M Guide</b>
+					<span>Throttle control, clean landings and three-star runs.</span>
+				</a>
+			</div>
+		</section>
+	</article>
+
+	<footer class="page-foot">
+		<span>Phantom &middot; Last updated December 16, 2026</span>
+		<nav aria-label="Other pages">
+			<a href="index.html">Home</a>
+			<a href="about.html">About</a>
+			<a href="downloads.html">Downloads</a>
+			<a href="privacy.html">Privacy</a>
+			<a href="terms.html">Terms</a>
+			<a href="contact.html">Contact</a>
+		</nav>
+	</footer>
+</body>
+</html>

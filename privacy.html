@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+	<meta http-equiv="Pragma" content="no-cache" />
+	<meta http-equiv="Expires" content="0" />
+	<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+	<title>Privacy Policy - Phantom</title>
+	<meta name="description" content="How Phantom uses data, cookies and local storage, what an account holds, and how Google ads use cookies." />
+	<link rel="canonical" href="https://phant.work/privacy.html" />
+	<meta property="og:type" content="website" />
+	<meta property="og:site_name" content="Phantom" />
+	<meta property="og:title" content="Privacy Policy - Phantom" />
+	<meta property="og:description" content="How Phantom uses data, cookies and local storage, what an account holds, and how Google ads use cookies." />
+	<meta property="og:url" content="https://phant.work/privacy.html" />
+	<meta property="og:image" content="https://phant.work/site-logo-large.png" />
+	<meta name="twitter:card" content="summary_large_image" />
+	<link rel="icon" type="image/png" href="favicon.png?v=1" />
+	<link href="https://fonts.cdnfonts.com/css/google-sans" rel="stylesheet" />
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&display=swap" rel="stylesheet" />
+	<style>
+		* { margin: 0; padding: 0; box-sizing: border-box; }
+
+		:root {
+			--ink: #111111;
+			--ink-2: #333333;
+			--ink-soft: rgba(51, 51, 51, 0.72);
+		}
+
+		html, body { min-height: 100%; }
+		html { scroll-behavior: smooth; }
+
+		body {
+			background: #fff;
+			font-family: "Product Sans", "Inter", Arial, sans-serif;
+			color: var(--ink-2);
+			overflow-x: hidden;
+			-webkit-font-smoothing: antialiased;
+		}
+
+		.site-logo {
+			position: fixed;
+			top: 16px;
+			left: 18px;
+			width: 44px;
+			height: 44px;
+			z-index: 10;
+			border-radius: 10px;
+			transition: transform 0.15s ease;
+		}
+		.site-logo:hover { transform: scale(1.06); }
+		.site-logo img {
+			width: 100%;
+			height: 100%;
+			object-fit: contain;
+			display: block;
+			filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.18));
+		}
+
+		.page-title {
+			position: fixed;
+			top: clamp(20px, 4vh, 40px);
+			left: 0;
+			right: 0;
+			margin: 0;
+			text-align: center;
+			font-size: clamp(13px, 1.4vw, 16px);
+			font-weight: 600;
+			letter-spacing: 0.04em;
+			color: var(--ink-2);
+			opacity: 0.82;
+			pointer-events: none;
+			z-index: 5;
+		}
+
+		.legal-head {
+			max-width: 1180px;
+			margin: 0 auto;
+			padding: clamp(104px, 15vh, 150px) clamp(20px, 4vw, 56px) clamp(20px, 3vh, 34px);
+		}
+		.legal-head h1 {
+			font-size: clamp(36px, 4.4vw, 56px);
+			font-weight: 500;
+			letter-spacing: -0.025em;
+			line-height: 1.05;
+			color: var(--ink);
+		}
+		.legal-intro {
+			margin-top: 18px;
+			max-width: 68ch;
+			font-size: clamp(15px, 1.3vw, 17px);
+			line-height: 1.6;
+			color: var(--ink-soft);
+		}
+		.legal-meta {
+			margin-top: 12px;
+			font-size: 13px;
+			color: rgba(51, 51, 51, 0.55);
+		}
+
+		.about {
+			max-width: 1180px;
+			margin: 0 auto;
+			padding: 0 clamp(20px, 4vw, 56px) clamp(48px, 8vh, 80px);
+		}
+		.about-section {
+			padding: clamp(28px, 4.2vh, 42px) 0;
+			border-top: 1px solid rgba(17, 17, 17, 0.08);
+			scroll-margin-top: 24px;
+		}
+		.about-section h2 {
+			margin-bottom: 14px;
+			font-size: clamp(22px, 2.2vw, 28px);
+			font-weight: 500;
+			letter-spacing: -0.02em;
+			color: var(--ink);
+		}
+		.about-section h3 {
+			margin: 18px 0 8px;
+			font-size: 17px;
+			font-weight: 600;
+			color: var(--ink);
+		}
+		.about-text {
+			max-width: 74ch;
+			font-size: clamp(15px, 1.2vw, 16.5px);
+			line-height: 1.65;
+			color: var(--ink-soft);
+		}
+		.about-text + .about-text { margin-top: 12px; }
+		.about-text strong { font-weight: 600; color: var(--ink); }
+		.about-text a, .about-list a {
+			color: var(--ink);
+			text-decoration: none;
+			border-bottom: 1px solid rgba(51, 51, 51, 0.3);
+		}
+		.about-text a:hover, .about-list a:hover { border-bottom-color: var(--ink); }
+		.about-list {
+			list-style: none;
+			display: grid;
+			gap: 14px;
+			max-width: 880px;
+			margin-top: 8px;
+		}
+		.about-list li {
+			padding-top: 12px;
+			border-top: 1px solid rgba(17, 17, 17, 0.08);
+			font-size: clamp(14.5px, 1.15vw, 16px);
+			line-height: 1.6;
+			color: var(--ink-soft);
+		}
+		.about-list b {
+			display: block;
+			margin-bottom: 3px;
+			font-weight: 600;
+			color: var(--ink);
+		}
+
+		.page-foot {
+			max-width: 1180px;
+			margin: 0 auto;
+			padding: 0 clamp(20px, 4vw, 56px) clamp(36px, 6vh, 64px);
+			display: flex;
+			flex-wrap: wrap;
+			gap: 10px 22px;
+			align-items: center;
+			justify-content: space-between;
+			font-size: 13px;
+			color: rgba(51, 51, 51, 0.58);
+		}
+		.page-foot a {
+			color: var(--ink-2);
+			text-decoration: underline;
+			text-underline-offset: 3px;
+		}
+		.page-foot a:hover { color: var(--ink); }
+		.page-foot a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+		.page-foot nav { display: flex; flex-wrap: wrap; gap: 18px; }
+
+		@media (max-width: 640px) {
+			.site-logo { top: 6px; left: 10px; width: 40px; height: 40px; }
+			.page-title { display: none; }
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			html { scroll-behavior: auto; }
+		}
+	</style>
+</head>
+<body>
+	<a class="site-logo" href="index.html" aria-label="Phantom home">
+		<img src="site-logo.png?v=1" alt="Phantom" draggable="false" />
+	</a>
+	<p class="page-title">Privacy Policy</p>
+
+	<header class="legal-head">
+		<h1>Privacy Policy</h1>
+		<p class="legal-intro">This page explains what Phantom keeps, why it keeps it, and what choices you have. Phantom is a free games site at phant.work. You can play games without an account.</p>
+		<p class="legal-meta">Last updated: December 16, 2026</p>
+	</header>
+
+	<div class="about">
+		<section class="about-section" id="plain" aria-labelledby="plain-heading">
+			<h2 id="plain-heading">The short version</h2>
+			<p class="about-text">You do not need an account to play games. Without an account, Phantom keeps your favourites, play time and settings in your own browser. With an account, Phantom also keeps your name, picture, friends, messages and progress so they follow you to another browser. Phantom does not sell your personal data. Ads on the site, when shown, are served by Google and use cookies as described below.</p>
+		</section>
+
+		<section class="about-section" id="what-we-collect" aria-labelledby="collect-heading">
+			<h2 id="collect-heading">What Phantom collects</h2>
+			<h3>If you do not sign in</h3>
+			<p class="about-text">Your favourites, play history, game play time and settings (such as theme and dock position) are saved with local storage in your browser. This information stays on your device and is not sent to Phantom's servers.</p>
+			<h3>If you create or use an account</h3>
+			<ul class="about-list">
+				<li><b>Profile</b>Your display name, profile picture if you upload one, and the colour you pick for it.</li>
+				<li><b>Sign-in details</b>If you sign in with Google, Google shares your basic account identifiers with us. If you link an email address, we store it to send you sign-in codes. Your email is used for sign-in and account recovery. Phantom never asks for your real name, home address or phone number.</li>
+				<li><b>Friends and messages</b>Your friends list, the chats and group chats you join, and the messages, drawings, photos, videos and call information you send or receive. These are stored so the people in the chat can see them.</li>
+				<li><b>Progress and presence</b>Your saved game progress, favourite counts, total play time for the leaderboard, and a short "online" status while you have Phantom open.</li>
+			</ul>
+		</section>
+
+		<section class="about-section" id="how-we-use" aria-labelledby="use-heading">
+			<h2 id="use-heading">How Phantom uses your information</h2>
+			<p class="about-text">Phantom uses this information to run the service: to sign you in, show your profile, deliver messages and calls to the right people, sync your favourites and progress between browsers, show the leaderboard, keep the site safe from abuse, and show ads that pay for the domain and servers.</p>
+			<p class="about-text">Your account data is stored with <strong>Supabase</strong>, which provides the database, file storage and sign-in service. Sign-in emails and codes are sent through Gmail. The website is hosted by <strong>GitHub Pages</strong>. Fonts are loaded from Google Fonts and cdnfonts, and some scripts from jsDelivr and unpkg.</p>
+		</section>
+
+		<section class="about-section" id="cookies" aria-labelledby="cookies-heading">
+			<h2 id="cookies-heading">Cookies, local storage and ads</h2>
+			<p class="about-text">Phantom uses local storage to remember your settings and progress. When ads are shown, Google and its partners use cookies and similar technologies. Please read these points about advertising cookies:</p>
+			<ul class="about-list">
+				<li><b>Third-party vendors</b>Third party vendors, including Google, use cookies to serve ads based on a user's prior visits to this website or other websites.</li>
+				<li><b>Personalised ads</b>Google's use of advertising cookies enables it and its partners to serve ads to users based on their visit to this site and/or other sites on the Internet.</li>
+				<li><b>Opting out</b>Users may opt out of personalised advertising by visiting <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener">Google Ads Settings</a>. You can also opt out of a third-party vendor's use of cookies for personalised advertising by visiting <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener">www.aboutads.info/choices</a>.</li>
+				<li><b>Other ad networks</b>Any third-party vendors and ad networks used to serve ads on this site, including Google, may use cookies. You can visit their websites, such as <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener">Google's advertising page</a>, to learn about their practices and opt out of personalised advertising where they offer that choice.</li>
+			</ul>
+			<p class="about-text">You can also clear or block cookies and local storage in your browser settings. Blocking cookies does not stop you from playing games, but it may remove some site settings and may affect which ads you see.</p>
+		</section>
+
+		<section class="about-section" id="sharing" aria-labelledby="sharing-heading">
+			<h2 id="sharing-heading">When information is shared</h2>
+			<p class="about-text">Messages, photos and calls are visible to the people you send them to. Phantom shares data with the service providers named above so the site can work, with Google for ads and sign-in, and when the law requires it. Phantom does not sell your personal information to advertisers or data brokers.</p>
+		</section>
+
+		<section class="about-section" id="children" aria-labelledby="children-heading">
+			<h2 id="children-heading">Children under 13</h2>
+			<p class="about-text">Phantom is not directed at children under 13. If you are under 13, do not create an account and do not send messages. If we learn that we hold personal information from a child under 13, we will delete it. A parent or guardian can write to us to ask for removal.</p>
+		</section>
+
+		<section class="about-section" id="choices" aria-labelledby="choices-heading">
+			<h2 id="choices-heading">Your choices and rights</h2>
+			<p class="about-text">You can ask to see, correct or delete the data linked to your account. You can also ask questions about how your data is handled. Send a request from the email address linked to your account to <strong>phantom63457@gmail.com</strong> and say what you want us to do. You can also delete local data at any time by clearing your browser's site data for phant.work. If you sign out and stop using your account, you can ask us to remove it.</p>
+		</section>
+
+		<section class="about-section" id="changes" aria-labelledby="changes-heading">
+			<h2 id="changes-heading">Changes to this policy</h2>
+			<p class="about-text">If Phantom changes how it handles data, this page will be updated and the date at the top will change. Large changes will be mentioned on the site.</p>
+		</section>
+
+		<section class="about-section" id="contact" aria-labelledby="contact-heading">
+			<h2 id="contact-heading">Contact</h2>
+			<p class="about-text">Questions about privacy can go to <strong>phantom63457@gmail.com</strong>. You can also read our <a href="terms.html">Terms of Use</a> or learn more <a href="about.html">about Phantom</a>.</p>
+		</section>
+	</div>
+
+	<footer class="page-foot">
+		<span>Phantom &middot; Last updated December 16, 2026</span>
+		<nav aria-label="Other pages">
+			<a href="index.html">Home</a>
+			<a href="about.html">About</a>
+			<a href="downloads.html">Downloads</a>
+			<a href="privacy.html">Privacy</a>
+			<a href="terms.html">Terms</a>
+			<a href="contact.html">Contact</a>
+		</nav>
+	</footer>
+</body>
+</html>

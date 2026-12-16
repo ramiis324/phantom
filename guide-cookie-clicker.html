@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+	<meta http-equiv="Pragma" content="no-cache" />
+	<meta http-equiv="Expires" content="0" />
+	<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+	<title>Cookie Clicker Guide: Buildings, Upgrades and Golden Cookies | Phantom</title>
+	<meta name="description" content="A beginner's guide to Cookie Clicker: how to start, which buildings to buy, how upgrades work, what golden cookies do, and tips for faster growth." />
+	<link rel="canonical" href="https://phant.work/guide-cookie-clicker.html" />
+	<meta property="og:type" content="article" />
+	<meta property="og:site_name" content="Phantom" />
+	<meta property="og:title" content="Cookie Clicker Guide: Buildings, Upgrades and Golden Cookies" />
+	<meta property="og:description" content="How to start Cookie Clicker, which buildings to buy first, and how to spot a good golden cookie." />
+	<meta property="og:url" content="https://phant.work/guide-cookie-clicker.html" />
+	<meta property="og:image" content="https://phant.work/site-logo-large.png" />
+	<meta name="twitter:card" content="summary_large_image" />
+	<link rel="icon" type="image/png" href="favicon.png?v=1" />
+	<link href="https://fonts.cdnfonts.com/css/google-sans" rel="stylesheet" />
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&display=swap" rel="stylesheet" />
+	<style>
+		* { margin: 0; padding: 0; box-sizing: border-box; }
+		:root {
+			--ink: #111111;
+			--ink-2: #333333;
+			--ink-soft: rgba(51, 51, 51, 0.72);
+			--line: rgba(17, 17, 17, 0.08);
+		}
+		html, body { min-height: 100%; }
+		html { scroll-behavior: smooth; }
+		body {
+			background: #fff;
+			font-family: "Product Sans", "Inter", Arial, sans-serif;
+			color: var(--ink-2);
+			overflow-x: hidden;
+			-webkit-font-smoothing: antialiased;
+		}
+		.site-logo {
+			position: fixed;
+			top: 16px;
+			left: 18px;
+			width: 44px;
+			height: 44px;
+			z-index: 10;
+			border-radius: 10px;
+			transition: transform 0.15s ease;
+		}
+		.site-logo:hover { transform: scale(1.06); }
+		.site-logo img {
+			width: 100%;
+			height: 100%;
+			object-fit: contain;
+			display: block;
+			filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.18));
+		}
+		.page-title {
+			position: fixed;
+			top: clamp(20px, 4vh, 40px);
+			left: 0;
+			right: 0;
+			margin: 0;
+			text-align: center;
+			font-size: clamp(13px, 1.4vw, 16px);
+			font-weight: 600;
+			letter-spacing: 0.04em;
+			color: var(--ink-2);
+			opacity: 0.82;
+			pointer-events: none;
+			z-index: 5;
+		}
+		.stage {
+			padding: clamp(92px, 13vh, 128px) clamp(20px, 4vw, 56px) 10px;
+		}
+		.hero { max-width: 820px; margin: 0 auto; }
+		.hero-title {
+			font-size: clamp(34px, 4.2vw, 52px);
+			font-weight: 500;
+			letter-spacing: -0.025em;
+			line-height: 1.06;
+			color: var(--ink);
+		}
+		.hero-desc {
+			margin: 16px 0 20px;
+			max-width: 62ch;
+			font-size: clamp(15.5px, 1.3vw, 18px);
+			line-height: 1.6;
+			color: var(--ink-soft);
+		}
+		.hero-meta {
+			margin-bottom: 22px;
+			font-size: 13px;
+			color: rgba(51, 51, 51, 0.55);
+		}
+		.dl-btn {
+			display: inline-flex;
+			align-items: center;
+			gap: 10px;
+			height: 50px;
+			padding: 0 22px;
+			border-radius: 12px;
+			border: 1px solid var(--ink);
+			background: var(--ink);
+			color: #fff;
+			font: inherit;
+			font-size: 15px;
+			font-weight: 500;
+			text-decoration: none;
+			cursor: pointer;
+			transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.12s ease;
+		}
+		.dl-btn:hover { background: #000; border-color: #000; }
+		.dl-btn:active { transform: scale(0.985); }
+		.dl-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+		.dl-btn svg { width: 20px; height: 20px; display: block; }
+		.about {
+			max-width: 820px;
+			margin: 0 auto;
+			padding: 0 clamp(20px, 4vw, 56px) clamp(48px, 8vh, 84px);
+		}
+		.about-section {
+			padding: clamp(30px, 4.5vh, 48px) 0;
+			border-top: 1px solid var(--line);
+			scroll-margin-top: 24px;
+		}
+		.about-section h2 {
+			margin-bottom: 14px;
+			font-size: clamp(23px, 2.4vw, 30px);
+			font-weight: 500;
+			letter-spacing: -0.02em;
+			color: var(--ink);
+		}
+		.about-section h3 {
+			margin: 22px 0 6px;
+			font-size: 17px;
+			font-weight: 600;
+			color: var(--ink);
+		}
+		.about-text {
+			max-width: 70ch;
+			font-size: clamp(15px, 1.2vw, 16.5px);
+			line-height: 1.7;
+			color: var(--ink-soft);
+		}
+		.about-text + .about-text { margin-top: 12px; }
+		.about-text strong { font-weight: 600; color: var(--ink); }
+		.about-text a, .guide-list a, .related a { color: var(--ink); }
+		.guide-list {
+			max-width: 70ch;
+			margin: 12px 0 0 20px;
+			font-size: clamp(15px, 1.2vw, 16.5px);
+			line-height: 1.7;
+			color: var(--ink-soft);
+		}
+		.guide-list li + li { margin-top: 8px; }
+		.guide-list strong { color: var(--ink); font-weight: 600; }
+		.tip-box {
+			margin: 18px 0 0;
+			padding: 16px 18px;
+			border-radius: 12px;
+			background: #f5f6f8;
+			border: 1px solid var(--line);
+			max-width: 70ch;
+			font-size: 15px;
+			line-height: 1.65;
+			color: var(--ink-2);
+		}
+		.tip-box b { color: var(--ink); }
+		.faq-item { margin-top: 18px; max-width: 70ch; }
+		.faq-item h3 { margin: 0 0 6px; }
+		.play-card {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: 14px 18px;
+			margin-top: 16px;
+			padding: 18px 20px;
+			border: 1px solid var(--line);
+			border-radius: 16px;
+			background: #fafafa;
+			max-width: 70ch;
+		}
+		.play-card p {
+			flex: 1 1 220px;
+			margin: 0;
+			font-size: 15px;
+			line-height: 1.55;
+			color: var(--ink-soft);
+		}
+		.related {
+			list-style: none;
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 12px 24px;
+			margin-top: 10px;
+			max-width: 70ch;
+		}
+		.related li {
+			padding-top: 10px;
+			border-top: 1px solid var(--line);
+			font-size: 15px;
+			line-height: 1.5;
+			color: var(--ink-soft);
+		}
+		.related a {
+			font-weight: 600;
+			text-decoration: none;
+			border-bottom: 1px solid rgba(17, 17, 17, 0.25);
+			padding-bottom: 1px;
+		}
+		.related a:hover { border-bottom-color: var(--ink); }
+		.page-foot {
+			max-width: 1180px;
+			margin: 0 auto;
+			padding: 0 clamp(20px, 4vw, 56px) clamp(40px, 7vh, 72px);
+			display: flex;
+			flex-wrap: wrap;
+			gap: 10px 22px;
+			align-items: center;
+			justify-content: space-between;
+			font-size: 13px;
+			color: rgba(51, 51, 51, 0.58);
+		}
+		.page-foot a {
+			color: var(--ink-2);
+			text-decoration: underline;
+			text-underline-offset: 3px;
+		}
+		.page-foot a:hover { color: var(--ink); }
+		.page-foot a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+		.page-foot nav { display: flex; flex-wrap: wrap; gap: 18px; }
+		@media (max-width: 700px) {
+			.related { grid-template-columns: 1fr; }
+		}
+		@media (max-width: 640px) {
+			.site-logo { top: 6px; left: 10px; width: 40px; height: 40px; }
+			.page-title { display: none; }
+		}
+		@media (prefers-reduced-motion: reduce) {
+			html { scroll-behavior: auto; }
+		}
+	</style>
+</head>
+<body>
+	<a class="site-logo" href="index.html" aria-label="Phantom home">
+		<img src="site-logo.png?v=1" alt="Phantom" draggable="false" />
+	</a>
+	<p class="page-title">Guides</p>
+
+	<main class="stage">
+		<header class="hero">
+			<h1 class="hero-title">Cookie Clicker: A Beginner's Guide to Buildings and Upgrades</h1>
+			<p class="hero-desc">Cookie Clicker is an idle game by Orteil (Julien Thiennot), first released in 2013. You click a giant cookie to bake cookies, then spend those cookies on buildings and upgrades that bake even more cookies while you sit back. It sounds simple, and it is. The fun is in watching the numbers grow.</p>
+			<p class="hero-meta">Updated December 16, 2026 &middot; 5 minute read</p>
+			<a class="dl-btn" href="player.html?cookieclicker">
+				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>
+				<span>Play Cookie Clicker</span>
+			</a>
+		</header>
+	</main>
+
+	<article class="about">
+		<section class="about-section" id="how-to-play">
+			<h2>How to play</h2>
+			<p class="about-text">Start by clicking the <strong>big cookie</strong> in the middle of the screen. Every click adds one cookie to your total. As soon as you have 15 cookies, you can buy your first <strong>Cursor</strong> from the store on the right. Cursors click for you automatically, so your cookie count starts rising on its own.</p>
+			<p class="about-text">From there you keep buying more buildings and upgrades, and each one adds to your cookies per second. The early buildings are cheap and familiar:</p>
+			<ul class="guide-list">
+				<li><strong>Cursor</strong> (starts at 15 cookies): the simplest auto-clicker.</li>
+				<li><strong>Grandma</strong> (starts at 100 cookies): bakes cookies at a steady rate.</li>
+				<li><strong>Farm</strong> (starts at 1,100 cookies): grows cookie plants.</li>
+				<li><strong>Mine</strong> (starts at 12,000 cookies): digs up cookie dough from underground.</li>
+				<li><strong>Factory</strong> (starts at 130,000 cookies): mass-produces cookies on a conveyor belt.</li>
+			</ul>
+			<p class="about-text">Later buildings get much more expensive and much stronger. In order, they include the <strong>Bank</strong>, <strong>Temple</strong>, <strong>Wizard Tower</strong>, <strong>Shipment</strong>, <strong>Alchemy Lab</strong>, <strong>Portal</strong>, <strong>Time Machine</strong>, <strong>Antimatter Condenser</strong>, and <strong>Prism</strong>. Each new building costs far more than the last, but it also produces far more cookies.</p>
+			<p class="about-text">The game is saved in your browser, so you can close the tab and come back to your bakery later.</p>
+		</section>
+
+		<section class="about-section" id="upgrades">
+			<h2>Upgrades and golden cookies</h2>
+			<p class="about-text">Upgrades appear above the buildings once you meet their requirements. They cost cookies once and then work forever. Some upgrades make your clicks stronger. Others double the output of a specific building, such as "Reinforced index finger" for cursors or "Forwards from grandma" for grandmas. When an upgrade boosts a building you own a lot of, it is usually worth buying quickly.</p>
+			<p class="about-text"><strong>Golden cookies</strong> appear at random on the screen for a few seconds at a time. Click one before it vanishes and you get a temporary bonus, such as a burst of extra cookies or a short period of faster production. Make a habit of watching for them while you play.</p>
+			<ul class="guide-list">
+				<li><strong>Cursors and Grandmas</strong> are the best first buys. They are cheap and they get your production moving.</li>
+				<li><strong>Farms and Mines</strong> come next. Save up for them instead of buying dozens of cursors.</li>
+				<li><strong>Upgrades that double a building</strong> are often worth more than a new building. Check the upgrade list before every big purchase.</li>
+				<li><strong>Golden cookies</strong> are free bonuses. Never ignore one on screen.</li>
+			</ul>
+		</section>
+
+		<section class="about-section" id="tips">
+			<h2>Tips for faster growth</h2>
+			<ul class="guide-list">
+				<li><strong>Compare price and output.</strong> Hover over a building to see how many cookies per second it adds. If two options cost about the same, buy the one that adds more.</li>
+				<li><strong>Keep clicking early.</strong> Your own clicks matter a lot in the first few minutes. Click the big cookie while you wait for enough cookies to afford the next building.</li>
+				<li><strong>Check the store often.</strong> New buildings and upgrades unlock as your total cookies rise. A building you could not afford a minute ago may be a bargain now.</li>
+				<li><strong>Buy upgrades for your biggest earners first.</strong> If most of your cookies come from farms, an upgrade that doubles farms is worth more than a single new cursor.</li>
+				<li><strong>Leave the tab open to keep earning.</strong> Cookie Clicker runs in the page, so production stops when the tab is closed. Keep Phantom open in a background tab if you want cookies to keep piling up.</li>
+				<li><strong>Be patient with big buildings.</strong> The Bank and everything after it cost a lot. It is normal to wait a few minutes before each big jump in production.</li>
+			</ul>
+			<div class="tip-box"><b>Tip:</b> There is no wrong way to play. Some players chase the biggest possible cookies per second, and some just want a hundred grandmas. Set your own goal and enjoy watching the numbers climb.</div>
+		</section>
+
+		<section class="about-section" id="faq">
+			<h2>Common questions</h2>
+			<div class="faq-item">
+				<h3>Who made Cookie Clicker?</h3>
+				<p class="about-text">Cookie Clicker was created by Julien Thiennot, who goes by the name Orteil, and released in 2013.</p>
+			</div>
+			<div class="faq-item">
+				<h3>Is Cookie Clicker free to play?</h3>
+				<p class="about-text">Yes. Open it from Phantom's game list and play in your browser. There is nothing to install.</p>
+			</div>
+			<div class="faq-item">
+				<h3>Does Cookie Clicker keep earning while the tab is closed?</h3>
+				<p class="about-text">No. The original browser game only produces cookies while the page is open. Leave the tab open in the background to keep baking.</p>
+			</div>
+			<div class="faq-item">
+				<h3>What are golden cookies?</h3>
+				<p class="about-text">Golden cookies are rare bonus cookies that appear for a short time. Click one quickly to trigger a temporary boost to your cookies or clicking power.</p>
+			</div>
+			<div class="play-card">
+				<p>Start your bakery and see how big you can grow it.</p>
+				<a class="dl-btn" href="player.html?cookieclicker"><span>Play Cookie Clicker</span></a>
+			</div>
+		</section>
+
+		<section class="about-section" id="more-guides">
+			<h2>Related guides</h2>
+			<ul class="related">
+				<li><a href="guides.html">All Game Guides</a> &middot; browse every guide on Phantom</li>
+				<li><a href="guide-2048.html">2048 Guide</a> &middot; another easy-to-learn time filler</li>
+				<li><a href="guide-bitlife.html">BitLife Guide</a> &middot; life sim with long-term choices</li>
+				<li><a href="guide-retro-bowl.html">Retro Bowl Guide</a> &middot; build a team over a full season</li>
+				<li><a href="guide-how-to-play-on-phantom.html">How to Play on Phantom</a> &middot; site basics and controls</li>
+			</ul>
+		</section>
+	</article>
+
+	<footer class="page-foot">
+		<span>Phantom &middot; Last updated December 16, 2026</span>
+		<nav aria-label="Other pages">
+			<a href="index.html">Home</a>
+			<a href="about.html">About</a>
+			<a href="downloads.html">Downloads</a>
+			<a href="privacy.html">Privacy</a>
+			<a href="terms.html">Terms</a>
+			<a href="contact.html">Contact</a>
+		</nav>
+	</footer>
+</body>
+</html>

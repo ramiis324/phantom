@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+	<meta http-equiv="Pragma" content="no-cache" />
+	<meta http-equiv="Expires" content="0" />
+	<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+	<title>Little Alchemy 2 Guide: How to Play and Starter Combos | Phantom</title>
+	<meta name="description" content="Learn how to play Little Alchemy 2 on Phantom: controls, starter combinations, how hints work, and tips for discovering all 720 items." />
+	<link rel="canonical" href="https://phant.work/guide-little-alchemy-2.html" />
+	<meta property="og:type" content="article" />
+	<meta property="og:site_name" content="Phantom" />
+	<meta property="og:title" content="Little Alchemy 2 Guide: How to Play and Starter Combos" />
+	<meta property="og:description" content="Starter combinations, controls and practical tips for Little Alchemy 2." />
+	<meta property="og:url" content="https://phant.work/guide-little-alchemy-2.html" />
+	<meta property="og:image" content="https://phant.work/site-logo-large.png" />
+	<meta name="twitter:card" content="summary_large_image" />
+	<link rel="icon" type="image/png" href="favicon.png?v=1" />
+	<link href="https://fonts.cdnfonts.com/css/google-sans" rel="stylesheet" />
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&display=swap" rel="stylesheet" />
+	<style>
+		* { margin: 0; padding: 0; box-sizing: border-box; }
+
+		:root {
+			--ink: #111111;
+			--ink-2: #333333;
+			--ink-soft: rgba(51, 51, 51, 0.74);
+			--line: rgba(17, 17, 17, 0.08);
+		}
+
+		html, body { min-height: 100%; }
+		html { scroll-behavior: smooth; }
+
+		body {
+			background: #fff;
+			font-family: "Product Sans", "Inter", Arial, sans-serif;
+			color: var(--ink-2);
+			overflow-x: hidden;
+			-webkit-font-smoothing: antialiased;
+		}
+
+		.site-logo {
+			position: fixed;
+			top: 16px;
+			left: 18px;
+			width: 44px;
+			height: 44px;
+			z-index: 10;
+			border-radius: 10px;
+			transition: transform 0.15s ease;
+		}
+		.site-logo:hover { transform: scale(1.06); }
+		.site-logo img {
+			width: 100%;
+			height: 100%;
+			object-fit: contain;
+			display: block;
+			filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.18));
+		}
+
+		.page-title {
+			position: fixed;
+			top: clamp(20px, 4vh, 40px);
+			left: 0;
+			right: 0;
+			margin: 0;
+			text-align: center;
+			font-size: clamp(13px, 1.4vw, 16px);
+			font-weight: 600;
+			letter-spacing: 0.04em;
+			color: var(--ink-2);
+			opacity: 0.82;
+			pointer-events: none;
+			z-index: 5;
+		}
+
+		.stage {
+			width: 100%;
+			max-width: 1180px;
+			margin: 0 auto;
+			padding: clamp(104px, 13vh, 140px) clamp(20px, 4vw, 56px) clamp(20px, 4vh, 36px);
+		}
+
+		.hero { max-width: 860px; }
+
+		.hero-title {
+			font-size: clamp(32px, 4vw, 50px);
+			font-weight: 500;
+			letter-spacing: -0.025em;
+			line-height: 1.06;
+			color: var(--ink);
+		}
+
+		.hero-desc {
+			margin: 18px 0 0;
+			max-width: 66ch;
+			font-size: clamp(16px, 1.3vw, 18px);
+			line-height: 1.6;
+			color: var(--ink-soft);
+		}
+
+		.hero-meta {
+			margin: 14px 0 0;
+			font-size: 12.5px;
+			font-weight: 600;
+			letter-spacing: 0.06em;
+			text-transform: uppercase;
+			color: rgba(51, 51, 51, 0.55);
+		}
+
+		.cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+
+		.dl-btn {
+			display: inline-flex;
+			align-items: center;
+			gap: 10px;
+			height: 52px;
+			padding: 0 24px;
+			border-radius: 12px;
+			border: 1px solid var(--ink);
+			background: var(--ink);
+			color: #fff;
+			font: inherit;
+			font-size: 15px;
+			font-weight: 500;
+			text-decoration: none;
+			cursor: pointer;
+			transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.12s ease;
+		}
+		.dl-btn:hover { background: #000; border-color: #000; }
+		.dl-btn:active { transform: scale(0.985); }
+		.dl-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+		.dl-btn svg { width: 20px; height: 20px; display: block; }
+		.dl-btn.ghost { background: #fff; color: var(--ink); border-color: rgba(17, 17, 17, 0.18); }
+		.dl-btn.ghost:hover { background: #f6f7f9; border-color: var(--ink); }
+
+		.about {
+			max-width: 1180px;
+			margin: 0 auto;
+			padding: 0 clamp(20px, 4vw, 56px) clamp(56px, 9vh, 96px);
+		}
+
+		.about-section {
+			padding: clamp(30px, 4.6vh, 48px) 0;
+			border-top: 1px solid var(--line);
+			scroll-margin-top: 24px;
+		}
+		.about-section:first-child { border-top: 0; padding-top: 8px; }
+
+		.about-section h2 {
+			margin-bottom: 16px;
+			font-size: clamp(22px, 2.3vw, 29px);
+			font-weight: 500;
+			letter-spacing: -0.02em;
+			color: var(--ink);
+		}
+
+		.about-text {
+			max-width: 68ch;
+			font-size: clamp(15px, 1.2vw, 17px);
+			line-height: 1.68;
+			color: var(--ink-soft);
+		}
+		.about-text + .about-text { margin-top: 14px; }
+		.about-text strong, .guide-list strong { font-weight: 600; color: var(--ink); }
+
+		.guide-list {
+			max-width: 68ch;
+			margin: 14px 0 0;
+			padding-left: 22px;
+			font-size: clamp(15px, 1.2vw, 17px);
+			line-height: 1.65;
+			color: var(--ink-soft);
+		}
+		.guide-list li + li { margin-top: 8px; }
+		.guide-list li::marker { color: rgba(17, 17, 17, 0.45); font-weight: 600; }
+		.guide-list + .about-text { margin-top: 16px; }
+
+		.tip-box {
+			max-width: 68ch;
+			margin-top: 18px;
+			padding: 18px 20px;
+			border-radius: 16px;
+			background: #f6f7f9;
+			border: 1px solid var(--line);
+			font-size: clamp(14.5px, 1.15vw, 16px);
+			line-height: 1.62;
+			color: var(--ink-2);
+		}
+		.tip-box b { display: block; margin-bottom: 4px; color: var(--ink); font-weight: 600; }
+
+		.faq { max-width: 68ch; }
+		.faq-item { padding: 18px 0; border-top: 1px solid var(--line); }
+		.faq-item:first-child { border-top: 0; padding-top: 0; }
+		.faq-item:last-child { padding-bottom: 0; }
+		.faq-item h3 {
+			margin-bottom: 8px;
+			font-size: clamp(16px, 1.3vw, 18px);
+			font-weight: 600;
+			color: var(--ink);
+			letter-spacing: -0.01em;
+		}
+
+		.guide-cards {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+			gap: 16px;
+			max-width: 1000px;
+			margin-top: 6px;
+		}
+		.guide-card {
+			display: flex;
+			flex-direction: column;
+			gap: 6px;
+			height: 100%;
+			padding: 18px 20px;
+			border: 1px solid rgba(17, 17, 17, 0.1);
+			border-radius: 16px;
+			background: #fff;
+			color: inherit;
+			text-decoration: none;
+			transition: border-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+		}
+		.guide-card:hover {
+			border-color: rgba(17, 17, 17, 0.35);
+			transform: translateY(-2px);
+			box-shadow: 0 10px 24px rgba(17, 17, 17, 0.06);
+		}
+		.guide-card:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+		.guide-card b { font-size: 16px; font-weight: 600; color: var(--ink); line-height: 1.3; }
+		.guide-card span { font-size: 14px; line-height: 1.5; color: var(--ink-soft); }
+
+		.page-foot {
+			max-width: 1180px;
+			margin: 0 auto;
+			padding: clamp(20px, 3vh, 28px) clamp(20px, 4vw, 56px) clamp(36px, 6vh, 60px);
+			border-top: 1px solid var(--line);
+			display: flex;
+			flex-wrap: wrap;
+			gap: 10px 22px;
+			align-items: center;
+			justify-content: space-between;
+			font-size: 13px;
+			color: rgba(51, 51, 51, 0.58);
+		}
+		.page-foot a {
+			color: var(--ink-2);
+			text-decoration: underline;
+			text-underline-offset: 3px;
+		}
+		.page-foot a:hover { color: var(--ink); }
+		.page-foot a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+		.page-foot nav { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+
+		@media (max-width: 640px) {
+			.site-logo { top: 6px; left: 10px; width: 40px; height: 40px; }
+			.page-title { display: none; }
+			.stage { padding-top: 84px; }
+			.cta-row .dl-btn { width: 100%; justify-content: center; }
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			html { scroll-behavior: auto; }
+		}
+	</style>
+</head>
+<body>
+	<a class="site-logo" href="index.html" aria-label="Phantom home">
+		<img src="site-logo.png?v=1" alt="Phantom" draggable="false" />
+	</a>
+	<p class="page-title">Guides</p>
+
+	<main class="stage">
+		<header class="hero">
+			<h1 class="hero-title">Little Alchemy 2 Guide: How to Play and Starter Combos</h1>
+			<p class="hero-desc">Little Alchemy 2 gives you four elements and a whole world to build from them. This guide covers the controls, the first combinations worth trying, and a simple routine that keeps discoveries coming without getting stuck.</p>
+			<p class="hero-meta">Crafting puzzle &middot; Updated December 16, 2026 &middot; About 4 min read</p>
+			<div class="cta-row">
+				<a class="dl-btn" href="player.html?littlealchemy2">
+					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<path d="M5 12h14"></path>
+						<path d="m12 5 7 7-7 7"></path>
+					</svg>
+					<span>Play Little Alchemy 2 on Phantom</span>
+				</a>
+				<a class="dl-btn ghost" href="guides.html">All guides</a>
+			</div>
+		</header>
+	</main>
+
+	<article class="about">
+		<section class="about-section" id="what" aria-labelledby="what-heading">
+			<h2 id="what-heading">What is Little Alchemy 2?</h2>
+			<p class="about-text">Little Alchemy 2 is a crafting puzzle game by Recloak, released in 2017 as the sequel to the original Little Alchemy. You begin with four basic elements: air, earth, fire and water. By dragging one item onto another, you discover new items and add them to your collection.</p>
+			<p class="about-text">There are 720 items to find in total. The early discoveries make obvious sense, like steam from water and fire. Later ones get more creative, and some are jokes or references rather than science. There is no timer and no way to lose, so you can experiment at your own pace.</p>
+		</section>
+
+		<section class="about-section" id="how" aria-labelledby="how-heading">
+			<h2 id="how-heading">How to play Little Alchemy 2</h2>
+			<ol class="guide-list">
+				<li><strong>Drag items into the workspace.</strong> Pull an element from your library on the right onto the open area in the middle.</li>
+				<li><strong>Combine two items.</strong> Drop one item onto another. If the pair makes something new, the new item appears with a short description and joins your library.</li>
+				<li><strong>Use the tools around the board.</strong> The search button finds items you already own. Clean up clears the workspace without removing anything from your library. The encyclopedia lists what you have discovered and how you made it.</li>
+				<li><strong>Ask for a hint when you are stuck.</strong> A hint reveals the name of an item you can make from things you already have. It does not tell you the recipe, so the discovery is still yours.</li>
+				<li><strong>Keep combining.</strong> Every new item can be mixed again, so each discovery opens more possible pairs.</li>
+			</ol>
+			<div class="tip-box">
+				<b>Phantom tip</b>
+				The game fills the whole window. Press the exit button in the corner to return to Phantom, and use the Favorites tab to keep Little Alchemy 2 one click away next time.
+			</div>
+		</section>
+
+		<section class="about-section" id="combos" aria-labelledby="combos-heading">
+			<h2 id="combos-heading">Starter combinations worth trying</h2>
+			<p class="about-text">These pairs all use the four starting elements, so you can make them in your first minute. They give you a solid set of building blocks for everything else.</p>
+			<ul class="guide-list">
+				<li><strong>Water + Fire = Steam</strong></li>
+				<li><strong>Earth + Fire = Lava</strong></li>
+				<li><strong>Earth + Water = Mud</strong></li>
+				<li><strong>Earth + Air = Dust</strong></li>
+				<li><strong>Fire + Air = Smoke</strong></li>
+				<li><strong>Water + Air = Mist</strong></li>
+				<li><strong>Water + Water = Puddle</strong></li>
+				<li><strong>Earth + Earth = Land</strong></li>
+				<li><strong>Fire + Fire = Energy</strong></li>
+				<li><strong>Air + Air = Pressure</strong></li>
+			</ul>
+			<p class="about-text">From there, simple chains open up quickly. Air plus pressure makes wind. Earth plus lava makes a volcano. Earth plus steam makes a geyser. Puddles grow into ponds, lakes and seas, and one well-known route to life runs through primordial soup and energy.</p>
+		</section>
+
+		<section class="about-section" id="tips" aria-labelledby="tips-heading">
+			<h2 id="tips-heading">Tips for discovering more items</h2>
+			<ol class="guide-list">
+				<li><strong>Think about real life first.</strong> Most early recipes follow the way things work in the world. Ask what two things would make if they met, then try it.</li>
+				<li><strong>Test new items against everything.</strong> When you find something new, drag it onto each item you already have. This is the fastest way to uncover combinations you would never guess.</li>
+				<li><strong>Combine items with themselves.</strong> Many recipes use two copies of the same item, like water and water or fire and fire. Do not skip those pairs.</li>
+				<li><strong>Use the encyclopedia as a notebook.</strong> It shows how each item was made, which helps when you need to rebuild a chain or remember what you already tried.</li>
+				<li><strong>Expect some jokes later on.</strong> When a scientific guess fails, think about stories, sayings and wordplay instead. Some of the later items are puns.</li>
+				<li><strong>Use hints to keep moving.</strong> If you have tried a dozen pairs with no luck, a hint points you at an item you can already make. It saves time without spoiling the recipe.</li>
+			</ol>
+		</section>
+
+		<section class="about-section" id="faq" aria-labelledby="faq-heading">
+			<h2 id="faq-heading">Frequently asked questions</h2>
+			<div class="faq">
+				<div class="faq-item">
+					<h3>Is Little Alchemy 2 free?</h3>
+					<p class="about-text">Yes. It runs in your browser on Phantom, and you do not need an account or a download to play.</p>
+				</div>
+				<div class="faq-item">
+					<h3>How many items are in Little Alchemy 2?</h3>
+					<p class="about-text">The standard game has 720 items to discover. Your collection grows as you combine elements, and the encyclopedia tracks your progress.</p>
+				</div>
+				<div class="faq-item">
+					<h3>Can I lose or run out of time?</h3>
+					<p class="about-text">No. There are no levels, timers or penalties. You can experiment as long as you like, and clearing the workspace never removes items from your library.</p>
+				</div>
+				<div class="faq-item">
+					<h3>What do hints do?</h3>
+					<p class="about-text">A hint shows the name of an item you can create with items you already own. It does not give you the combination, so you still get to solve it yourself.</p>
+				</div>
+			</div>
+		</section>
+
+		<section class="about-section" id="more" aria-labelledby="more-heading">
+			<h2 id="more-heading">Keep reading</h2>
+			<div class="guide-cards">
+				<a class="guide-card" href="guide-how-to-play-on-phantom.html">
+					<b>How to Play Games on Phantom</b>
+					<span>Find games, save favorites and use the game controls.</span>
+				</a>
+				<a class="guide-card" href="guide-2048.html">
+					<b>2048 Guide</b>
+					<span>Controls, strategy and the corner trick for the tile puzzle.</span>
+				</a>
+				<a class="guide-card" href="guide-cookie-clicker.html">
+					<b>Cookie Clicker Guide</b>
+					<span>Grow your cookie empire faster with upgrades and smart timing.</span>
+				</a>
+			</div>
+		</section>
+	</article>
+
+	<footer class="page-foot">
+		<span>Phantom &middot; Last updated December 16, 2026</span>
+		<nav aria-label="Other pages">
+			<a href="index.html">Home</a>
+			<a href="about.html">About</a>
+			<a href="downloads.html">Downloads</a>
+			<a href="privacy.html">Privacy</a>
+			<a href="terms.html">Terms</a>
+			<a href="contact.html">Contact</a>
+		</nav>
+	</footer>
+</body>
+</html>

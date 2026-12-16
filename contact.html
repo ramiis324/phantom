@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+	<meta http-equiv="Pragma" content="no-cache" />
+	<meta http-equiv="Expires" content="0" />
+	<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+	<title>Contact - Phantom</title>
+	<meta name="description" content="How to reach the people who run Phantom: report a broken game, ask about your account or privacy, or send a message about ads." />
+	<link rel="canonical" href="https://phant.work/contact.html" />
+	<meta property="og:type" content="website" />
+	<meta property="og:site_name" content="Phantom" />
+	<meta property="og:title" content="Contact - Phantom" />
+	<meta property="og:description" content="How to reach the people who run Phantom: report a broken game, ask about your account or privacy, or send a message about ads." />
+	<meta property="og:url" content="https://phant.work/contact.html" />
+	<meta property="og:image" content="https://phant.work/site-logo-large.png" />
+	<meta name="twitter:card" content="summary_large_image" />
+	<link rel="icon" type="image/png" href="favicon.png?v=1" />
+	<link href="https://fonts.cdnfonts.com/css/google-sans" rel="stylesheet" />
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&display=swap" rel="stylesheet" />
+	<style>
+		* { margin: 0; padding: 0; box-sizing: border-box; }
+
+		:root {
+			--ink: #111111;
+			--ink-2: #333333;
+			--ink-soft: rgba(51, 51, 51, 0.72);
+		}
+
+		html, body { min-height: 100%; }
+		html { scroll-behavior: smooth; }
+
+		body {
+			background: #fff;
+			font-family: "Product Sans", "Inter", Arial, sans-serif;
+			color: var(--ink-2);
+			overflow-x: hidden;
+			-webkit-font-smoothing: antialiased;
+		}
+
+		.site-logo {
+			position: fixed;
+			top: 16px;
+			left: 18px;
+			width: 44px;
+			height: 44px;
+			z-index: 10;
+			border-radius: 10px;
+			transition: transform 0.15s ease;
+		}
+		.site-logo:hover { transform: scale(1.06); }
+		.site-logo img {
+			width: 100%;
+			height: 100%;
+			object-fit: contain;
+			display: block;
+			filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.18));
+		}
+
+		.page-title {
+			position: fixed;
+			top: clamp(20px, 4vh, 40px);
+			left: 0;
+			right: 0;
+			margin: 0;
+			text-align: center;
+			font-size: clamp(13px, 1.4vw, 16px);
+			font-weight: 600;
+			letter-spacing: 0.04em;
+			color: var(--ink-2);
+			opacity: 0.82;
+			pointer-events: none;
+			z-index: 5;
+		}
+
+		.legal-head {
+			max-width: 1180px;
+			margin: 0 auto;
+			padding: clamp(104px, 15vh, 150px) clamp(20px, 4vw, 56px) clamp(20px, 3vh, 34px);
+		}
+		.legal-head h1 {
+			font-size: clamp(36px, 4.4vw, 56px);
+			font-weight: 500;
+			letter-spacing: -0.025em;
+			line-height: 1.05;
+			color: var(--ink);
+		}
+		.legal-intro {
+			margin-top: 18px;
+			max-width: 68ch;
+			font-size: clamp(15px, 1.3vw, 17px);
+			line-height: 1.6;
+			color: var(--ink-soft);
+		}
+		.legal-meta {
+			margin-top: 12px;
+			font-size: 13px;
+			color: rgba(51, 51, 51, 0.55);
+		}
+
+		.about {
+			max-width: 1180px;
+			margin: 0 auto;
+			padding: 0 clamp(20px, 4vw, 56px) clamp(48px, 8vh, 80px);
+		}
+		.about-section {
+			padding: clamp(28px, 4.2vh, 42px) 0;
+			border-top: 1px solid rgba(17, 17, 17, 0.08);
+			scroll-margin-top: 24px;
+		}
+		.about-section h2 {
+			margin-bottom: 14px;
+			font-size: clamp(22px, 2.2vw, 28px);
+			font-weight: 500;
+			letter-spacing: -0.02em;
+			color: var(--ink);
+		}
+		.about-text {
+			max-width: 74ch;
+			font-size: clamp(15px, 1.2vw, 16.5px);
+			line-height: 1.65;
+			color: var(--ink-soft);
+		}
+		.about-text + .about-text { margin-top: 12px; }
+		.about-text strong { font-weight: 600; color: var(--ink); }
+		.about-text a, .about-list a {
+			color: var(--ink);
+			text-decoration: none;
+			border-bottom: 1px solid rgba(51, 51, 51, 0.3);
+		}
+		.about-text a:hover, .about-list a:hover { border-bottom-color: var(--ink); }
+		.about-list {
+			list-style: none;
+			display: grid;
+			gap: 14px;
+			max-width: 880px;
+			margin-top: 8px;
+		}
+		.about-list li {
+			padding-top: 12px;
+			border-top: 1px solid rgba(17, 17, 17, 0.08);
+			font-size: clamp(14.5px, 1.15vw, 16px);
+			line-height: 1.6;
+			color: var(--ink-soft);
+		}
+		.about-list b {
+			display: block;
+			margin-bottom: 3px;
+			font-weight: 600;
+			color: var(--ink);
+		}
+
+		.page-foot {
+			max-width: 1180px;
+			margin: 0 auto;
+			padding: 0 clamp(20px, 4vw, 56px) clamp(36px, 6vh, 64px);
+			display: flex;
+			flex-wrap: wrap;
+			gap: 10px 22px;
+			align-items: center;
+			justify-content: space-between;
+			font-size: 13px;
+			color: rgba(51, 51, 51, 0.58);
+		}
+		.page-foot a {
+			color: var(--ink-2);
+			text-decoration: underline;
+			text-underline-offset: 3px;
+		}
+		.page-foot a:hover { color: var(--ink); }
+		.page-foot a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+		.page-foot nav { display: flex; flex-wrap: wrap; gap: 18px; }
+
+		@media (max-width: 640px) {
+			.site-logo { top: 6px; left: 10px; width: 40px; height: 40px; }
+			.page-title { display: none; }
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			html { scroll-behavior: auto; }
+		}
+	</style>
+</head>
+<body>
+	<a class="site-logo" href="index.html" aria-label="Phantom home">
+		<img src="site-logo.png?v=1" alt="Phantom" draggable="false" />
+	</a>
+	<p class="page-title">Contact</p>
+
+	<header class="legal-head">
+		<h1>Contact Phantom</h1>
+		<p class="legal-intro">Found a game that will not load, need help with your account, or have a question about ads or privacy? Send us a message and we will get back to you.</p>
+		<p class="legal-meta">Last updated: December 16, 2026</p>
+	</header>
+
+	<div class="about">
+		<section class="about-section" id="email" aria-labelledby="email-heading">
+			<h2 id="email-heading">Email</h2>
+			<p class="about-text">Write to <strong>phantom63457@gmail.com</strong>. This is the best way to reach the people who run Phantom for broken games, account help, privacy requests, ad questions or partnership messages.</p>
+			<p class="about-text">If you have an account, you can also send a message to <strong>rydr</strong> on the Messages tab inside Phantom. Email is better for privacy or account deletion requests, because it keeps a record outside the chat.</p>
+		</section>
+
+		<section class="about-section" id="what-to-send" aria-labelledby="send-heading">
+			<h2 id="send-heading">What to include</h2>
+			<ul class="about-list">
+				<li><b>The page or game</b>Tell us the game name or the page address where the problem happened.</li>
+				<li><b>What went wrong</b>Say what you expected and what happened instead. A screenshot or short description helps a lot.</li>
+				<li><b>Your browser</b>Tell us which browser and device you use, for example Chrome on a phone or Edge on a laptop.</li>
+				<li><b>Account email</b>For account requests, write from the email linked to your account so we can find it.</li>
+			</ul>
+		</section>
+
+		<section class="about-section" id="reply" aria-labelledby="reply-heading">
+			<h2 id="reply-heading">When to expect a reply</h2>
+			<p class="about-text">Phantom is run by a small team, so a reply usually takes a few days. We read every message and fix the most serious problems first, such as account access issues and games that will not load.</p>
+			<p class="about-text">For more detail, read <a href="about.html">About Phantom</a>, our <a href="privacy.html">Privacy Policy</a> and our <a href="terms.html">Terms of Use</a>.</p>
+		</section>
+	</div>
+
+	<footer class="page-foot">
+		<span>Phantom &middot; Last updated December 16, 2026</span>
+		<nav aria-label="Other pages">
+			<a href="index.html">Home</a>
+			<a href="about.html">About</a>
+			<a href="downloads.html">Downloads</a>
+			<a href="privacy.html">Privacy</a>
+			<a href="terms.html">Terms</a>
+			<a href="contact.html">Contact</a>
+		</nav>
+	</footer>
+</body>
+</html>

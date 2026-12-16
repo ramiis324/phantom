@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+	<meta http-equiv="Pragma" content="no-cache" />
+	<meta http-equiv="Expires" content="0" />
+	<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+	<title>Phantom Game Guides | Controls, Tips and How to Play</title>
+	<meta name="description" content="Step-by-step guides for popular games on Phantom. Learn the controls, the rules and the tips that help you play 2048, 1v1.lol, Slope, MotoX3M and more." />
+	<link rel="canonical" href="https://phant.work/guides.html" />
+	<meta property="og:type" content="website" />
+	<meta property="og:site_name" content="Phantom" />
+	<meta property="og:title" content="Phantom Game Guides" />
+	<meta property="og:description" content="Controls, rules and practical tips for the popular games on Phantom." />
+	<meta property="og:url" content="https://phant.work/guides.html" />
+	<meta property="og:image" content="https://phant.work/site-logo-large.png" />
+	<meta name="twitter:card" content="summary_large_image" />
+	<link rel="icon" type="image/png" href="favicon.png?v=1" />
+	<link href="https://fonts.cdnfonts.com/css/google-sans" rel="stylesheet" />
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&display=swap" rel="stylesheet" />
+	<style>
+		* { margin: 0; padding: 0; box-sizing: border-box; }
+
+		:root {
+			--ink: #111111;
+			--ink-2: #333333;
+			--ink-soft: rgba(51, 51, 51, 0.74);
+			--line: rgba(17, 17, 17, 0.08);
+		}
+
+		html, body { min-height: 100%; }
+		html { scroll-behavior: smooth; }
+
+		body {
+			background: #fff;
+			font-family: "Product Sans", "Inter", Arial, sans-serif;
+			color: var(--ink-2);
+			overflow-x: hidden;
+			-webkit-font-smoothing: antialiased;
+		}
+
+		.site-logo {
+			position: fixed;
+			top: 16px;
+			left: 18px;
+			width: 44px;
+			height: 44px;
+			z-index: 10;
+			border-radius: 10px;
+			transition: transform 0.15s ease;
+		}
+		.site-logo:hover { transform: scale(1.06); }
+		.site-logo img {
+			width: 100%;
+			height: 100%;
+			object-fit: contain;
+			display: block;
+			filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.18));
+		}
+
+		.page-title {
+			position: fixed;
+			top: clamp(20px, 4vh, 40px);
+			left: 0;
+			right: 0;
+			margin: 0;
+			text-align: center;
+			font-size: clamp(13px, 1.4vw, 16px);
+			font-weight: 600;
+			letter-spacing: 0.04em;
+			color: var(--ink-2);
+			opacity: 0.82;
+			pointer-events: none;
+			z-index: 5;
+		}
+
+		.stage {
+			width: 100%;
+			max-width: 1180px;
+			margin: 0 auto;
+			padding: clamp(104px, 13vh, 140px) clamp(20px, 4vw, 56px) clamp(20px, 4vh, 36px);
+		}
+
+		.hero { max-width: 860px; }
+
+		.hero-title {
+			font-size: clamp(34px, 4.2vw, 54px);
+			font-weight: 500;
+			letter-spacing: -0.025em;
+			line-height: 1.05;
+			color: var(--ink);
+		}
+
+		.hero-desc {
+			margin: 18px 0 0;
+			max-width: 66ch;
+			font-size: clamp(16px, 1.3vw, 18px);
+			line-height: 1.6;
+			color: var(--ink-soft);
+		}
+
+		.hero-meta {
+			margin: 14px 0 0;
+			font-size: 12.5px;
+			font-weight: 600;
+			letter-spacing: 0.06em;
+			text-transform: uppercase;
+			color: rgba(51, 51, 51, 0.55);
+		}
+
+		.cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+
+		.dl-btn {
+			display: inline-flex;
+			align-items: center;
+			gap: 10px;
+			height: 52px;
+			padding: 0 24px;
+			border-radius: 12px;
+			border: 1px solid var(--ink);
+			background: var(--ink);
+			color: #fff;
+			font: inherit;
+			font-size: 15px;
+			font-weight: 500;
+			text-decoration: none;
+			cursor: pointer;
+			transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.12s ease;
+		}
+		.dl-btn:hover { background: #000; border-color: #000; }
+		.dl-btn:active { transform: scale(0.985); }
+		.dl-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+		.dl-btn svg { width: 20px; height: 20px; display: block; }
+		.dl-btn.ghost { background: #fff; color: var(--ink); border-color: rgba(17, 17, 17, 0.18); }
+		.dl-btn.ghost:hover { background: #f6f7f9; border-color: var(--ink); }
+
+		.about {
+			max-width: 1180px;
+			margin: 0 auto;
+			padding: 0 clamp(20px, 4vw, 56px) clamp(56px, 9vh, 96px);
+		}
+
+		.about-section {
+			padding: clamp(30px, 4.6vh, 48px) 0;
+			border-top: 1px solid var(--line);
+			scroll-margin-top: 24px;
+		}
+		.about-section:first-child { border-top: 0; padding-top: 8px; }
+
+		.about-section h2 {
+			margin-bottom: 16px;
+			font-size: clamp(22px, 2.3vw, 29px);
+			font-weight: 500;
+			letter-spacing: -0.02em;
+			color: var(--ink);
+		}
+
+		.about-text {
+			max-width: 68ch;
+			font-size: clamp(15px, 1.2vw, 17px);
+			line-height: 1.68;
+			color: var(--ink-soft);
+		}
+		.about-text + .about-text { margin-top: 14px; }
+		.about-text strong { font-weight: 600; color: var(--ink); }
+
+		.guide-cards {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+			gap: 16px;
+			max-width: 1000px;
+			margin-top: 6px;
+		}
+		.guide-card {
+			display: flex;
+			flex-direction: column;
+			gap: 6px;
+			height: 100%;
+			padding: 18px 20px;
+			border: 1px solid rgba(17, 17, 17, 0.1);
+			border-radius: 16px;
+			background: #fff;
+			color: inherit;
+			text-decoration: none;
+			transition: border-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+		}
+		.guide-card:hover {
+			border-color: rgba(17, 17, 17, 0.35);
+			transform: translateY(-2px);
+			box-shadow: 0 10px 24px rgba(17, 17, 17, 0.06);
+		}
+		.guide-card:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+		.guide-card .gc-tag {
+			font-size: 11.5px;
+			font-weight: 600;
+			letter-spacing: 0.07em;
+			text-transform: uppercase;
+			color: rgba(51, 51, 51, 0.5);
+		}
+		.guide-card b { font-size: 16px; font-weight: 600; color: var(--ink); line-height: 1.3; }
+		.guide-card span { font-size: 14px; line-height: 1.5; color: var(--ink-soft); }
+
+		.page-foot {
+			max-width: 1180px;
+			margin: 0 auto;
+			padding: clamp(20px, 3vh, 28px) clamp(20px, 4vw, 56px) clamp(36px, 6vh, 60px);
+			border-top: 1px solid var(--line);
+			display: flex;
+			flex-wrap: wrap;
+			gap: 10px 22px;
+			align-items: center;
+			justify-content: space-between;
+			font-size: 13px;
+			color: rgba(51, 51, 51, 0.58);
+		}
+		.page-foot a {
+			color: var(--ink-2);
+			text-decoration: underline;
+			text-underline-offset: 3px;
+		}
+		.page-foot a:hover { color: var(--ink); }
+		.page-foot a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+		.page-foot nav { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+
+		@media (max-width: 640px) {
+			.site-logo { top: 6px; left: 10px; width: 40px; height: 40px; }
+			.page-title { display: none; }
+			.stage { padding-top: 84px; }
+			.cta-row .dl-btn { width: 100%; justify-content: center; }
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			html { scroll-behavior: auto; }
+		}
+	</style>
+</head>
+<body>
+	<a class="site-logo" href="index.html" aria-label="Phantom home">
+		<img src="site-logo.png?v=1" alt="Phantom" draggable="false" />
+	</a>
+	<p class="page-title">Guides</p>
+
+	<main class="stage">
+		<header class="hero">
+			<h1 class="hero-title">Phantom Game Guides</h1>
+			<p class="hero-desc">Simple guides for the games people play most on Phantom. Each one explains the rules, lists the controls and shares a few habits that make you better without turning the game into homework.</p>
+			<p class="hero-meta">10 guides &middot; Updated December 16, 2026</p>
+			<div class="cta-row">
+				<a class="dl-btn" href="index.html">
+					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<path d="M5 12h14"></path>
+						<path d="m12 5 7 7-7 7"></path>
+					</svg>
+					<span>Browse all games</span>
+				</a>
+				<a class="dl-btn ghost" href="guide-how-to-play-on-phantom.html">How Phantom works</a>
+			</div>
+		</header>
+	</main>
+
+	<article class="about">
+		<section class="about-section" id="start" aria-labelledby="start-heading">
+			<h2 id="start-heading">How to use these guides</h2>
+			<p class="about-text">Every guide on this page follows the same shape. First you get a quick explanation of what the game is. Then the controls, so you can start playing straight away. After that come the tips that actually change how you play, followed by answers to questions people often ask.</p>
+			<p class="about-text">You do not need an account or a download to play any of these games. Open a guide, press the <strong>Play</strong> button, and the game loads in your browser. When you are done, the exit button in the corner takes you back to the full game list. If you want to save something for later, add it to your favorites tab.</p>
+			<p class="about-text">New to the site? Start with <a href="guide-how-to-play-on-phantom.html">How to play games on Phantom</a>. It covers finding games, the search bar, favorites and the controls that sit on top of every game.</p>
+		</section>
+
+		<section class="about-section" id="all-guides" aria-labelledby="all-heading">
+			<h2 id="all-heading">All guides</h2>
+			<div class="guide-cards">
+				<a class="guide-card" href="guide-how-to-play-on-phantom.html">
+					<span class="gc-tag">Start here</span>
+					<b>How to Play Games on Phantom</b>
+					<span>Find games, save favorites, use the game controls and get back to the list.</span>
+				</a>
+				<a class="guide-card" href="guide-2048.html">
+					<span class="gc-tag">Puzzle</span>
+					<b>2048 Guide</b>
+					<span>Controls, strategy and the corner trick that keeps your board alive.</span>
+				</a>
+				<a class="guide-card" href="guide-1v1-lol.html">
+					<span class="gc-tag">Shooter</span>
+					<b>1v1.lol Guide</b>
+					<span>Build keys, editing, and how to win more one-on-one duels.</span>
+				</a>
+				<a class="guide-card" href="guide-little-alchemy-2.html">
+					<span class="gc-tag">Crafting</span>
+					<b>Little Alchemy 2 Guide</b>
+					<span>Start from four elements and combine your way through 720 discoveries.</span>
+				</a>
+				<a class="guide-card" href="guide-slope.html">
+					<span class="gc-tag">Runner</span>
+					<b>Slope Guide</b>
+					<span>Steer the ball, read the track ahead and push your best score higher.</span>
+				</a>
+				<a class="guide-card" href="guide-motox3m.html">
+					<span class="gc-tag">Racing</span>
+					<b>Moto X3M Guide</b>
+					<span>Master the throttle, land cleanly and earn three stars on every level.</span>
+				</a>
+				<a class="guide-card" href="guide-subway-surfers.html">
+					<span class="gc-tag">Runner</span>
+					<b>Subway Surfers Guide</b>
+					<span>Dodge trains, use power-ups and keep a long run going.</span>
+				</a>
+				<a class="guide-card" href="guide-bitlife.html">
+					<span class="gc-tag">Simulation</span>
+					<b>BitLife Guide</b>
+					<span>Make choices, manage your stats and shape a life story you like.</span>
+				</a>
+				<a class="guide-card" href="guide-retro-bowl.html">
+					<span class="gc-tag">Sports</span>
+					<b>Retro Bowl Guide</b>
+					<span>Run a football team: draft players, call plays and chase the title.</span>
+				</a>
+				<a class="guide-card" href="guide-cookie-clicker.html">
+					<span class="gc-tag">Idle</span>
+					<b>Cookie Clicker Guide</b>
+					<span>Grow your cookie empire faster with upgrades and smart timing.</span>
+				</a>
+			</div>
+		</section>
+
+		<section class="about-section" id="about-games" aria-labelledby="games-heading">
+			<h2 id="games-heading">About the games</h2>
+			<p class="about-text">The games on Phantom come from many different developers. Some are small projects, some are long-running classics, and each one keeps its own rules. That is why these guides stick to universal tips and checked facts instead of promising secret tricks that only work in one version.</p>
+			<p class="about-text">If a guide says a key does something and your game behaves differently, open the game menu or settings and check the controls. Some games let you change the keys, and newer versions sometimes move a default key.</p>
+		</section>
+	</article>
+
+	<footer class="page-foot">
+		<span>Phantom &middot; Last updated December 16, 2026</span>
+		<nav aria-label="Other pages">
+			<a href="index.html">Home</a>
+			<a href="about.html">About</a>
+			<a href="downloads.html">Downloads</a>
+			<a href="privacy.html">Privacy</a>
+			<a href="terms.html">Terms</a>
+			<a href="contact.html">Contact</a>
+		</nav>
+	</footer>
+</body>
+</html>

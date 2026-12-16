@@ -180,13 +180,11 @@
    * ------------------------------------------------------------------ */
   const tabGames = document.getElementById("tab-games");
   const tabMessages = document.getElementById("tab-messages");
-  const tabMovies = document.getElementById("tab-movies");
   const tabCamera = document.getElementById("tab-camera");
 
   function setRail(which) {
     if (tabGames) tabGames.classList.toggle("active", which === "games");
     if (tabMessages) tabMessages.classList.toggle("active", which === "messages");
-    if (tabMovies) tabMovies.classList.toggle("active", which === "movies");
     if (tabCamera) tabCamera.classList.toggle("active", which === "camera");
   }
 
@@ -196,43 +194,18 @@
     if (window.stopCamera) window.stopCamera();
   }
 
-  function hideMovies() {
-    const mv = document.getElementById("movies-view");
-    if (mv) mv.hidden = true;
-    const pl = document.getElementById("movie-player");
-    if (pl) pl.hidden = true;
-    const vid = document.getElementById("movie-video");
-    if (vid) {
-      vid.pause();
-      vid.removeAttribute("src");
-      vid.load();
-    }
-    const fr = document.getElementById("movie-frame");
-    if (fr) fr.src = "about:blank";
-  }
-
   if (tabGames) tabGames.addEventListener("click", () => {
     rootEl.hidden = true;
-    document.body.classList.remove("messenger-mode", "camera-mode", "movies-mode");
+    document.body.classList.remove("messenger-mode", "camera-mode");
     hideCameraView();
-    hideMovies();
     setRail("games");
   });
 
   if (tabMessages) tabMessages.addEventListener("click", openMessenger);
 
-  if (tabMovies) tabMovies.addEventListener("click", () => {
-    rootEl.hidden = true;
-    document.body.classList.remove("messenger-mode", "camera-mode");
-    hideCameraView();
-    setRail("movies");
-    if (window.openMovies) window.openMovies();
-  });
-
   if (tabCamera) tabCamera.addEventListener("click", () => {
     rootEl.hidden = true;
-    document.body.classList.remove("messenger-mode", "movies-mode");
-    hideMovies();
+    document.body.classList.remove("messenger-mode");
     document.body.classList.add("camera-mode");
     setRail("camera");
     if (window.showCamera) window.showCamera();
@@ -244,9 +217,8 @@
    * ------------------------------------------------------------------ */
   async function openMessenger() {
     rootEl.hidden = false;
-    document.body.classList.remove("camera-mode", "movies-mode");
+    document.body.classList.remove("camera-mode");
     hideCameraView();
-    hideMovies();
     document.body.classList.add("messenger-mode");
     setRail("messages");
     /* Presence dots and membership only need to stream while this panel is

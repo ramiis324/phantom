@@ -7,19 +7,19 @@
 	<meta http-equiv="Pragma" content="no-cache" />
 	<meta http-equiv="Expires" content="0" />
 	<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
-	<title>Phantom</title>
-	<meta name="description" content="Download the Phantom desktop build: the same games, movies and private browser as an app that runs on your own computer." />
+	<title>Download Phantom</title>
+	<meta name="description" content="Download the Phantom desktop build: the same 600+ browser games and messenger, in one file that runs on your own computer." />
 	<link rel="canonical" href="https://phant.work/downloads.html" />
 	<meta property="og:type" content="website" />
 	<meta property="og:site_name" content="Phantom" />
 	<meta property="og:title" content="Download Phantom for Desktop" />
-	<meta property="og:description" content="The same games, movies and private browser as an app that runs on your own computer." />
+	<meta property="og:description" content="The same 600+ browser games and messenger, in one file that runs on your own computer." />
 	<meta property="og:url" content="https://phant.work/downloads.html" />
 	<meta property="og:image" content="https://phant.work/site-logo-large.png" />
 	<meta name="twitter:card" content="summary_large_image" />
-	<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8269770295880336"
-		crossorigin="anonymous"></script>
-	<script src="incognito-tab.js?v=2"></script>
+	<script>
+		(function(){var h=location.hostname.toLowerCase();if(h!=='phant.work'&&h!=='www.phant.work')return;var s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8269770295880336';document.head.appendChild(s);})();
+	</script>
 	<link rel="icon" type="image/png" href="favicon.png?v=1" />
 	<link href="https://fonts.cdnfonts.com/css/google-sans" rel="stylesheet" />
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -444,6 +444,29 @@
 			height: auto;
 			filter: brightness(0);
 		}
+
+		/* --- Footer links --- */
+		.page-foot {
+			max-width: 1180px;
+			margin: 0 auto;
+			padding: 0 clamp(20px, 4vw, 56px) clamp(36px, 6vh, 64px);
+			display: flex;
+			flex-wrap: wrap;
+			gap: 10px 22px;
+			align-items: center;
+			justify-content: space-between;
+			font-size: 13px;
+			color: rgba(51, 51, 51, 0.58);
+		}
+		.page-foot a {
+			color: var(--ink-2);
+			text-decoration: underline;
+			text-underline-offset: 3px;
+		}
+		.page-foot a:hover { color: var(--ink); }
+		.page-foot a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+		.page-foot nav { display: flex; flex-wrap: wrap; gap: 18px; }
+
 		/* Stacked on narrow screens: the copy leads, the visual follows. */
 		@media (max-width: 900px) {
 			.stage { padding-top: clamp(84px, 12vh, 120px); }
@@ -483,7 +506,7 @@
 		<section class="hero" aria-labelledby="main-download-title">
 			<div class="hero-copy">
 				<h1 class="hero-title" id="main-download-title">Main Download</h1>
-				<p class="hero-desc">This is the main build of Phantom. Only requires one download and will not need anymore to receive updates.</p>
+				<p class="hero-desc">One download is all you need. Open the file in your browser and Phantom starts; it installs nothing and updates itself.</p>
 				<a class="dl-btn" href="phantom.html" download>
 					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" color="currentColor" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 						<path d="M2.99969 17.0002C2.99969 17.9302 2.99969 18.3952 3.10192 18.7767C3.37932 19.8119 4.18796 20.6206 5.22324 20.898C5.60474 21.0002 6.06972 21.0002 6.99969 21.0002L16.9997 21.0002C17.9297 21.0002 18.3947 21.0002 18.7762 20.898C19.8114 20.6206 20.6201 19.8119 20.8975 18.7767C20.9997 18.3952 20.9997 17.9302 20.9997 17.0002"></path>
@@ -591,6 +614,17 @@
 		</ol>
 	</section>
 
+	<footer class="page-foot">
+		<span>Phantom &middot; Last updated December 16, 2026</span>
+		<nav aria-label="Other pages">
+			<a href="index.html">Home</a>
+			<a href="about.html">About</a>
+			<a href="downloads.html">Downloads</a>
+			<a href="privacy.html">Privacy</a>
+			<a href="terms.html">Terms</a>
+			<a href="contact.html">Contact</a>
+		</nav>
+	</footer>
 
 	<script>
 		/* The Download button saves the build itself, and the page follows it down to

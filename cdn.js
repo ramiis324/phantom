@@ -618,8 +618,7 @@ function gameUrl(gameIndex) {
 }
 // Reverse proxy for multiplayer games. The site is HTTPS, so the games (and
 // their WebSockets) must go through an HTTPS proxy or the browser blocks them
-// as mixed content. This is the Cloudflare Worker (see proxy-worker/README.md
-// for deploy steps). UPDATE THIS after deploying the worker:
+// as mixed content. UPDATE THIS after deploying the worker:
 //   https://rcdn-proxy.<your-subdomain>.workers.dev
 const GAME_PROXY = "https://rcdn-proxy.<ACCOUNT>.workers.dev";
 // Resolve a gameIndex to a full URL. Entries can be a path on one of the CDNs

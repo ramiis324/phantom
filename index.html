@@ -11,17 +11,17 @@
 		<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
 		<link rel="icon" type="image/png" href="favicon.png?v=1" />
 		<title>Phantom</title>
-		<meta name="description" content="Phantom is a free site with 100+ instant games, movies, apps and a private browser, all in one page. Nothing to install to look around." />
+		<meta name="description" content="Phantom is a free site with 600+ instant browser games, a messenger, and a download that runs on your computer. Nothing to install." />
 		<link rel="canonical" href="https://phant.work/" />
 		<meta property="og:type" content="website" />
 		<meta property="og:site_name" content="Phantom" />
-		<meta property="og:title" content="Phantom - Free Games, Movies and Apps" />
-		<meta property="og:description" content="100+ instant games, movies, apps and a private browser, all in one page." />
+		<meta property="og:title" content="Phantom - Free Browser Games and Messenger" />
+		<meta property="og:description" content="600+ instant browser games, a messenger, and a downloadable copy, all on one page." />
 		<meta property="og:url" content="https://phant.work/" />
 		<meta property="og:image" content="https://phant.work/site-logo-large.png" />
 		<meta name="twitter:card" content="summary_large_image" />
-		<meta name="twitter:title" content="Phantom - Free Games, Movies and Apps" />
-		<meta name="twitter:description" content="100+ instant games, movies, apps and a private browser, all in one page." />
+		<meta name="twitter:title" content="Phantom - Free Browser Games and Messenger" />
+		<meta name="twitter:description" content="600+ instant browser games, a messenger, and a downloadable copy, all on one page." />
 		<meta name="twitter:image" content="https://phant.work/site-logo-large.png" />
 		<script type="application/ld+json">
 			{
@@ -30,13 +30,22 @@
 				"name": "Phantom",
 				"alternateName": "Phantom Games",
 				"url": "https://phant.work/",
-				"description": "Free instant games, movies, apps and a private browser in one page.",
+				"description": "Free instant browser games, a messenger, and a downloadable copy in one page.",
 				"inLanguage": "en"
 			}
 		</script>
-		<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8269770295880336"
-			crossorigin="anonymous"></script>
-		<script src="incognito-tab.js?v=2"></script>
+		<script>
+			/* Load AdSense only on the approved domain. Mirrors never load it. */
+			(function () {
+				var h = location.hostname.toLowerCase();
+				if (h !== "phant.work" && h !== "www.phant.work") return;
+				var s = document.createElement("script");
+				s.async = true;
+				s.crossOrigin = "anonymous";
+				s.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8269770295880336";
+				document.head.appendChild(s);
+			})();
+		</script>
 		<script>
 			/* player.html / flash.html load this page in a hidden iframe so the call
 			   keeps running (and its mic/camera stay controllable) while you are in a
@@ -63,7 +72,7 @@
 		</script>
 		<link rel="stylesheet" href="style.css?v=5" />
 		<link rel="stylesheet" href="messenger.css?v=4" />
-		<link rel="stylesheet" href="new.css?v=208" />
+		<link rel="stylesheet" href="new.css?v=214" />
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet" />
@@ -76,7 +85,7 @@
 		<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&display=swap" rel="stylesheet" />
 		<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet" />
 		<link href="https://fonts.googleapis.com/css2?family=Short+Stack&display=swap" rel="stylesheet" />
-		<!-- VERBATIM COPY of test.html style block (do not edit) -->
+		<!-- Base layout styles for the app shell -->
 		<style>
 			body {
 				margin: 0;
@@ -332,17 +341,6 @@
 			<button class="dock-btn" data-view="calls" data-tip="Calls" aria-label="Calls">
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" color="currentColor" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M8.04253 9.89057L8.32962 9.54607C9.13196 8.58326 9.53312 8.10186 9.67708 7.56536C9.79932 7.10976 9.79165 6.62904 9.65494 6.17757C9.49394 5.64593 9.07762 5.17757 8.24498 4.24085C7.64122 3.56162 7.33933 3.222 6.97835 3.09096C6.67272 2.98002 6.33952 2.98002 6.0279 3.06303C5.65985 3.17264 5.33854 3.49395 4.69593 4.13656L3.87514 4.95736C3.42449 5.408 3.19917 5.63332 3.08405 5.94695C2.96892 6.26057 2.99192 6.54106 3.03791 7.10204C3.64253 14.477 9.52318 20.3577 16.8981 20.9623C17.4591 21.0083 17.7396 21.0313 18.0532 20.9161C18.3669 20.801 18.5922 20.5757 19.0428 20.125L19.8636 19.3043C20.5062 18.6616 20.8275 18.3403 20.9371 17.9723C21.03 17.6607 21.0202 17.3275 20.9092 17.0218C20.7782 16.6608 20.4386 16.359 19.7593 15.7552C18.8226 14.9226 18.3542 14.5062 17.8226 14.3452C17.3711 14.2085 16.8904 14.2009 16.4348 14.3231C15.8983 14.4671 15.4169 14.8682 14.4541 15.6706L14.1096 15.9577C11.2048 14.9894 9.00786 12.7866 8.04253 9.89057Z"></path></svg>
 			</button>
-			<button class="dock-btn" data-view="browser" data-tip="Browser" aria-label="Browser">
-				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" color="currentColor" fill="none" stroke="currentColor" stroke-width="1.5">
-					<path d="M22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C17.5228 22 22 17.5228 22 12Z"></path>
-					<path d="M20 5.69899C19.0653 5.76636 17.8681 6.12824 17.0379 7.20277C15.5385 9.14361 14.039 9.30556 13.0394 8.65861C11.5399 7.6882 12.8 6.11636 11.0401 5.26215C9.89313 4.70542 9.73321 3.19045 10.3716 2" stroke-linejoin="round"></path>
-					<path d="M2 11C2.7625 11.6621 3.83046 12.2682 5.08874 12.2682C7.68843 12.2682 8.20837 12.7649 8.20837 14.7518C8.20837 16.7387 8.20837 16.7387 8.72831 18.2288C9.06651 19.1981 9.18472 20.1674 8.5106 21" stroke-linejoin="round"></path>
-					<path d="M22 13.4523C21.1129 12.9411 20 12.7308 18.8734 13.5405C16.7177 15.0898 15.2314 13.806 14.5619 15.0889C13.5765 16.9775 17.0957 17.5711 14 22" stroke-linejoin="round"></path>
-				</svg>
-			</button>
-			<button class="dock-btn" data-view="movies" data-tip="Movies" aria-label="Movies">
-				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" color="currentColor" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3.5 10.5H17.9118C19.3676 10.5 20.0955 10.5 20.5477 10.9393C21 11.3787 21 12.0858 21 13.5V15C21 18.2998 21 19.9497 19.9447 20.9749C18.8894 22 17.191 22 13.7941 22H10.7059C7.309 22 5.61055 22 4.55528 20.9749C3.5 19.9497 3.5 18.2998 3.5 15V10.5Z"></path><path d="M3.49827 10.5C3.14118 9.14207 2.96264 8.46311 3.00654 7.86611C3.08518 6.79682 3.63742 5.82221 4.50691 5.21816C4.99236 4.88092 5.6587 4.69899 6.99138 4.33514L14.7321 2.22172C15.0767 2.12763 15.2491 2.08058 15.3977 2.05386C17.0504 1.75694 18.6737 2.71192 19.2477 4.31874C19.2993 4.4633 19.3455 4.63888 19.4378 4.99006C19.4642 5.09039 19.4774 5.14056 19.4849 5.18385C19.5682 5.66498 19.3004 6.13757 18.8498 6.30467C18.8093 6.3197 18.7601 6.33314 18.6616 6.36003L3.49827 10.5Z"></path><path d="M7 10L9 4"></path><path d="M14 8L16 2"></path><path d="M8 18H11" stroke-linecap="round"></path></svg>
-			</button>
 			<button class="dock-btn" data-view="leaderboard" data-tip="Leaderboard" aria-label="Leaderboard">
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" color="currentColor" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 9C19 12.866 15.866 16 12 16C8.13401 16 5 12.866 5 9C5 5.13401 8.13401 2 12 2C15.866 2 19 5.13401 19 9Z"></path><path d="M8 15V20.5128C8 21.3875 8 21.8248 8.27639 21.9634C8.55279 22.1019 8.90186 21.8395 9.6 21.3146L10.8 20.4125C11.3778 19.9782 11.6667 19.761 12 19.761C12.3333 19.761 12.6222 19.9782 13.2 20.4125L14.4 21.3146C15.0981 21.8395 15.4472 22.1019 15.7236 21.9634C16 21.8248 16 21.3875 16 20.5128V15"></path><path d="M11.6686 5.21225C11.8066 4.92946 12.1934 4.92947 12.3314 5.21225L13.1449 6.87978C13.1989 6.99046 13.3003 7.06749 13.4178 7.08703L15.1862 7.38122C15.4859 7.43108 15.6054 7.81473 15.391 8.0392L14.125 9.36513C14.0412 9.45297 14.0025 9.57736 14.021 9.69991L14.3 11.5504C14.3473 11.8638 14.0345 12.101 13.7638 11.957L12.1688 11.1083C12.0628 11.0518 11.9372 11.0518 11.8312 11.1083L10.2362 11.957C9.96554 12.101 9.65271 11.8638 9.69996 11.5504L9.979 9.69991C9.99748 9.57736 9.95882 9.45297 9.87495 9.36513L8.60896 8.0392C8.39464 7.81473 8.51408 7.43108 8.8138 7.38122L10.5822 7.08703C10.6997 7.06749 10.8011 6.99046 10.8551 6.87978L11.6686 5.21225Z"></path></svg>
 			</button>
@@ -401,6 +399,8 @@
 			   is filled in. An empty slot would draw an empty box and log a
 			   failed request, so it stays out of the page until then. */
 			(function accountAd() {
+				const host = location.hostname.toLowerCase();
+				if (host !== "phant.work" && host !== "www.phant.work") return;
 				const box = document.getElementById("acct-ad");
 				if (!box) return;
 				const ins = box.querySelector(".adsbygoogle");
@@ -437,7 +437,7 @@
 		     surface, its own box; downloads.html is a separate page. -->
 		<aside class="dl-ad" aria-labelledby="dl-ad-title">
 			<h2 class="dl-ad-title" id="dl-ad-title">Phantom is downloadable!</h2>
-			<p class="dl-ad-text">Access and unblockable build of phantom that lives on your computer. This is completely optional if you do not trust it.</p>
+			<p class="dl-ad-text">A copy of Phantom that runs from your own computer. It installs nothing, and playing on the website is always free.</p>
 			<a class="dl-ad-btn" href="downloads.html">
 				<span>Downloads</span>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
@@ -500,42 +500,6 @@
 			</div>
 		</div>
 
-		<!-- New themes announcement: signed-in accounts only, once. -->
-		<div class="acct-pop-overlay" id="themes-pop" hidden>
-			<div class="acct-pop themes-pop" role="dialog" aria-modal="true" aria-labelledby="themes-pop-title">
-				<button class="acct-pop-close" type="button" id="themes-pop-close" aria-label="Close">&times;</button>
-				<span class="acct-pop-icon" aria-hidden="true">
-					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 1 1 0-18c4.97 0 9 3.58 9 8 0 2.21-1.79 4-4 4h-2.2a1.8 1.8 0 0 0-1.27 3.07c.3.3.47.7.47 1.13A1.8 1.8 0 0 1 12 21Z"/><circle cx="7.5" cy="11.5" r="1"/><circle cx="10" cy="7.5" r="1"/><circle cx="14.5" cy="7.5" r="1"/><circle cx="17" cy="11" r="1"/></svg>
-				</span>
-				<h2 class="acct-pop-title" id="themes-pop-title">28 themes to try</h2>
-				<div class="themes-pop-chips" aria-hidden="true">
-					<span style="background: var(--bg-aurora)"></span>
-					<span style="background: var(--bg-violet-hour)"></span>
-					<span style="background: var(--bg-midnight)"></span>
-					<span style="background: var(--bg-peach)"></span>
-					<span style="background: var(--bg-seafoam)"></span>
-					<span style="background: var(--bg-sherbet)"></span>
-				</div>
-				<p class="acct-pop-desc">The theme picker has three pages now: the originals, a new set of wallpapers like Aurora and Phosphor, and a Gradients page. Each one has its own colors and matching aurora glow.</p>
-				<div class="themes-pop-actions">
-					<button class="acct-pop-cta" type="button" id="themes-pop-go">Browse themes</button>
-					<button class="themes-pop-later" type="button" id="themes-pop-later">Not now</button>
-				</div>
-			</div>
-		</div>
-
-		<!-- Happy holidays announcement: once per visitor. -->
-		<div class="acct-pop-overlay" id="holiday-pop" hidden>
-			<div class="acct-pop holiday-pop" role="dialog" aria-modal="true" aria-labelledby="holiday-pop-title">
-				<button class="acct-pop-close" type="button" id="holiday-pop-close" aria-label="Close">&times;</button>
-				<span class="holiday-pop-icon" aria-hidden="true">
-					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m17 14 3 3.3a1 1 0 0 1-.7 1.7H4.7a1 1 0 0 1-.7-1.7L7 14h-.3a1 1 0 0 1-.7-1.7L9 9h-.2A1 1 0 0 1 8 7.3L12 3l4 4.3a1 1 0 0 1-.8 1.7H15l3 3.3a1 1 0 0 1-.7 1.7H17Z"/><path d="M12 22v-3"/></svg>
-				</span>
-				<h2 class="acct-pop-title holiday-pop-title" id="holiday-pop-title">Happy Holidays</h2>
-				<p class="acct-pop-desc holiday-pop-desc">Enjoy the winter season with 100+ new games added to the catalogue!</p>
-				<button class="acct-pop-cta holiday-pop-cta" type="button" id="holiday-pop-go">Let's play</button>
-			</div>
-		</div>
 		<main class="main">
 			<!-- Home is gone; explore (games-view) is the landing view.
 			     Nothing is hard-coded .active here — goView("explore")
@@ -543,6 +507,10 @@
 
 			<section id="games-view" class="view">
 				<div class="home-snow-host" id="home-snow" aria-hidden="true"></div>
+				<div class="games-intro">
+					<h1>Free online games on Phantom</h1>
+					<p>Play over 600 browser games in one place. Search the list, save favorites, and pick up where you left off. Nothing needs to be installed. Read the <a href="guides.html">game guides</a> for controls and tips, or learn <a href="about.html">about Phantom</a>.</p>
+				</div>
 				<div class="game-bar">
 					<div class="search-wrap">
 						<svg class="search-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" color="currentColor" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 17L21 21"></path><path d="M19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11C3 15.4183 6.58172 19 11 19C15.4183 19 19 15.4183 19 11Z"></path></svg>
@@ -572,7 +540,621 @@
 						</button>
 					</div>
 				</div>
-<ul id="game-links" class="games-list"></ul>
+				<noscript><p class="games-noscript">All games are listed below. Turn on JavaScript to search, save favorites and play.</p></noscript>
+				<div id="game-links" class="games-list">
+					<a class="game-row" href="player.html?1on1soccer" data-clean="1on1soccer"><div class="game-info"><span class="name">1 on 1 Soccer</span></div></a>
+					<a class="game-row" href="player.html?1v1lol" data-clean="1v1lol"><div class="game-info"><span class="name">1v1.lol</span></div></a>
+					<a class="game-row" href="player.html?2048" data-clean="2048"><div class="game-info"><span class="name">2048</span></div></a>
+					<a class="game-row" href="player.html?2048" data-clean="2048"><div class="game-info"><span class="name">2048</span></div></a>
+					<a class="game-row" href="player.html?2drocketleague" data-clean="2drocketleague"><div class="game-info"><span class="name">2D Rocket League</span></div></a>
+					<a class="game-row" href="player.html?3pandasinjapan" data-clean="3pandasinjapan"><div class="game-info"><span class="name">3 Pandas in Japan</span></div></a>
+					<a class="game-row" href="player.html?3dcity" data-clean="3dcity"><div class="game-info"><span class="name">3D.CITY</span></div></a>
+					<a class="game-row" href="player.html?60sburgerrun" data-clean="60sburgerrun"><div class="game-info"><span class="name">60s Burger Run</span></div></a>
+					<a class="game-row" href="player.html?adanceoffireice" data-clean="adanceoffireice"><div class="game-info"><span class="name">A Dance of Fire &amp; Ice</span></div></a>
+					<a class="game-row" href="player.html?adarkroom" data-clean="adarkroom"><div class="game-info"><span class="name">A Dark Room</span></div></a>
+					<a class="game-row" href="player.html?abalone" data-clean="abalone"><div class="game-info"><span class="name">Abalone</span></div></a>
+					<a class="game-row" href="player.html?aceattorney" data-clean="aceattorney"><div class="game-info"><span class="name">Ace Attorney</span></div></a>
+					<a class="game-row" href="player.html?achievementunlocked" data-clean="achievementunlocked"><div class="game-info"><span class="name">Achievement Unlocked</span></div></a>
+					<a class="game-row" href="player.html?achievementunlocked2" data-clean="achievementunlocked2"><div class="game-info"><span class="name">Achievement Unlocked 2</span></div></a>
+					<a class="game-row" href="player.html?adventurecapitalist" data-clean="adventurecapitalist"><div class="game-info"><span class="name">Adventure Capitalist</span></div></a>
+					<a class="game-row" href="player.html?adventurecapitalist" data-clean="adventurecapitalist"><div class="game-info"><span class="name">AdVenture Capitalist</span></div></a>
+					<a class="game-row" href="player.html?ageofwar" data-clean="ageofwar"><div class="game-info"><span class="name">Age of War</span></div></a>
+					<a class="game-row" href="player.html?alquerque" data-clean="alquerque"><div class="game-info"><span class="name">Alquerque</span></div></a>
+					<a class="game-row" href="player.html?amazingropepolice" data-clean="amazingropepolice"><div class="game-info"><span class="name">Amazing Rope Police</span></div></a>
+					<a class="game-row" href="player.html?amazons" data-clean="amazons"><div class="game-info"><span class="name">Amazons</span></div></a>
+					<a class="game-row" href="player.html?amongus" data-clean="amongus"><div class="game-info"><span class="name">Among Us</span></div></a>
+					<a class="game-row" href="player.html?animalcrossingwildworld" data-clean="animalcrossingwildworld"><div class="game-info"><span class="name">Animal Crossing: Wild World</span></div></a>
+					<a class="game-row" href="player.html?animatorvsanimation" data-clean="animatorvsanimation"><div class="game-info"><span class="name">Animator Vs Animation</span></div></a>
+					<a class="game-row" href="player.html?arrows" data-clean="arrows"><div class="game-info"><span class="name">Arrows</span></div></a>
+					<a class="game-row" href="player.html?avalanche" data-clean="avalanche"><div class="game-info"><span class="name">Avalanche</span></div></a>
+					<a class="game-row" href="player.html?awesometanks" data-clean="awesometanks"><div class="game-info"><span class="name">Awesome Tanks</span></div></a>
+					<a class="game-row" href="player.html?ayuncraft152" data-clean="ayuncraft152"><div class="game-info"><span class="name">Ayuncraft 1.5.2</span></div></a>
+					<a class="game-row" href="player.html?backgammon" data-clean="backgammon"><div class="game-info"><span class="name">Backgammon</span></div></a>
+					<a class="game-row" href="player.html?backrooms" data-clean="backrooms"><div class="game-info"><span class="name">Backrooms</span></div></a>
+					<a class="game-row" href="player.html?badicecream" data-clean="badicecream"><div class="game-info"><span class="name">Bad Ice Cream</span></div></a>
+					<a class="game-row" href="player.html?badicecream2" data-clean="badicecream2"><div class="game-info"><span class="name">Bad Ice Cream 2</span></div></a>
+					<a class="game-row" href="player.html?badicecream3" data-clean="badicecream3"><div class="game-info"><span class="name">Bad Ice Cream 3</span></div></a>
+					<a class="game-row" href="player.html?badpiggies" data-clean="badpiggies"><div class="game-info"><span class="name">Bad Piggies</span></div></a>
+					<a class="game-row" href="player.html?badtimesimulator" data-clean="badtimesimulator"><div class="game-info"><span class="name">Bad Time Simulator</span></div></a>
+					<a class="game-row" href="player.html?badtimesimulator" data-clean="badtimesimulator"><div class="game-info"><span class="name">Bad Time Simulator</span></div></a>
+					<a class="game-row" href="player.html?baghchal" data-clean="baghchal"><div class="game-info"><span class="name">Baghchal</span></div></a>
+					<a class="game-row" href="player.html?balatro" data-clean="balatro"><div class="game-info"><span class="name">Balatro</span></div></a>
+					<a class="game-row" href="player.html?baldisbasics" data-clean="baldisbasics"><div class="game-info"><span class="name">Baldi&#x27;s Basics</span></div></a>
+					<a class="game-row" href="player.html?basketbros" data-clean="basketbros"><div class="game-info"><span class="name">Basket Bros</span></div></a>
+					<a class="game-row" href="player.html?basketrandom" data-clean="basketrandom"><div class="game-info"><span class="name">Basket Random</span></div></a>
+					<a class="game-row" href="player.html?basketballstars" data-clean="basketballstars"><div class="game-info"><span class="name">Basketball Stars</span></div></a>
+					<a class="game-row" href="player.html?basketballstars" data-clean="basketballstars"><div class="game-info"><span class="name">Basketball Stars</span></div></a>
+					<a class="game-row" href="player.html?beeswarmsimulator" data-clean="beeswarmsimulator"><div class="game-info"><span class="name">Bee Swarm Simulator</span></div></a>
+					<a class="game-row" href="player.html?bergentruck201x" data-clean="bergentruck201x"><div class="game-info"><span class="name">BERGENTRUCK 201X</span></div></a>
+					<a class="game-row" href="player.html?bigshotboxing" data-clean="bigshotboxing"><div class="game-info"><span class="name">Big Shot Boxing</span></div></a>
+					<a class="game-row" href="player.html?bingo" data-clean="bingo"><div class="game-info"><span class="name">Bingo</span></div></a>
+					<a class="game-row" href="player.html?bitplanes" data-clean="bitplanes"><div class="game-info"><span class="name">Bit Planes</span></div></a>
+					<a class="game-row" href="player.html?bitlife" data-clean="bitlife"><div class="game-info"><span class="name">Bitlife</span></div></a>
+					<a class="game-row" href="player.html?bitlife" data-clean="bitlife"><div class="game-info"><span class="name">BitLife</span></div></a>
+					<a class="game-row" href="player.html?blackjack" data-clean="blackjack"><div class="game-info"><span class="name">Blackjack</span></div></a>
+					<a class="game-row" href="player.html?blockblast" data-clean="blockblast"><div class="game-info"><span class="name">Block Blast</span></div></a>
+					<a class="game-row" href="player.html?blockers" data-clean="blockers"><div class="game-info"><span class="name">Blockers</span></div></a>
+					<a class="game-row" href="player.html?bloodtournament" data-clean="bloodtournament"><div class="game-info"><span class="name">Blood Tournament</span></div></a>
+					<a class="game-row" href="flash.html?bloonstd1" data-clean="bloonstd1"><div class="game-info"><span class="name">Bloons TD 1</span></div></a>
+					<a class="game-row" href="flash.html?bloonstd2" data-clean="bloonstd2"><div class="game-info"><span class="name">Bloons TD 2</span></div></a>
+					<a class="game-row" href="player.html?bloonstd3" data-clean="bloonstd3"><div class="game-info"><span class="name">Bloons TD 3</span></div></a>
+					<a class="game-row" href="player.html?bloonstd5" data-clean="bloonstd5"><div class="game-info"><span class="name">Bloons TD 5</span></div></a>
+					<a class="game-row" href="player.html?bloonstowerdefense" data-clean="bloonstowerdefense"><div class="game-info"><span class="name">Bloons Tower Defense</span></div></a>
+					<a class="game-row" href="player.html?bloonstowerdefense2" data-clean="bloonstowerdefense2"><div class="game-info"><span class="name">Bloons Tower Defense 2</span></div></a>
+					<a class="game-row" href="player.html?bloonstowerdefense3" data-clean="bloonstowerdefense3"><div class="game-info"><span class="name">Bloons Tower Defense 3</span></div></a>
+					<a class="game-row" href="player.html?bloonstowerdefense4" data-clean="bloonstowerdefense4"><div class="game-info"><span class="name">Bloons Tower Defense 4</span></div></a>
+					<a class="game-row" href="player.html?bloonstowerdefense5" data-clean="bloonstowerdefense5"><div class="game-info"><span class="name">Bloons Tower Defense 5</span></div></a>
+					<a class="game-row" href="player.html?bloonstowerdefense6" data-clean="bloonstowerdefense6"><div class="game-info"><span class="name">Bloons Tower Defense 6</span></div></a>
+					<a class="game-row" href="flash.html?bloxorz" data-clean="bloxorz"><div class="game-info"><span class="name">Bloxorz</span></div></a>
+					<a class="game-row" href="player.html?bobtherobber2" data-clean="bobtherobber2"><div class="game-info"><span class="name">Bob the Robber 2</span></div></a>
+					<a class="game-row" href="player.html?bobtherobber2" data-clean="bobtherobber2"><div class="game-info"><span class="name">Bob the Robber 2</span></div></a>
+					<a class="game-row" href="player.html?boxingphysics2" data-clean="boxingphysics2"><div class="game-info"><span class="name">Boxing Physics 2</span></div></a>
+					<a class="game-row" href="player.html?boxingrandom" data-clean="boxingrandom"><div class="game-info"><span class="name">Boxing Random</span></div></a>
+					<a class="game-row" href="flash.html?breakingthebank" data-clean="breakingthebank"><div class="game-info"><span class="name">Breaking the Bank</span></div></a>
+					<a class="game-row" href="player.html?bridge" data-clean="bridge"><div class="game-info"><span class="name">Bridge</span></div></a>
+					<a class="game-row" href="player.html?bubbleshooter" data-clean="bubbleshooter"><div class="game-info"><span class="name">Bubble Shooter</span></div></a>
+					<a class="game-row" href="player.html?bullsandcows" data-clean="bullsandcows"><div class="game-info"><span class="name">Bulls and Cows</span></div></a>
+					<a class="game-row" href="player.html?burgerandfrights" data-clean="burgerandfrights"><div class="game-info"><span class="name">Burger and Frights</span></div></a>
+					<a class="game-row" href="player.html?burritobison" data-clean="burritobison"><div class="game-info"><span class="name">Burrito Bison</span></div></a>
+					<a class="game-row" href="player.html?cake" data-clean="cake"><div class="game-info"><span class="name">Cake</span></div></a>
+					<a class="game-row" href="player.html?calcgrid" data-clean="calcgrid"><div class="game-info"><span class="name">Calc Grid</span></div></a>
+					<a class="game-row" href="player.html?calcudoku" data-clean="calcudoku"><div class="game-info"><span class="name">Calcudoku</span></div></a>
+					<a class="game-row" href="player.html?canasta" data-clean="canasta"><div class="game-info"><span class="name">Canasta</span></div></a>
+					<a class="game-row" href="player.html?cardduel" data-clean="cardduel"><div class="game-info"><span class="name">Card Duel</span></div></a>
+					<a class="game-row" href="player.html?cardtactics" data-clean="cardtactics"><div class="game-info"><span class="name">Card Tactics</span></div></a>
+					<a class="game-row" href="player.html?catplaces" data-clean="catplaces"><div class="game-info"><span class="name">Cat Places</span></div></a>
+					<a class="game-row" href="player.html?categories" data-clean="categories"><div class="game-info"><span class="name">Categories</span></div></a>
+					<a class="game-row" href="player.html?celeste" data-clean="celeste"><div class="game-info"><span class="name">Celeste</span></div></a>
+					<a class="game-row" href="player.html?celeste" data-clean="celeste"><div class="game-info"><span class="name">Celeste</span></div></a>
+					<a class="game-row" href="player.html?cellmachine" data-clean="cellmachine"><div class="game-info"><span class="name">Cell Machine</span></div></a>
+					<a class="game-row" href="player.html?championisland" data-clean="championisland"><div class="game-info"><span class="name">Champion Island</span></div></a>
+					<a class="game-row" href="player.html?checkers" data-clean="checkers"><div class="game-info"><span class="name">Checkers</span></div></a>
+					<a class="game-row" href="player.html?chess" data-clean="chess"><div class="game-info"><span class="name">Chess</span></div></a>
+					<a class="game-row" href="player.html?chibiknight" data-clean="chibiknight"><div class="game-info"><span class="name">Chibi Knight</span></div></a>
+					<a class="game-row" href="player.html?circloo" data-clean="circloo"><div class="game-info"><span class="name">CircloO</span></div></a>
+					<a class="game-row" href="player.html?classof09demo" data-clean="classof09demo"><div class="game-info"><span class="name">Class of &#x27;09: Demo</span></div></a>
+					<a class="game-row" href="player.html?classof09thereup" data-clean="classof09thereup"><div class="game-info"><span class="name">Class of &#x27;09: The Re-Up</span></div></a>
+					<a class="game-row" href="player.html?clickerheroes" data-clean="clickerheroes"><div class="game-info"><span class="name">Clicker Heroes</span></div></a>
+					<a class="game-row" href="player.html?clusterrush" data-clean="clusterrush"><div class="game-info"><span class="name">Cluster Rush</span></div></a>
+					<a class="game-row" href="player.html?cmmclient" data-clean="cmmclient"><div class="game-info"><span class="name">CMM Client</span></div></a>
+					<a class="game-row" href="player.html?colorswitch" data-clean="colorswitch"><div class="game-info"><span class="name">Color Switch</span></div></a>
+					<a class="game-row" href="player.html?commodore64clicker" data-clean="commodore64clicker"><div class="game-info"><span class="name">Commodore 64 Clicker</span></div></a>
+					<a class="game-row" href="player.html?concan" data-clean="concan"><div class="game-info"><span class="name">Concan</span></div></a>
+					<a class="game-row" href="player.html?connectfour" data-clean="connectfour"><div class="game-info"><span class="name">Connect Four</span></div></a>
+					<a class="game-row" href="player.html?cookieclicker" data-clean="cookieclicker"><div class="game-info"><span class="name">Cookie Clicker</span></div></a>
+					<a class="game-row" href="player.html?cookingmama" data-clean="cookingmama"><div class="game-info"><span class="name">Cooking Mama</span></div></a>
+					<a class="game-row" href="player.html?cookingmama2" data-clean="cookingmama2"><div class="game-info"><span class="name">Cooking Mama 2</span></div></a>
+					<a class="game-row" href="player.html?cookingmama3" data-clean="cookingmama3"><div class="game-info"><span class="name">Cooking Mama 3</span></div></a>
+					<a class="game-row" href="player.html?coreball" data-clean="coreball"><div class="game-info"><span class="name">Coreball</span></div></a>
+					<a class="game-row" href="player.html?craftmine" data-clean="craftmine"><div class="game-info"><span class="name">Craftmine</span></div></a>
+					<a class="game-row" href="player.html?cratepusher" data-clean="cratepusher"><div class="game-info"><span class="name">Crate Pusher</span></div></a>
+					<a class="game-row" href="player.html?crossyroad" data-clean="crossyroad"><div class="game-info"><span class="name">Crossy Road</span></div></a>
+					<a class="game-row" href="player.html?crossyroad" data-clean="crossyroad"><div class="game-info"><span class="name">Crossy Road</span></div></a>
+					<a class="game-row" href="player.html?csgocaseclicker" data-clean="csgocaseclicker"><div class="game-info"><span class="name">CSGO Case Clicker</span></div></a>
+					<a class="game-row" href="player.html?cubefield" data-clean="cubefield"><div class="game-info"><span class="name">Cubefield</span></div></a>
+					<a class="game-row" href="player.html?cuttherope" data-clean="cuttherope"><div class="game-info"><span class="name">Cut the Rope</span></div></a>
+					<a class="game-row" href="player.html?cuttherope" data-clean="cuttherope"><div class="game-info"><span class="name">Cut The Rope</span></div></a>
+					<a class="game-row" href="player.html?cuttheropeholday" data-clean="cuttheropeholday"><div class="game-info"><span class="name">Cut The Rope Holday</span></div></a>
+					<a class="game-row" href="player.html?cuttheropeholidaygift" data-clean="cuttheropeholidaygift"><div class="game-info"><span class="name">Cut the Rope: Holiday Gift</span></div></a>
+					<a class="game-row" href="player.html?cuttheropetimetravel" data-clean="cuttheropetimetravel"><div class="game-info"><span class="name">Cut the Rope: Time Travel</span></div></a>
+					<a class="game-row" href="player.html?dadish" data-clean="dadish"><div class="game-info"><span class="name">Dadish</span></div></a>
+					<a class="game-row" href="player.html?dadish2" data-clean="dadish2"><div class="game-info"><span class="name">Dadish 2</span></div></a>
+					<a class="game-row" href="player.html?dadish3" data-clean="dadish3"><div class="game-info"><span class="name">Dadish 3</span></div></a>
+					<a class="game-row" href="player.html?dante" data-clean="dante"><div class="game-info"><span class="name">Dante</span></div></a>
+					<a class="game-row" href="player.html?dealornodeal" data-clean="dealornodeal"><div class="game-info"><span class="name">Deal or No Deal</span></div></a>
+					<a class="game-row" href="player.html?deathrun3d" data-clean="deathrun3d"><div class="game-info"><span class="name">Death Run 3D</span></div></a>
+					<a class="game-row" href="player.html?deltarune" data-clean="deltarune"><div class="game-info"><span class="name">DELTARUNE</span></div></a>
+					<a class="game-row" href="player.html?differences" data-clean="differences"><div class="game-info"><span class="name">Differences</span></div></a>
+					<a class="game-row" href="player.html?dino" data-clean="dino"><div class="game-info"><span class="name">Dino</span></div></a>
+					<a class="game-row" href="player.html?dogeminer" data-clean="dogeminer"><div class="game-info"><span class="name">Doge Miner</span></div></a>
+					<a class="game-row" href="player.html?domino" data-clean="domino"><div class="game-info"><span class="name">Domino</span></div></a>
+					<a class="game-row" href="player.html?doodlejump" data-clean="doodlejump"><div class="game-info"><span class="name">Doodle Jump</span></div></a>
+					<a class="game-row" href="player.html?doom" data-clean="doom"><div class="game-info"><span class="name">DOOM</span></div></a>
+					<a class="game-row" href="player.html?doppelkopf" data-clean="doppelkopf"><div class="game-info"><span class="name">Doppelkopf</span></div></a>
+					<a class="game-row" href="player.html?dotsandboxes" data-clean="dotsandboxes"><div class="game-info"><span class="name">Dots and Boxes</span></div></a>
+					<a class="game-row" href="player.html?douchebaglife" data-clean="douchebaglife"><div class="game-info"><span class="name">Douchebag Life</span></div></a>
+					<a class="game-row" href="player.html?douchebagworkout2" data-clean="douchebagworkout2"><div class="game-info"><span class="name">Douchebag Workout 2</span></div></a>
+					<a class="game-row" href="player.html?dragonballdevolution" data-clean="dragonballdevolution"><div class="game-info"><span class="name">Dragon Ball Devolution</span></div></a>
+					<a class="game-row" href="player.html?dragonclient" data-clean="dragonclient"><div class="game-info"><span class="name">Dragon Client</span></div></a>
+					<a class="game-row" href="player.html?drawthehill" data-clean="drawthehill"><div class="game-info"><span class="name">Draw the Hill</span></div></a>
+					<a class="game-row" href="player.html?driftboss" data-clean="driftboss"><div class="game-info"><span class="name">Drift Boss</span></div></a>
+					<a class="game-row" href="player.html?drifthunters" data-clean="drifthunters"><div class="game-info"><span class="name">Drift Hunters</span></div></a>
+					<a class="game-row" href="player.html?drivemad" data-clean="drivemad"><div class="game-info"><span class="name">Drive Mad</span></div></a>
+					<a class="game-row" href="player.html?ducklife1" data-clean="ducklife1"><div class="game-info"><span class="name">Duck Life 1</span></div></a>
+					<a class="game-row" href="player.html?ducklife1" data-clean="ducklife1"><div class="game-info"><span class="name">Duck Life 1</span></div></a>
+					<a class="game-row" href="player.html?ducklife2" data-clean="ducklife2"><div class="game-info"><span class="name">Duck Life 2</span></div></a>
+					<a class="game-row" href="player.html?ducklife2" data-clean="ducklife2"><div class="game-info"><span class="name">Duck Life 2</span></div></a>
+					<a class="game-row" href="player.html?ducklife3" data-clean="ducklife3"><div class="game-info"><span class="name">Duck Life 3</span></div></a>
+					<a class="game-row" href="player.html?ducklife3" data-clean="ducklife3"><div class="game-info"><span class="name">Duck Life 3</span></div></a>
+					<a class="game-row" href="player.html?ducklife4" data-clean="ducklife4"><div class="game-info"><span class="name">Duck Life 4</span></div></a>
+					<a class="game-row" href="player.html?ducklife4" data-clean="ducklife4"><div class="game-info"><span class="name">Duck Life 4</span></div></a>
+					<a class="game-row" href="player.html?ducklife5" data-clean="ducklife5"><div class="game-info"><span class="name">Duck Life 5</span></div></a>
+					<a class="game-row" href="player.html?ducklife6" data-clean="ducklife6"><div class="game-info"><span class="name">Duck Life 6</span></div></a>
+					<a class="game-row" href="player.html?ducklifespace" data-clean="ducklifespace"><div class="game-info"><span class="name">Duck Life: Space</span></div></a>
+					<a class="game-row" href="player.html?ducklifetreasurehunt" data-clean="ducklifetreasurehunt"><div class="game-info"><span class="name">Duck Life: Treasure Hunt</span></div></a>
+					<a class="game-row" href="player.html?dune" data-clean="dune"><div class="game-info"><span class="name">Dune</span></div></a>
+					<a class="game-row" href="player.html?durak" data-clean="durak"><div class="game-info"><span class="name">Durak</span></div></a>
+					<a class="game-row" href="player.html?eaglercraft152" data-clean="eaglercraft152"><div class="game-info"><span class="name">Eaglercraft 1.5.2</span></div></a>
+					<a class="game-row" href="flash.html?electricman" data-clean="electricman"><div class="game-info"><span class="name">Electric Man</span></div></a>
+					<a class="game-row" href="flash.html?escapingtheprison" data-clean="escapingtheprison"><div class="game-info"><span class="name">Escaping the Prison</span></div></a>
+					<a class="game-row" href="player.html?factoryballs" data-clean="factoryballs"><div class="game-info"><span class="name">Factory Balls</span></div></a>
+					<a class="game-row" href="player.html?factoryballsforever" data-clean="factoryballsforever"><div class="game-info"><span class="name">Factory Balls Forever</span></div></a>
+					<a class="game-row" href="player.html?fancypantsadventures" data-clean="fancypantsadventures"><div class="game-info"><span class="name">Fancy Pants Adventures</span></div></a>
+					<a class="game-row" href="player.html?fancypantsadventures2" data-clean="fancypantsadventures2"><div class="game-info"><span class="name">Fancy Pants Adventures 2</span></div></a>
+					<a class="game-row" href="player.html?fanorona" data-clean="fanorona"><div class="game-info"><span class="name">Fanorona</span></div></a>
+					<a class="game-row" href="player.html?fireboywatergirl1" data-clean="fireboywatergirl1"><div class="game-info"><span class="name">Fireboy &amp; Watergirl 1</span></div></a>
+					<a class="game-row" href="player.html?fireboywatergirl2" data-clean="fireboywatergirl2"><div class="game-info"><span class="name">Fireboy &amp; Watergirl 2</span></div></a>
+					<a class="game-row" href="player.html?fireboywatergirl3" data-clean="fireboywatergirl3"><div class="game-info"><span class="name">Fireboy &amp; Watergirl 3</span></div></a>
+					<a class="game-row" href="player.html?fireboywatergirl4" data-clean="fireboywatergirl4"><div class="game-info"><span class="name">Fireboy &amp; Watergirl 4</span></div></a>
+					<a class="game-row" href="player.html?fivenightsatfreddys" data-clean="fivenightsatfreddys"><div class="game-info"><span class="name">Five Nights at Freddy&#x27;s</span></div></a>
+					<a class="game-row" href="player.html?fivenightsatfreddys2" data-clean="fivenightsatfreddys2"><div class="game-info"><span class="name">Five Nights at Freddy&#x27;s 2</span></div></a>
+					<a class="game-row" href="player.html?fivenightsatfreddys3" data-clean="fivenightsatfreddys3"><div class="game-info"><span class="name">Five Nights at Freddy&#x27;s 3</span></div></a>
+					<a class="game-row" href="player.html?fivenightsatfreddys4" data-clean="fivenightsatfreddys4"><div class="game-info"><span class="name">Five Nights at Freddy&#x27;s 4</span></div></a>
+					<a class="game-row" href="player.html?flappybird" data-clean="flappybird"><div class="game-info"><span class="name">Flappy Bird</span></div></a>
+					<a class="game-row" href="player.html?flappybird" data-clean="flappybird"><div class="game-info"><span class="name">Flappy Bird</span></div></a>
+					<a class="game-row" href="player.html?flappyplane" data-clean="flappyplane"><div class="game-info"><span class="name">Flappy Plane</span></div></a>
+					<a class="game-row" href="player.html?fleeingthecomplex" data-clean="fleeingthecomplex"><div class="game-info"><span class="name">Fleeing the Complex</span></div></a>
+					<a class="game-row" href="player.html?fleetbattle" data-clean="fleetbattle"><div class="game-info"><span class="name">Fleet Battle</span></div></a>
+					<a class="game-row" href="player.html?flippyfish" data-clean="flippyfish"><div class="game-info"><span class="name">Flippy Fish</span></div></a>
+					<a class="game-row" href="player.html?fnaf1" data-clean="fnaf1"><div class="game-info"><span class="name">FNAF 1</span></div></a>
+					<a class="game-row" href="player.html?fnaf2" data-clean="fnaf2"><div class="game-info"><span class="name">FNAF 2</span></div></a>
+					<a class="game-row" href="player.html?fnaf4" data-clean="fnaf4"><div class="game-info"><span class="name">FNAF 4</span></div></a>
+					<a class="game-row" href="player.html?fnafworld" data-clean="fnafworld"><div class="game-info"><span class="name">FNAF World</span></div></a>
+					<a class="game-row" href="player.html?fnafucn" data-clean="fnafucn"><div class="game-info"><span class="name">FNAF: UCN</span></div></a>
+					<a class="game-row" href="player.html?forestvillage" data-clean="forestvillage"><div class="game-info"><span class="name">Forest Village</span></div></a>
+					<a class="game-row" href="player.html?foxandgeese" data-clean="foxandgeese"><div class="game-info"><span class="name">Fox and Geese</span></div></a>
+					<a class="game-row" href="player.html?fridaynightfunkin" data-clean="fridaynightfunkin"><div class="game-info"><span class="name">Friday Night Funkin</span></div></a>
+					<a class="game-row" href="player.html?fridaynightfunkin" data-clean="fridaynightfunkin"><div class="game-info"><span class="name">Friday Night Funkin&#x27;</span></div></a>
+					<a class="game-row" href="player.html?fruitninja" data-clean="fruitninja"><div class="game-info"><span class="name">Fruit Ninja</span></div></a>
+					<a class="game-row" href="player.html?fruitninja" data-clean="fruitninja"><div class="game-info"><span class="name">Fruit Ninja</span></div></a>
+					<a class="game-row" href="player.html?funnyballgame" data-clean="funnyballgame"><div class="game-info"><span class="name">Funny Ball Game</span></div></a>
+					<a class="game-row" href="player.html?funnymadracing" data-clean="funnymadracing"><div class="game-info"><span class="name">Funny Mad Racing</span></div></a>
+					<a class="game-row" href="player.html?funnyshooter" data-clean="funnyshooter"><div class="game-info"><span class="name">Funny Shooter</span></div></a>
+					<a class="game-row" href="player.html?funnyshooter2" data-clean="funnyshooter2"><div class="game-info"><span class="name">Funny Shooter 2</span></div></a>
+					<a class="game-row" href="player.html?futoshiki" data-clean="futoshiki"><div class="game-info"><span class="name">Futoshiki</span></div></a>
+					<a class="game-row" href="player.html?gamemakerdoodle" data-clean="gamemakerdoodle"><div class="game-info"><span class="name">Game Maker Doodle</span></div></a>
+					<a class="game-row" href="player.html?gbaemulator" data-clean="gbaemulator"><div class="game-info"><span class="name">GBA Emulator</span></div></a>
+					<a class="game-row" href="player.html?geometrydash" data-clean="geometrydash"><div class="game-info"><span class="name">Geometry Dash</span></div></a>
+					<a class="game-row" href="player.html?geometryrash" data-clean="geometryrash"><div class="game-info"><span class="name">Geometry Rash</span></div></a>
+					<a class="game-row" href="player.html?getawayshooter" data-clean="getawayshooter"><div class="game-info"><span class="name">Getaway Shooter</span></div></a>
+					<a class="game-row" href="player.html?glidelanes" data-clean="glidelanes"><div class="game-info"><span class="name">Glide Lanes</span></div></a>
+					<a class="game-row" href="player.html?go" data-clean="go"><div class="game-info"><span class="name">Go</span></div></a>
+					<a class="game-row" href="player.html?golddiggerfrvr" data-clean="golddiggerfrvr"><div class="game-info"><span class="name">Gold Digger FRVR</span></div></a>
+					<a class="game-row" href="player.html?gomoku" data-clean="gomoku"><div class="game-info"><span class="name">Gomoku</span></div></a>
+					<a class="game-row" href="player.html?googledino" data-clean="googledino"><div class="game-info"><span class="name">Google Dino</span></div></a>
+					<a class="game-row" href="player.html?gorillatag" data-clean="gorillatag"><div class="game-info"><span class="name">Gorilla Tag</span></div></a>
+					<a class="game-row" href="player.html?grandtheftautoadvance" data-clean="grandtheftautoadvance"><div class="game-info"><span class="name">Grand Theft Auto: Advance</span></div></a>
+					<a class="game-row" href="player.html?guiltygear" data-clean="guiltygear"><div class="game-info"><span class="name">Guilty Gear</span></div></a>
+					<a class="game-row" href="player.html?gunmayhem" data-clean="gunmayhem"><div class="game-info"><span class="name">Gun Mayhem</span></div></a>
+					<a class="game-row" href="player.html?gunmayhem2" data-clean="gunmayhem2"><div class="game-info"><span class="name">Gun Mayhem 2</span></div></a>
+					<a class="game-row" href="player.html?gunmayhemredux" data-clean="gunmayhemredux"><div class="game-info"><span class="name">Gun Mayhem Redux</span></div></a>
+					<a class="game-row" href="player.html?halloween2016" data-clean="halloween2016"><div class="game-info"><span class="name">Halloween 2016</span></div></a>
+					<a class="game-row" href="player.html?halma" data-clean="halma"><div class="game-info"><span class="name">Halma</span></div></a>
+					<a class="game-row" href="player.html?happywheels" data-clean="happywheels"><div class="game-info"><span class="name">Happy Wheels</span></div></a>
+					<a class="game-row" href="player.html?happywheels" data-clean="happywheels"><div class="game-info"><span class="name">Happy Wheels</span></div></a>
+					<a class="game-row" href="player.html?hashi" data-clean="hashi"><div class="game-info"><span class="name">Hashi</span></div></a>
+					<a class="game-row" href="player.html?helixjump" data-clean="helixjump"><div class="game-info"><span class="name">Helix Jump</span></div></a>
+					<a class="game-row" href="player.html?henrystickminbreakingthebank" data-clean="henrystickminbreakingthebank"><div class="game-info"><span class="name">Henry Stickmin - Breaking the Bank</span></div></a>
+					<a class="game-row" href="player.html?henrystickminescapingtheprison" data-clean="henrystickminescapingtheprison"><div class="game-info"><span class="name">Henry Stickmin - Escaping the Prison</span></div></a>
+					<a class="game-row" href="player.html?henrystickminfleeingthecomplex" data-clean="henrystickminfleeingthecomplex"><div class="game-info"><span class="name">Henry Stickmin - Fleeing the Complex</span></div></a>
+					<a class="game-row" href="player.html?henrystickmininfiltratingtheairship" data-clean="henrystickmininfiltratingtheairship"><div class="game-info"><span class="name">Henry Stickmin - Infiltrating the Airship</span></div></a>
+					<a class="game-row" href="player.html?hex" data-clean="hex"><div class="game-info"><span class="name">Hex</span></div></a>
+					<a class="game-row" href="player.html?hexanautio" data-clean="hexanautio"><div class="game-info"><span class="name">Hexanaut.io</span></div></a>
+					<a class="game-row" href="player.html?hexgl" data-clean="hexgl"><div class="game-info"><span class="name">HexGL</span></div></a>
+					<a class="game-row" href="player.html?hextris" data-clean="hextris"><div class="game-info"><span class="name">Hextris</span></div></a>
+					<a class="game-row" href="player.html?hextris" data-clean="hextris"><div class="game-info"><span class="name">Hextris</span></div></a>
+					<a class="game-row" href="player.html?hillclimbracing2" data-clean="hillclimbracing2"><div class="game-info"><span class="name">Hill Climb Racing 2</span></div></a>
+					<a class="game-row" href="player.html?hnefatafl" data-clean="hnefatafl"><div class="game-info"><span class="name">Hnefatafl</span></div></a>
+					<a class="game-row" href="player.html?holeio" data-clean="holeio"><div class="game-info"><span class="name">hole.io</span></div></a>
+					<a class="game-row" href="player.html?hollowknight" data-clean="hollowknight"><div class="game-info"><span class="name">Hollow Knight</span></div></a>
+					<a class="game-row" href="player.html?iwannabethycopy" data-clean="iwannabethycopy"><div class="game-info"><span class="name">I Wanna Be Thy Copy</span></div></a>
+					<a class="game-row" href="player.html?idlebreakout" data-clean="idlebreakout"><div class="game-info"><span class="name">Idle Breakout</span></div></a>
+					<a class="game-row" href="player.html?infiltratingtheairship" data-clean="infiltratingtheairship"><div class="game-info"><span class="name">Infiltrating the Airship</span></div></a>
+					<a class="game-row" href="player.html?infinitemariobros" data-clean="infinitemariobros"><div class="game-info"><span class="name">Infinite Mario Bros</span></div></a>
+					<a class="game-row" href="flash.html?interactivebuddy" data-clean="interactivebuddy"><div class="game-info"><span class="name">Interactive Buddy</span></div></a>
+					<a class="game-row" href="player.html?ironlung" data-clean="ironlung"><div class="game-info"><span class="name">Iron Lung</span></div></a>
+					<a class="game-row" href="player.html?jetpackjoyride" data-clean="jetpackjoyride"><div class="game-info"><span class="name">Jetpack Joyride</span></div></a>
+					<a class="game-row" href="player.html?jetpackjoyride" data-clean="jetpackjoyride"><div class="game-info"><span class="name">Jetpack Joyride</span></div></a>
+					<a class="game-row" href="player.html?justfalllol" data-clean="justfalllol"><div class="game-info"><span class="name">justfall.lol</span></div></a>
+					<a class="game-row" href="player.html?kakuro" data-clean="kakuro"><div class="game-info"><span class="name">Kakuro</span></div></a>
+					<a class="game-row" href="player.html?killersudoku" data-clean="killersudoku"><div class="game-info"><span class="name">Killersudoku</span></div></a>
+					<a class="game-row" href="player.html?knifehit" data-clean="knifehit"><div class="game-info"><span class="name">Knife Hit</span></div></a>
+					<a class="game-row" href="player.html?konane" data-clean="konane"><div class="game-info"><span class="name">Konane</span></div></a>
+					<a class="game-row" href="player.html?krunkerio" data-clean="krunkerio"><div class="game-info"><span class="name">Krunker.io</span></div></a>
+					<a class="game-row" href="player.html?lasthorizon" data-clean="lasthorizon"><div class="game-info"><span class="name">Last Horizon</span></div></a>
+					<a class="game-row" href="player.html?lazyjump3d" data-clean="lazyjump3d"><div class="game-info"><span class="name">Lazy Jump 3D</span></div></a>
+					<a class="game-row" href="player.html?learntofly" data-clean="learntofly"><div class="game-info"><span class="name">Learn to Fly</span></div></a>
+					<a class="game-row" href="player.html?learntofly1" data-clean="learntofly1"><div class="game-info"><span class="name">Learn to Fly 1</span></div></a>
+					<a class="game-row" href="player.html?learntofly2" data-clean="learntofly2"><div class="game-info"><span class="name">Learn to Fly 2</span></div></a>
+					<a class="game-row" href="player.html?learntofly2" data-clean="learntofly2"><div class="game-info"><span class="name">Learn to Fly 2</span></div></a>
+					<a class="game-row" href="player.html?learntoflyidle" data-clean="learntoflyidle"><div class="game-info"><span class="name">Learn to Fly Idle</span></div></a>
+					<a class="game-row" href="player.html?legendofzeldaocarinaoftime" data-clean="legendofzeldaocarinaoftime"><div class="game-info"><span class="name">Legend of Zelda - Ocarina of Time</span></div></a>
+					<a class="game-row" href="player.html?lightsout" data-clean="lightsout"><div class="game-info"><span class="name">Lights Out</span></div></a>
+					<a class="game-row" href="player.html?linerider" data-clean="linerider"><div class="game-info"><span class="name">Line Rider</span></div></a>
+					<a class="game-row" href="player.html?linkpairs" data-clean="linkpairs"><div class="game-info"><span class="name">Link Pairs</span></div></a>
+					<a class="game-row" href="player.html?littlealchemy" data-clean="littlealchemy"><div class="game-info"><span class="name">Little Alchemy</span></div></a>
+					<a class="game-row" href="player.html?littlealchemy" data-clean="littlealchemy"><div class="game-info"><span class="name">Little Alchemy</span></div></a>
+					<a class="game-row" href="player.html?littlealchemy2" data-clean="littlealchemy2"><div class="game-info"><span class="name">Little Alchemy 2</span></div></a>
+					<a class="game-row" href="player.html?lowsadventures2" data-clean="lowsadventures2"><div class="game-info"><span class="name">Lows Adventures 2</span></div></a>
+					<a class="game-row" href="player.html?ludo" data-clean="ludo"><div class="game-info"><span class="name">Ludo</span></div></a>
+					<a class="game-row" href="player.html?madalincars" data-clean="madalincars"><div class="game-info"><span class="name">Madalin Cars</span></div></a>
+					<a class="game-row" href="player.html?madalinstuntcars2" data-clean="madalinstuntcars2"><div class="game-info"><span class="name">Madalin Stunt Cars 2</span></div></a>
+					<a class="game-row" href="player.html?madalinstuntcars3" data-clean="madalinstuntcars3"><div class="game-info"><span class="name">Madalin Stunt Cars 3</span></div></a>
+					<a class="game-row" href="player.html?mahjong" data-clean="mahjong"><div class="game-info"><span class="name">Mahjong</span></div></a>
+					<a class="game-row" href="player.html?mancala" data-clean="mancala"><div class="game-info"><span class="name">Mancala</span></div></a>
+					<a class="game-row" href="player.html?marblepush" data-clean="marblepush"><div class="game-info"><span class="name">Marble Push</span></div></a>
+					<a class="game-row" href="player.html?mario" data-clean="mario"><div class="game-info"><span class="name">Mario</span></div></a>
+					<a class="game-row" href="flash.html?marvinspectrum" data-clean="marvinspectrum"><div class="game-info"><span class="name">Marvin Spectrum</span></div></a>
+					<a class="game-row" href="player.html?mastermind" data-clean="mastermind"><div class="game-info"><span class="name">Mastermind</span></div></a>
+					<a class="game-row" href="player.html?matches" data-clean="matches"><div class="game-info"><span class="name">Matches</span></div></a>
+					<a class="game-row" href="player.html?mathcross" data-clean="mathcross"><div class="game-info"><span class="name">Math Cross</span></div></a>
+					<a class="game-row" href="flash.html?matrixrampage" data-clean="matrixrampage"><div class="game-info"><span class="name">Matrix Rampage</span></div></a>
+					<a class="game-row" href="player.html?maumau" data-clean="maumau"><div class="game-info"><span class="name">Mau Mau</span></div></a>
+					<a class="game-row" href="player.html?meme2048" data-clean="meme2048"><div class="game-info"><span class="name">Meme 2048</span></div></a>
+					<a class="game-row" href="player.html?mergeroundracers" data-clean="mergeroundracers"><div class="game-info"><span class="name">Merge Round Racers</span></div></a>
+					<a class="game-row" href="player.html?metroidzeromission" data-clean="metroidzeromission"><div class="game-info"><span class="name">Metroid: Zero Mission</span></div></a>
+					<a class="game-row" href="player.html?mineblocks" data-clean="mineblocks"><div class="game-info"><span class="name">Mine Blocks</span></div></a>
+					<a class="game-row" href="player.html?minecraft15" data-clean="minecraft15"><div class="game-info"><span class="name">Minecraft 1.5</span></div></a>
+					<a class="game-row" href="player.html?minecraft18" data-clean="minecraft18"><div class="game-info"><span class="name">Minecraft 1.8</span></div></a>
+					<a class="game-row" href="player.html?minecraftcasesimulator" data-clean="minecraftcasesimulator"><div class="game-info"><span class="name">Minecraft Case Simulator</span></div></a>
+					<a class="game-row" href="player.html?minecraftclassic" data-clean="minecraftclassic"><div class="game-info"><span class="name">Minecraft Classic</span></div></a>
+					<a class="game-row" href="player.html?minecraftclassichacks" data-clean="minecraftclassichacks"><div class="game-info"><span class="name">Minecraft Classic Hacks</span></div></a>
+					<a class="game-row" href="player.html?minecraftinfdev" data-clean="minecraftinfdev"><div class="game-info"><span class="name">Minecraft Infdev</span></div></a>
+					<a class="game-row" href="player.html?minecraftclassic" data-clean="minecraftclassic"><div class="game-info"><span class="name">Minecraft: Classic</span></div></a>
+					<a class="game-row" href="player.html?minesweeper" data-clean="minesweeper"><div class="game-info"><span class="name">Minesweeper</span></div></a>
+					<a class="game-row" href="flash.html?miniputt" data-clean="miniputt"><div class="game-info"><span class="name">Mini Putt</span></div></a>
+					<a class="game-row" href="player.html?missiles" data-clean="missiles"><div class="game-info"><span class="name">Missiles</span></div></a>
+					<a class="game-row" href="player.html?moneymovers" data-clean="moneymovers"><div class="game-info"><span class="name">Money Movers</span></div></a>
+					<a class="game-row" href="player.html?moneymovers2" data-clean="moneymovers2"><div class="game-info"><span class="name">Money Movers 2</span></div></a>
+					<a class="game-row" href="player.html?moneymovers3" data-clean="moneymovers3"><div class="game-info"><span class="name">Money Movers 3</span></div></a>
+					<a class="game-row" href="player.html?monkeymart" data-clean="monkeymart"><div class="game-info"><span class="name">Monkey Mart</span></div></a>
+					<a class="game-row" href="player.html?monkeymart" data-clean="monkeymart"><div class="game-info"><span class="name">Monkey Mart</span></div></a>
+					<a class="game-row" href="player.html?monsterhighghoulspirit" data-clean="monsterhighghoulspirit"><div class="game-info"><span class="name">Monster High - Ghoul Spirit</span></div></a>
+					<a class="game-row" href="player.html?monstertracks" data-clean="monstertracks"><div class="game-info"><span class="name">Monster Tracks</span></div></a>
+					<a class="game-row" href="player.html?morris" data-clean="morris"><div class="game-info"><span class="name">Morris</span></div></a>
+					<a class="game-row" href="player.html?motox3mpool" data-clean="motox3mpool"><div class="game-info"><span class="name">Moto X3M Pool</span></div></a>
+					<a class="game-row" href="player.html?motox3mspooky" data-clean="motox3mspooky"><div class="game-info"><span class="name">Moto X3M Spooky</span></div></a>
+					<a class="game-row" href="player.html?motox3mwinter" data-clean="motox3mwinter"><div class="game-info"><span class="name">Moto X3M Winter</span></div></a>
+					<a class="game-row" href="player.html?motox3m" data-clean="motox3m"><div class="game-info"><span class="name">MotoX3M</span></div></a>
+					<a class="game-row" href="player.html?motox3m2" data-clean="motox3m2"><div class="game-info"><span class="name">MotoX3M 2</span></div></a>
+					<a class="game-row" href="player.html?movingtruck" data-clean="movingtruck"><div class="game-info"><span class="name">Moving Truck</span></div></a>
+					<a class="game-row" href="player.html?mrbullet" data-clean="mrbullet"><div class="game-info"><span class="name">Mr Bullet</span></div></a>
+					<a class="game-row" href="player.html?mutazone" data-clean="mutazone"><div class="game-info"><span class="name">Mutazone</span></div></a>
+					<a class="game-row" href="player.html?myrustysubmarine" data-clean="myrustysubmarine"><div class="game-info"><span class="name">My Rusty Submarine</span></div></a>
+					<a class="game-row" href="player.html?ngon" data-clean="ngon"><div class="game-info"><span class="name">n-gon</span></div></a>
+					<a class="game-row" href="player.html?ngon" data-clean="ngon"><div class="game-info"><span class="name">N-Gon</span></div></a>
+					<a class="game-row" href="player.html?nim" data-clean="nim"><div class="game-info"><span class="name">Nim</span></div></a>
+					<a class="game-row" href="player.html?ninja" data-clean="ninja"><div class="game-info"><span class="name">Ninja</span></div></a>
+					<a class="game-row" href="player.html?ninjacat" data-clean="ninjacat"><div class="game-info"><span class="name">Ninja Cat</span></div></a>
+					<a class="game-row" href="player.html?ninjavsevilcorp" data-clean="ninjavsevilcorp"><div class="game-info"><span class="name">Ninja vs Evil Corp</span></div></a>
+					<a class="game-row" href="player.html?nintendogsbestfriends" data-clean="nintendogsbestfriends"><div class="game-info"><span class="name">Nintendogs: Best Friends</span></div></a>
+					<a class="game-row" href="player.html?noneighbors" data-clean="noneighbors"><div class="game-info"><span class="name">No Neighbors</span></div></a>
+					<a class="game-row" href="player.html?nonogram" data-clean="nonogram"><div class="game-info"><span class="name">Nonogram</span></div></a>
+					<a class="game-row" href="player.html?nsshaft" data-clean="nsshaft"><div class="game-info"><span class="name">NS-Shaft</span></div></a>
+					<a class="game-row" href="player.html?nutsimulator" data-clean="nutsimulator"><div class="game-info"><span class="name">Nut Simulator</span></div></a>
+					<a class="game-row" href="player.html?nutsimulator" data-clean="nutsimulator"><div class="game-info"><span class="name">Nut Simulator</span></div></a>
+					<a class="game-row" href="player.html?oddone" data-clean="oddone"><div class="game-info"><span class="name">Oddone</span></div></a>
+					<a class="game-row" href="player.html?offlineparadise" data-clean="offlineparadise"><div class="game-info"><span class="name">Offline Paradise</span></div></a>
+					<a class="game-row" href="player.html?oldmaid" data-clean="oldmaid"><div class="game-info"><span class="name">Old Maid</span></div></a>
+					<a class="game-row" href="player.html?omnombounce" data-clean="omnombounce"><div class="game-info"><span class="name">Om Nom Bounce</span></div></a>
+					<a class="game-row" href="player.html?onitama" data-clean="onitama"><div class="game-info"><span class="name">Onitama</span></div></a>
+					<a class="game-row" href="player.html?osu" data-clean="osu"><div class="game-info"><span class="name">osu!</span></div></a>
+					<a class="game-row" href="player.html?osumania" data-clean="osumania"><div class="game-info"><span class="name">osu!mania</span></div></a>
+					<a class="game-row" href="player.html?othello" data-clean="othello"><div class="game-info"><span class="name">Othello</span></div></a>
+					<a class="game-row" href="player.html?ovo" data-clean="ovo"><div class="game-info"><span class="name">OvO</span></div></a>
+					<a class="game-row" href="player.html?ovo2" data-clean="ovo2"><div class="game-info"><span class="name">OvO 2</span></div></a>
+					<a class="game-row" href="player.html?ovodimensions" data-clean="ovodimensions"><div class="game-info"><span class="name">OvO Dimensions</span></div></a>
+					<a class="game-row" href="player.html?pcraft" data-clean="pcraft"><div class="game-info"><span class="name">P.Craft</span></div></a>
+					<a class="game-row" href="player.html?pacman" data-clean="pacman"><div class="game-info"><span class="name">Pacman</span></div></a>
+					<a class="game-row" href="player.html?pairs" data-clean="pairs"><div class="game-info"><span class="name">Pairs</span></div></a>
+					<a class="game-row" href="player.html?pandemic" data-clean="pandemic"><div class="game-info"><span class="name">Pandemic</span></div></a>
+					<a class="game-row" href="flash.html?pandemic2" data-clean="pandemic2"><div class="game-info"><span class="name">Pandemic 2</span></div></a>
+					<a class="game-row" href="player.html?papacherrysaga" data-clean="papacherrysaga"><div class="game-info"><span class="name">Papa Cherry Saga</span></div></a>
+					<a class="game-row" href="player.html?papasbakeria" data-clean="papasbakeria"><div class="game-info"><span class="name">Papa&#x27;s Bakeria</span></div></a>
+					<a class="game-row" href="player.html?papasburgeria" data-clean="papasburgeria"><div class="game-info"><span class="name">Papa&#x27;s Burgeria</span></div></a>
+					<a class="game-row" href="player.html?papascheeseria" data-clean="papascheeseria"><div class="game-info"><span class="name">Papa&#x27;s Cheeseria</span></div></a>
+					<a class="game-row" href="player.html?papasdonuteria" data-clean="papasdonuteria"><div class="game-info"><span class="name">Papa&#x27;s Donuteria</span></div></a>
+					<a class="game-row" href="player.html?papasfreezeria" data-clean="papasfreezeria"><div class="game-info"><span class="name">Papa&#x27;s Freezeria</span></div></a>
+					<a class="game-row" href="player.html?papaspancakeria" data-clean="papaspancakeria"><div class="game-info"><span class="name">Papa&#x27;s Pancakeria</span></div></a>
+					<a class="game-row" href="player.html?papaspastaria" data-clean="papaspastaria"><div class="game-info"><span class="name">Papa&#x27;s Pastaria</span></div></a>
+					<a class="game-row" href="player.html?papaspizzeria" data-clean="papaspizzeria"><div class="game-info"><span class="name">Papa&#x27;s Pizzeria</span></div></a>
+					<a class="game-row" href="player.html?papasscooperia" data-clean="papasscooperia"><div class="game-info"><span class="name">Papa&#x27;s Scooperia</span></div></a>
+					<a class="game-row" href="player.html?papassushiria" data-clean="papassushiria"><div class="game-info"><span class="name">Papa&#x27;s Sushiria</span></div></a>
+					<a class="game-row" href="player.html?papaswingeria" data-clean="papaswingeria"><div class="game-info"><span class="name">Papa&#x27;s Wingeria</span></div></a>
+					<a class="game-row" href="player.html?papasfreezeria" data-clean="papasfreezeria"><div class="game-info"><span class="name">Papas Freezeria</span></div></a>
+					<a class="game-row" href="player.html?papaspizzeria" data-clean="papaspizzeria"><div class="game-info"><span class="name">Papas Pizzeria</span></div></a>
+					<a class="game-row" href="player.html?paperminecraft" data-clean="paperminecraft"><div class="game-info"><span class="name">Paper Minecraft</span></div></a>
+					<a class="game-row" href="player.html?paperio" data-clean="paperio"><div class="game-info"><span class="name">paper.io</span></div></a>
+					<a class="game-row" href="player.html?paperio2" data-clean="paperio2"><div class="game-info"><span class="name">Paper.io 2</span></div></a>
+					<a class="game-row" href="player.html?paperio3" data-clean="paperio3"><div class="game-info"><span class="name">Paper.io 3</span></div></a>
+					<a class="game-row" href="player.html?paperyplanes" data-clean="paperyplanes"><div class="game-info"><span class="name">Papery Planes</span></div></a>
+					<a class="game-row" href="player.html?parkingfury" data-clean="parkingfury"><div class="game-info"><span class="name">Parking Fury</span></div></a>
+					<a class="game-row" href="player.html?parkingfury2" data-clean="parkingfury2"><div class="game-info"><span class="name">Parking Fury 2</span></div></a>
+					<a class="game-row" href="player.html?particleclicker" data-clean="particleclicker"><div class="game-info"><span class="name">Particle Clicker</span></div></a>
+					<a class="game-row" href="player.html?patternrow" data-clean="patternrow"><div class="game-info"><span class="name">Pattern Row</span></div></a>
+					<a class="game-row" href="player.html?pegsolitaire" data-clean="pegsolitaire"><div class="game-info"><span class="name">Peg Solitaire</span></div></a>
+					<a class="game-row" href="player.html?penaltyshooters2" data-clean="penaltyshooters2"><div class="game-info"><span class="name">Penalty Shooters 2</span></div></a>
+					<a class="game-row" href="player.html?pentomino" data-clean="pentomino"><div class="game-info"><span class="name">Pentomino</span></div></a>
+					<a class="game-row" href="player.html?pixelgunsurvival" data-clean="pixelgunsurvival"><div class="game-info"><span class="name">Pixel Gun Survival</span></div></a>
+					<a class="game-row" href="player.html?pizzatower" data-clean="pizzatower"><div class="game-info"><span class="name">Pizza Tower</span></div></a>
+					<a class="game-row" href="player.html?pizzatower" data-clean="pizzatower"><div class="game-info"><span class="name">Pizza Tower</span></div></a>
+					<a class="game-row" href="player.html?plantsvszombies" data-clean="plantsvszombies"><div class="game-info"><span class="name">Plants vs Zombies</span></div></a>
+					<a class="game-row" href="player.html?pokemon" data-clean="pokemon"><div class="game-info"><span class="name">Pokemon</span></div></a>
+					<a class="game-row" href="player.html?pokemoncrystal" data-clean="pokemoncrystal"><div class="game-info"><span class="name">Pokemon: Crystal</span></div></a>
+					<a class="game-row" href="player.html?pokemonemerald" data-clean="pokemonemerald"><div class="game-info"><span class="name">Pokemon: Emerald</span></div></a>
+					<a class="game-row" href="player.html?pokemonfirered" data-clean="pokemonfirered"><div class="game-info"><span class="name">Pokemon: Fire Red</span></div></a>
+					<a class="game-row" href="player.html?pokemonleafgreen" data-clean="pokemonleafgreen"><div class="game-info"><span class="name">Pokemon: Leaf Green</span></div></a>
+					<a class="game-row" href="player.html?pokemonpearl" data-clean="pokemonpearl"><div class="game-info"><span class="name">Pokemon: Pearl</span></div></a>
+					<a class="game-row" href="player.html?pokemonruby" data-clean="pokemonruby"><div class="game-info"><span class="name">Pokemon: Ruby</span></div></a>
+					<a class="game-row" href="player.html?pokemonsapphire" data-clean="pokemonsapphire"><div class="game-info"><span class="name">Pokemon: Sapphire</span></div></a>
+					<a class="game-row" href="player.html?pokemonsilver" data-clean="pokemonsilver"><div class="game-info"><span class="name">Pokemon: Silver</span></div></a>
+					<a class="game-row" href="player.html?poker" data-clean="poker"><div class="game-info"><span class="name">Poker</span></div></a>
+					<a class="game-row" href="player.html?polybranch" data-clean="polybranch"><div class="game-info"><span class="name">PolyBranch</span></div></a>
+					<a class="game-row" href="player.html?pong" data-clean="pong"><div class="game-info"><span class="name">Pong</span></div></a>
+					<a class="game-row" href="player.html?pool" data-clean="pool"><div class="game-info"><span class="name">Pool</span></div></a>
+					<a class="game-row" href="player.html?poom" data-clean="poom"><div class="game-info"><span class="name">POOM</span></div></a>
+					<a class="game-row" href="player.html?popcatclassic" data-clean="popcatclassic"><div class="game-info"><span class="name">POPCAT CLASSIC</span></div></a>
+					<a class="game-row" href="flash.html?portalflash" data-clean="portalflash"><div class="game-info"><span class="name">Portal: Flash</span></div></a>
+					<a class="game-row" href="player.html?powerlineio" data-clean="powerlineio"><div class="game-info"><span class="name">Powerline.io</span></div></a>
+					<a class="game-row" href="player.html?precisionclient" data-clean="precisionclient"><div class="game-info"><span class="name">Precision Client</span></div></a>
+					<a class="game-row" href="player.html?protektor" data-clean="protektor"><div class="game-info"><span class="name">Protektor</span></div></a>
+					<a class="game-row" href="player.html?pushthesquare" data-clean="pushthesquare"><div class="game-info"><span class="name">Push The Square</span></div></a>
+					<a class="game-row" href="player.html?pushyourluck" data-clean="pushyourluck"><div class="game-info"><span class="name">Push Your Luck</span></div></a>
+					<a class="game-row" href="player.html?quoridor" data-clean="quoridor"><div class="game-info"><span class="name">Quoridor</span></div></a>
+					<a class="game-row" href="player.html?rabbitsamurai" data-clean="rabbitsamurai"><div class="game-info"><span class="name">Rabbit Samurai</span></div></a>
+					<a class="game-row" href="player.html?rabbitsamurai2" data-clean="rabbitsamurai2"><div class="game-info"><span class="name">Rabbit Samurai 2</span></div></a>
+					<a class="game-row" href="player.html?redball3" data-clean="redball3"><div class="game-info"><span class="name">Red Ball 3</span></div></a>
+					<a class="game-row" href="player.html?redball4" data-clean="redball4"><div class="game-info"><span class="name">Red Ball 4</span></div></a>
+					<a class="game-row" href="player.html?redball4" data-clean="redball4"><div class="game-info"><span class="name">Red Ball 4</span></div></a>
+					<a class="game-row" href="player.html?redball4vol2" data-clean="redball4vol2"><div class="game-info"><span class="name">Red Ball 4 Vol 2</span></div></a>
+					<a class="game-row" href="player.html?redball4vol3" data-clean="redball4vol3"><div class="game-info"><span class="name">Red Ball 4 Vol 3</span></div></a>
+					<a class="game-row" href="player.html?resentclient" data-clean="resentclient"><div class="game-info"><span class="name">Resent Client</span></div></a>
+					<a class="game-row" href="player.html?resentclient" data-clean="resentclient"><div class="game-info"><span class="name">Resent Client</span></div></a>
+					<a class="game-row" href="player.html?retrobowl" data-clean="retrobowl"><div class="game-info"><span class="name">Retro Bowl</span></div></a>
+					<a class="game-row" href="player.html?retrobowl" data-clean="retrobowl"><div class="game-info"><span class="name">Retro Bowl</span></div></a>
+					<a class="game-row" href="player.html?retrobowlcollege" data-clean="retrobowlcollege"><div class="game-info"><span class="name">Retro Bowl College</span></div></a>
+					<a class="game-row" href="player.html?retrobowlcollege" data-clean="retrobowlcollege"><div class="game-info"><span class="name">Retro Bowl College</span></div></a>
+					<a class="game-row" href="flash.html?riddleschool1" data-clean="riddleschool1"><div class="game-info"><span class="name">Riddle School 1</span></div></a>
+					<a class="game-row" href="flash.html?riddleschool2" data-clean="riddleschool2"><div class="game-info"><span class="name">Riddle School 2</span></div></a>
+					<a class="game-row" href="flash.html?riddleschool3" data-clean="riddleschool3"><div class="game-info"><span class="name">Riddle School 3</span></div></a>
+					<a class="game-row" href="flash.html?riddleschool4" data-clean="riddleschool4"><div class="game-info"><span class="name">Riddle School 4</span></div></a>
+					<a class="game-row" href="flash.html?riddleschool5" data-clean="riddleschool5"><div class="game-info"><span class="name">Riddle School 5</span></div></a>
+					<a class="game-row" href="player.html?riddletransfer" data-clean="riddletransfer"><div class="game-info"><span class="name">Riddle Transfer</span></div></a>
+					<a class="game-row" href="flash.html?riddletransfer1" data-clean="riddletransfer1"><div class="game-info"><span class="name">Riddle Transfer 1</span></div></a>
+					<a class="game-row" href="flash.html?riddletransfer2" data-clean="riddletransfer2"><div class="game-info"><span class="name">Riddle Transfer 2</span></div></a>
+					<a class="game-row" href="player.html?riddletransfer2" data-clean="riddletransfer2"><div class="game-info"><span class="name">Riddle Transfer 2</span></div></a>
+					<a class="game-row" href="player.html?rings" data-clean="rings"><div class="game-info"><span class="name">Rings</span></div></a>
+					<a class="game-row" href="player.html?risehigher" data-clean="risehigher"><div class="game-info"><span class="name">Rise Higher</span></div></a>
+					<a class="game-row" href="player.html?risehigher" data-clean="risehigher"><div class="game-info"><span class="name">Rise Higher</span></div></a>
+					<a class="game-row" href="player.html?rocketleague" data-clean="rocketleague"><div class="game-info"><span class="name">Rocket League</span></div></a>
+					<a class="game-row" href="player.html?rocketsoccer" data-clean="rocketsoccer"><div class="game-info"><span class="name">Rocket Soccer</span></div></a>
+					<a class="game-row" href="player.html?rollingforests" data-clean="rollingforests"><div class="game-info"><span class="name">Rolling Forests</span></div></a>
+					<a class="game-row" href="player.html?rollyvortex" data-clean="rollyvortex"><div class="game-info"><span class="name">Rolly Vortex</span></div></a>
+					<a class="game-row" href="player.html?rooftopsnipers" data-clean="rooftopsnipers"><div class="game-info"><span class="name">Rooftop Snipers</span></div></a>
+					<a class="game-row" href="player.html?rooftopsnipers" data-clean="rooftopsnipers"><div class="game-info"><span class="name">Rooftop Snipers</span></div></a>
+					<a class="game-row" href="player.html?rooftopsnipers2" data-clean="rooftopsnipers2"><div class="game-info"><span class="name">Rooftop Snipers 2</span></div></a>
+					<a class="game-row" href="player.html?roper" data-clean="roper"><div class="game-info"><span class="name">Roper</span></div></a>
+					<a class="game-row" href="player.html?ruffle" data-clean="ruffle"><div class="game-info"><span class="name">Ruffle</span></div></a>
+					<a class="game-row" href="player.html?run" data-clean="run"><div class="game-info"><span class="name">Run</span></div></a>
+					<a class="game-row" href="player.html?run" data-clean="run"><div class="game-info"><span class="name">Run</span></div></a>
+					<a class="game-row" href="player.html?run2" data-clean="run2"><div class="game-info"><span class="name">Run 2</span></div></a>
+					<a class="game-row" href="player.html?run2" data-clean="run2"><div class="game-info"><span class="name">Run 2</span></div></a>
+					<a class="game-row" href="player.html?run3" data-clean="run3"><div class="game-info"><span class="name">Run 3</span></div></a>
+					<a class="game-row" href="player.html?run3" data-clean="run3"><div class="game-info"><span class="name">Run 3</span></div></a>
+					<a class="game-row" href="player.html?russiancardriver" data-clean="russiancardriver"><div class="game-info"><span class="name">Russian Car Driver</span></div></a>
+					<a class="game-row" href="player.html?sandgame" data-clean="sandgame"><div class="game-info"><span class="name">Sand Game</span></div></a>
+					<a class="game-row" href="player.html?sandgame" data-clean="sandgame"><div class="game-info"><span class="name">Sand Game</span></div></a>
+					<a class="game-row" href="player.html?sandboxels" data-clean="sandboxels"><div class="game-info"><span class="name">Sandboxels</span></div></a>
+					<a class="game-row" href="player.html?sandtrix" data-clean="sandtrix"><div class="game-info"><span class="name">Sandtrix</span></div></a>
+					<a class="game-row" href="player.html?santyishome" data-clean="santyishome"><div class="game-info"><span class="name">Santy is Home</span></div></a>
+					<a class="game-row" href="player.html?schafkopf" data-clean="schafkopf"><div class="game-info"><span class="name">Schafkopf</span></div></a>
+					<a class="game-row" href="player.html?schwimmen" data-clean="schwimmen"><div class="game-info"><span class="name">Schwimmen</span></div></a>
+					<a class="game-row" href="player.html?scrapmetal3" data-clean="scrapmetal3"><div class="game-info"><span class="name">Scrap Metal 3</span></div></a>
+					<a class="game-row" href="player.html?seega" data-clean="seega"><div class="game-info"><span class="name">Seega</span></div></a>
+					<a class="game-row" href="player.html?senet" data-clean="senet"><div class="game-info"><span class="name">Senet</span></div></a>
+					<a class="game-row" href="player.html?shadowclient" data-clean="shadowclient"><div class="game-info"><span class="name">Shadow Client</span></div></a>
+					<a class="game-row" href="player.html?shadowmatch" data-clean="shadowmatch"><div class="game-info"><span class="name">Shadow Match</span></div></a>
+					<a class="game-row" href="player.html?shapesort" data-clean="shapesort"><div class="game-info"><span class="name">Shape Sort</span></div></a>
+					<a class="game-row" href="player.html?shellshockers" data-clean="shellshockers"><div class="game-info"><span class="name">Shell Shockers</span></div></a>
+					<a class="game-row" href="player.html?shogi" data-clean="shogi"><div class="game-info"><span class="name">Shogi</span></div></a>
+					<a class="game-row" href="player.html?shuttledeck" data-clean="shuttledeck"><div class="game-info"><span class="name">SHUTTLEDECK</span></div></a>
+					<a class="game-row" href="player.html?skat" data-clean="skat"><div class="game-info"><span class="name">Skat</span></div></a>
+					<a class="game-row" href="player.html?skibidi1v100" data-clean="skibidi1v100"><div class="game-info"><span class="name">Skibidi 1 v 100</span></div></a>
+					<a class="game-row" href="player.html?skibidistrike" data-clean="skibidistrike"><div class="game-info"><span class="name">Skibidi Strike</span></div></a>
+					<a class="game-row" href="player.html?skibiditoiletattack" data-clean="skibiditoiletattack"><div class="game-info"><span class="name">Skibidi Toilet Attack</span></div></a>
+					<a class="game-row" href="player.html?skribblio" data-clean="skribblio"><div class="game-info"><span class="name">Skribbl.io</span></div></a>
+					<a class="game-row" href="player.html?skycarstunt" data-clean="skycarstunt"><div class="game-info"><span class="name">Sky Car Stunt</span></div></a>
+					<a class="game-row" href="player.html?skyscrapers" data-clean="skyscrapers"><div class="game-info"><span class="name">Skyscrapers</span></div></a>
+					<a class="game-row" href="player.html?sleepingbeauty" data-clean="sleepingbeauty"><div class="game-info"><span class="name">Sleeping Beauty</span></div></a>
+					<a class="game-row" href="player.html?slender" data-clean="slender"><div class="game-info"><span class="name">Slender</span></div></a>
+					<a class="game-row" href="player.html?slidepuzzle" data-clean="slidepuzzle"><div class="game-info"><span class="name">Slide Puzzle</span></div></a>
+					<a class="game-row" href="player.html?slimerancher" data-clean="slimerancher"><div class="game-info"><span class="name">Slime Rancher</span></div></a>
+					<a class="game-row" href="player.html?slimerushtd" data-clean="slimerushtd"><div class="game-info"><span class="name">Slime Rush TD</span></div></a>
+					<a class="game-row" href="player.html?slitherlink" data-clean="slitherlink"><div class="game-info"><span class="name">Slitherlink</span></div></a>
+					<a class="game-row" href="player.html?slope" data-clean="slope"><div class="game-info"><span class="name">Slope</span></div></a>
+					<a class="game-row" href="player.html?slope2" data-clean="slope2"><div class="game-info"><span class="name">Slope 2</span></div></a>
+					<a class="game-row" href="player.html?slope2" data-clean="slope2"><div class="game-info"><span class="name">Slope 2</span></div></a>
+					<a class="game-row" href="player.html?slope3" data-clean="slope3"><div class="game-info"><span class="name">Slope 3</span></div></a>
+					<a class="game-row" href="player.html?slopeball" data-clean="slopeball"><div class="game-info"><span class="name">Slope Ball</span></div></a>
+					<a class="game-row" href="player.html?smashcarts" data-clean="smashcarts"><div class="game-info"><span class="name">Smash Carts</span></div></a>
+					<a class="game-row" href="flash.html?smokingbarrels" data-clean="smokingbarrels"><div class="game-info"><span class="name">Smoking Barrels</span></div></a>
+					<a class="game-row" href="player.html?snake" data-clean="snake"><div class="game-info"><span class="name">Snake</span></div></a>
+					<a class="game-row" href="player.html?snake" data-clean="snake"><div class="game-info"><span class="name">Snake</span></div></a>
+					<a class="game-row" href="player.html?snowrider3d" data-clean="snowrider3d"><div class="game-info"><span class="name">Snow Rider 3D</span></div></a>
+					<a class="game-row" href="player.html?snowrider3d" data-clean="snowrider3d"><div class="game-info"><span class="name">Snow Rider 3D</span></div></a>
+					<a class="game-row" href="player.html?snowballfighter" data-clean="snowballfighter"><div class="game-info"><span class="name">Snowball Fighter</span></div></a>
+					<a class="game-row" href="player.html?snowbattle" data-clean="snowbattle"><div class="game-info"><span class="name">Snowbattle</span></div></a>
+					<a class="game-row" href="player.html?soccerrandom" data-clean="soccerrandom"><div class="game-info"><span class="name">Soccer Random</span></div></a>
+					<a class="game-row" href="player.html?soccerrandom" data-clean="soccerrandom"><div class="game-info"><span class="name">Soccer Random</span></div></a>
+					<a class="game-row" href="player.html?soccerskills" data-clean="soccerskills"><div class="game-info"><span class="name">Soccer Skills</span></div></a>
+					<a class="game-row" href="player.html?soccerskillseurocup" data-clean="soccerskillseurocup"><div class="game-info"><span class="name">Soccer Skills Euro Cup</span></div></a>
+					<a class="game-row" href="player.html?soldierlegend" data-clean="soldierlegend"><div class="game-info"><span class="name">Soldier Legend</span></div></a>
+					<a class="game-row" href="flash.html?solitaire" data-clean="solitaire"><div class="game-info"><span class="name">Solitaire</span></div></a>
+					<a class="game-row" href="player.html?solitaire" data-clean="solitaire"><div class="game-info"><span class="name">Solitaire</span></div></a>
+					<a class="game-row" href="flash.html?sonicflash" data-clean="sonicflash"><div class="game-info"><span class="name">Sonic: Flash</span></div></a>
+					<a class="game-row" href="player.html?sortthecourt" data-clean="sortthecourt"><div class="game-info"><span class="name">Sort The Court</span></div></a>
+					<a class="game-row" href="player.html?soundboard" data-clean="soundboard"><div class="game-info"><span class="name">Soundboard</span></div></a>
+					<a class="game-row" href="player.html?spacecompany" data-clean="spacecompany"><div class="game-info"><span class="name">Space Company</span></div></a>
+					<a class="game-row" href="player.html?spacegarden" data-clean="spacegarden"><div class="game-info"><span class="name">Space Garden</span></div></a>
+					<a class="game-row" href="player.html?spacebarclicker" data-clean="spacebarclicker"><div class="game-info"><span class="name">Spacebar Clicker</span></div></a>
+					<a class="game-row" href="player.html?spankthemonkey" data-clean="spankthemonkey"><div class="game-info"><span class="name">Spank the Monkey</span></div></a>
+					<a class="game-row" href="player.html?sprinter" data-clean="sprinter"><div class="game-info"><span class="name">Sprinter</span></div></a>
+					<a class="game-row" href="player.html?stack" data-clean="stack"><div class="game-info"><span class="name">Stack</span></div></a>
+					<a class="game-row" href="player.html?stackbump3d" data-clean="stackbump3d"><div class="game-info"><span class="name">Stack Bump 3D</span></div></a>
+					<a class="game-row" href="player.html?station141" data-clean="station141"><div class="game-info"><span class="name">Station 141</span></div></a>
+					<a class="game-row" href="flash.html?stealingthediamond" data-clean="stealingthediamond"><div class="game-info"><span class="name">Stealing the Diamond</span></div></a>
+					<a class="game-row" href="player.html?sternhalma" data-clean="sternhalma"><div class="game-info"><span class="name">Sternhalma</span></div></a>
+					<a class="game-row" href="player.html?sternjagd" data-clean="sternjagd"><div class="game-info"><span class="name">Sternjagd</span></div></a>
+					<a class="game-row" href="player.html?stickarchers" data-clean="stickarchers"><div class="game-info"><span class="name">Stick Archers</span></div></a>
+					<a class="game-row" href="player.html?stickduelbattle" data-clean="stickduelbattle"><div class="game-info"><span class="name">Stick Duel Battle</span></div></a>
+					<a class="game-row" href="player.html?stickmerge" data-clean="stickmerge"><div class="game-info"><span class="name">Stick Merge</span></div></a>
+					<a class="game-row" href="player.html?stickmanboost" data-clean="stickmanboost"><div class="game-info"><span class="name">Stickman Boost</span></div></a>
+					<a class="game-row" href="player.html?stickmanboost" data-clean="stickmanboost"><div class="game-info"><span class="name">Stickman Boost</span></div></a>
+					<a class="game-row" href="player.html?stickmanclimb" data-clean="stickmanclimb"><div class="game-info"><span class="name">Stickman Climb</span></div></a>
+					<a class="game-row" href="player.html?stickmangolf" data-clean="stickmangolf"><div class="game-info"><span class="name">Stickman Golf</span></div></a>
+					<a class="game-row" href="player.html?stickmangolf" data-clean="stickmangolf"><div class="game-info"><span class="name">Stickman Golf</span></div></a>
+					<a class="game-row" href="player.html?stickmanhook" data-clean="stickmanhook"><div class="game-info"><span class="name">Stickman Hook</span></div></a>
+					<a class="game-row" href="player.html?stickmanwar" data-clean="stickmanwar"><div class="game-info"><span class="name">Stickman War</span></div></a>
+					<a class="game-row" href="flash.html?stormthehouse2" data-clean="stormthehouse2"><div class="game-info"><span class="name">Storm the House 2</span></div></a>
+					<a class="game-row" href="player.html?subwaysurfers" data-clean="subwaysurfers"><div class="game-info"><span class="name">Subway Surfers</span></div></a>
+					<a class="game-row" href="player.html?subwaysurfersnewyork" data-clean="subwaysurfersnewyork"><div class="game-info"><span class="name">Subway Surfers New York</span></div></a>
+					<a class="game-row" href="player.html?subwaysurferssanfrancisco" data-clean="subwaysurferssanfrancisco"><div class="game-info"><span class="name">Subway Surfers: San Francisco</span></div></a>
+					<a class="game-row" href="player.html?subwaysurferszurich" data-clean="subwaysurferszurich"><div class="game-info"><span class="name">Subway Surfers: Zurich</span></div></a>
+					<a class="game-row" href="player.html?suchbild" data-clean="suchbild"><div class="game-info"><span class="name">Suchbild</span></div></a>
+					<a class="game-row" href="player.html?sudoku" data-clean="sudoku"><div class="game-info"><span class="name">Sudoku</span></div></a>
+					<a class="game-row" href="player.html?supermario64" data-clean="supermario64"><div class="game-info"><span class="name">Super Mario 64</span></div></a>
+					<a class="game-row" href="player.html?supermario64" data-clean="supermario64"><div class="game-info"><span class="name">Super Mario 64</span></div></a>
+					<a class="game-row" href="player.html?supermarioconstruct" data-clean="supermarioconstruct"><div class="game-info"><span class="name">Super Mario Construct</span></div></a>
+					<a class="game-row" href="player.html?supermeatboy" data-clean="supermeatboy"><div class="game-info"><span class="name">Super Meat Boy</span></div></a>
+					<a class="game-row" href="player.html?superscribblenauts" data-clean="superscribblenauts"><div class="game-info"><span class="name">Super Scribblenauts</span></div></a>
+					<a class="game-row" href="player.html?supersmashbros" data-clean="supersmashbros"><div class="game-info"><span class="name">Super Smash Bros</span></div></a>
+					<a class="game-row" href="flash.html?supersmashflash" data-clean="supersmashflash"><div class="game-info"><span class="name">Super Smash Flash</span></div></a>
+					<a class="game-row" href="player.html?supersmashflash" data-clean="supersmashflash"><div class="game-info"><span class="name">Super Smash Flash</span></div></a>
+					<a class="game-row" href="player.html?superhot" data-clean="superhot"><div class="game-info"><span class="name">Superhot</span></div></a>
+					<a class="game-row" href="player.html?surakarta" data-clean="surakarta"><div class="game-info"><span class="name">Surakarta</span></div></a>
+					<a class="game-row" href="player.html?swerve" data-clean="swerve"><div class="game-info"><span class="name">Swerve</span></div></a>
+					<a class="game-row" href="player.html?synesthesia" data-clean="synesthesia"><div class="game-info"><span class="name">Synesthesia</span></div></a>
+					<a class="game-row" href="player.html?tablut" data-clean="tablut"><div class="game-info"><span class="name">Tablut</span></div></a>
+					<a class="game-row" href="flash.html?tacticalassassin2" data-clean="tacticalassassin2"><div class="game-info"><span class="name">Tactical Assassin 2</span></div></a>
+					<a class="game-row" href="player.html?tacticalweaponpack2" data-clean="tacticalweaponpack2"><div class="game-info"><span class="name">Tactical Weapon Pack 2</span></div></a>
+					<a class="game-row" href="player.html?tag" data-clean="tag"><div class="game-info"><span class="name">Tag</span></div></a>
+					<a class="game-row" href="player.html?tangram" data-clean="tangram"><div class="game-info"><span class="name">Tangram</span></div></a>
+					<a class="game-row" href="player.html?tanktrouble2" data-clean="tanktrouble2"><div class="game-info"><span class="name">Tank Trouble 2</span></div></a>
+					<a class="game-row" href="player.html?tanukisunset" data-clean="tanukisunset"><div class="game-info"><span class="name">Tanuki Sunset</span></div></a>
+					<a class="game-row" href="player.html?templerun2" data-clean="templerun2"><div class="game-info"><span class="name">Temple Run 2</span></div></a>
+					<a class="game-row" href="player.html?templerun2" data-clean="templerun2"><div class="game-info"><span class="name">Temple Run 2</span></div></a>
+					<a class="game-row" href="player.html?terraira" data-clean="terraira"><div class="game-info"><span class="name">Terraira</span></div></a>
+					<a class="game-row" href="player.html?territorial" data-clean="territorial"><div class="game-info"><span class="name">Territorial</span></div></a>
+					<a class="game-row" href="player.html?territorialio" data-clean="territorialio"><div class="game-info"><span class="name">Territorial.io</span></div></a>
+					<a class="game-row" href="flash.html?tetris" data-clean="tetris"><div class="game-info"><span class="name">Tetris</span></div></a>
+					<a class="game-row" href="player.html?tetris" data-clean="tetris"><div class="game-info"><span class="name">Tetris</span></div></a>
+					<a class="game-row" href="flash.html?thebattle" data-clean="thebattle"><div class="game-info"><span class="name">The Battle</span></div></a>
+					<a class="game-row" href="flash.html?thebindingofisaac" data-clean="thebindingofisaac"><div class="game-info"><span class="name">The Binding of Isaac</span></div></a>
+					<a class="game-row" href="player.html?thefinalearth" data-clean="thefinalearth"><div class="game-info"><span class="name">The Final Earth</span></div></a>
+					<a class="game-row" href="player.html?thefinalearth2" data-clean="thefinalearth2"><div class="game-info"><span class="name">The Final Earth 2</span></div></a>
+					<a class="game-row" href="player.html?theheist" data-clean="theheist"><div class="game-info"><span class="name">The Heist</span></div></a>
+					<a class="game-row" href="player.html?thehotel" data-clean="thehotel"><div class="game-info"><span class="name">The Hotel</span></div></a>
+					<a class="game-row" href="player.html?theimpossiblegame" data-clean="theimpossiblegame"><div class="game-info"><span class="name">The Impossible Game</span></div></a>
+					<a class="game-row" href="flash.html?theimpossiblequiz" data-clean="theimpossiblequiz"><div class="game-info"><span class="name">The Impossible Quiz</span></div></a>
+					<a class="game-row" href="player.html?theimpossiblequiz" data-clean="theimpossiblequiz"><div class="game-info"><span class="name">The Impossible Quiz</span></div></a>
+					<a class="game-row" href="player.html?thereisnogame" data-clean="thereisnogame"><div class="game-info"><span class="name">There Is No Game</span></div></a>
+					<a class="game-row" href="player.html?thereisnogame" data-clean="thereisnogame"><div class="game-info"><span class="name">There Is No Game</span></div></a>
+					<a class="game-row" href="player.html?thirtydollarwebsite" data-clean="thirtydollarwebsite"><div class="game-info"><span class="name">Thirty Dollar Website</span></div></a>
+					<a class="game-row" href="player.html?thisistheonlylevel" data-clean="thisistheonlylevel"><div class="game-info"><span class="name">This Is The Only Level</span></div></a>
+					<a class="game-row" href="player.html?thisistheonlylevel2" data-clean="thisistheonlylevel2"><div class="game-info"><span class="name">This Is The Only Level 2</span></div></a>
+					<a class="game-row" href="player.html?tictactoe" data-clean="tictactoe"><div class="game-info"><span class="name">Tic Tac Toe</span></div></a>
+					<a class="game-row" href="player.html?timeshooter" data-clean="timeshooter"><div class="game-info"><span class="name">Time Shooter</span></div></a>
+					<a class="game-row" href="player.html?timeshooter2" data-clean="timeshooter2"><div class="game-info"><span class="name">Time Shooter 2</span></div></a>
+					<a class="game-row" href="player.html?timeshooter3" data-clean="timeshooter3"><div class="game-info"><span class="name">Time Shooter 3</span></div></a>
+					<a class="game-row" href="player.html?tinyfishing" data-clean="tinyfishing"><div class="game-info"><span class="name">Tiny Fishing</span></div></a>
+					<a class="game-row" href="player.html?tinyfishing" data-clean="tinyfishing"><div class="game-info"><span class="name">Tiny Fishing</span></div></a>
+					<a class="game-row" href="player.html?tinyislands" data-clean="tinyislands"><div class="game-info"><span class="name">Tiny Islands</span></div></a>
+					<a class="game-row" href="player.html?tomodachicollection" data-clean="tomodachicollection"><div class="game-info"><span class="name">Tomodachi Collection</span></div></a>
+					<a class="game-row" href="flash.html?tosstheturtle" data-clean="tosstheturtle"><div class="game-info"><span class="name">Toss the Turtle</span></div></a>
+					<a class="game-row" href="player.html?totallyaccuratebattlesimulator" data-clean="totallyaccuratebattlesimulator"><div class="game-info"><span class="name">Totally Accurate Battle Simulator</span></div></a>
+					<a class="game-row" href="player.html?touchingdigits" data-clean="touchingdigits"><div class="game-info"><span class="name">Touching Digits</span></div></a>
+					<a class="game-row" href="player.html?towersofhanoi" data-clean="towersofhanoi"><div class="game-info"><span class="name">Towers of Hanoi</span></div></a>
+					<a class="game-row" href="player.html?townscaper" data-clean="townscaper"><div class="game-info"><span class="name">Townscaper</span></div></a>
+					<a class="game-row" href="player.html?transcube" data-clean="transcube"><div class="game-info"><span class="name">Transcube</span></div></a>
+					<a class="game-row" href="player.html?trimps" data-clean="trimps"><div class="game-info"><span class="name">Trimps</span></div></a>
+					<a class="game-row" href="player.html?trix" data-clean="trix"><div class="game-info"><span class="name">Trix</span></div></a>
+					<a class="game-row" href="player.html?tron" data-clean="tron"><div class="game-info"><span class="name">Tron</span></div></a>
+					<a class="game-row" href="player.html?tu46" data-clean="tu46"><div class="game-info"><span class="name">TU-46</span></div></a>
+					<a class="game-row" href="player.html?tu95" data-clean="tu95"><div class="game-info"><span class="name">TU-95</span></div></a>
+					<a class="game-row" href="player.html?tubejumpers" data-clean="tubejumpers"><div class="game-info"><span class="name">Tube Jumpers</span></div></a>
+					<a class="game-row" href="player.html?tunnelrush" data-clean="tunnelrush"><div class="game-info"><span class="name">Tunnel Rush</span></div></a>
+					<a class="game-row" href="player.html?tunnelrush" data-clean="tunnelrush"><div class="game-info"><span class="name">Tunnel Rush</span></div></a>
+					<a class="game-row" href="player.html?turbowarp" data-clean="turbowarp"><div class="game-info"><span class="name">Turbowarp</span></div></a>
+					<a class="game-row" href="player.html?twitchtetris" data-clean="twitchtetris"><div class="game-info"><span class="name">Twitch Tetris</span></div></a>
+					<a class="game-row" href="player.html?undertale" data-clean="undertale"><div class="game-info"><span class="name">UNDERTALE</span></div></a>
+					<a class="game-row" href="player.html?undertaleyellow" data-clean="undertaleyellow"><div class="game-info"><span class="name">UNDERTALE: Yellow</span></div></a>
+					<a class="game-row" href="player.html?universalpaperclips" data-clean="universalpaperclips"><div class="game-info"><span class="name">Universal Paperclips</span></div></a>
+					<a class="game-row" href="player.html?ur" data-clean="ur"><div class="game-info"><span class="name">Ur</span></div></a>
+					<a class="game-row" href="player.html?veloce" data-clean="veloce"><div class="game-info"><span class="name">VELOCE</span></div></a>
+					<a class="game-row" href="player.html?vex" data-clean="vex"><div class="game-info"><span class="name">Vex</span></div></a>
+					<a class="game-row" href="player.html?vex2" data-clean="vex2"><div class="game-info"><span class="name">Vex 2</span></div></a>
+					<a class="game-row" href="player.html?vex3" data-clean="vex3"><div class="game-info"><span class="name">Vex 3</span></div></a>
+					<a class="game-row" href="player.html?vex4" data-clean="vex4"><div class="game-info"><span class="name">Vex 4</span></div></a>
+					<a class="game-row" href="player.html?vex5" data-clean="vex5"><div class="game-info"><span class="name">Vex 5</span></div></a>
+					<a class="game-row" href="player.html?vex6" data-clean="vex6"><div class="game-info"><span class="name">Vex 6</span></div></a>
+					<a class="game-row" href="player.html?vex7" data-clean="vex7"><div class="game-info"><span class="name">Vex 7</span></div></a>
+					<a class="game-row" href="player.html?vex8" data-clean="vex8"><div class="game-info"><span class="name">Vex 8</span></div></a>
+					<a class="game-row" href="player.html?viererzug" data-clean="viererzug"><div class="game-info"><span class="name">Viererzug</span></div></a>
+					<a class="game-row" href="player.html?volleyrandom" data-clean="volleyrandom"><div class="game-info"><span class="name">Volley Random</span></div></a>
+					<a class="game-row" href="player.html?wallsmash" data-clean="wallsmash"><div class="game-info"><span class="name">Wall Smash</span></div></a>
+					<a class="game-row" href="player.html?wallmaze" data-clean="wallmaze"><div class="game-info"><span class="name">Wallmaze</span></div></a>
+					<a class="game-row" href="player.html?war" data-clean="war"><div class="game-info"><span class="name">War</span></div></a>
+					<a class="game-row" href="player.html?watermelongame" data-clean="watermelongame"><div class="game-info"><span class="name">Watermelon Game</span></div></a>
+					<a class="game-row" href="player.html?waterworks" data-clean="waterworks"><div class="game-info"><span class="name">Waterworks!</span></div></a>
+					<a class="game-row" href="player.html?webecomewhatwebehold" data-clean="webecomewhatwebehold"><div class="game-info"><span class="name">We Become What We Behold</span></div></a>
+					<a class="game-row" href="player.html?weavesilk" data-clean="weavesilk"><div class="game-info"><span class="name">Weave Silk</span></div></a>
+					<a class="game-row" href="player.html?webglfluidsim" data-clean="webglfluidsim"><div class="game-info"><span class="name">WebGL Fluid Sim</span></div></a>
+					<a class="game-row" href="player.html?webglfluidsim" data-clean="webglfluidsim"><div class="game-info"><span class="name">WebGL Fluid Sim</span></div></a>
+					<a class="game-row" href="player.html?webretro" data-clean="webretro"><div class="game-info"><span class="name">webretro</span></div></a>
+					<a class="game-row" href="player.html?windows11" data-clean="windows11"><div class="game-info"><span class="name">Windows 11</span></div></a>
+					<a class="game-row" href="player.html?windowsxp" data-clean="windowsxp"><div class="game-info"><span class="name">Windows XP</span></div></a>
+					<a class="game-row" href="player.html?wolfenstein3d" data-clean="wolfenstein3d"><div class="game-info"><span class="name">Wolfenstein 3D</span></div></a>
+					<a class="game-row" href="player.html?wordle" data-clean="wordle"><div class="game-info"><span class="name">Wordle</span></div></a>
+					<a class="game-row" href="player.html?wordlebot" data-clean="wordlebot"><div class="game-info"><span class="name">Wordle Bot</span></div></a>
+					<a class="game-row" href="flash.html?worldshardestgame" data-clean="worldshardestgame"><div class="game-info"><span class="name">World&#x27;s Hardest Game</span></div></a>
+					<a class="game-row" href="player.html?worldshardestgame2" data-clean="worldshardestgame2"><div class="game-info"><span class="name">World&#x27;s Hardest Game 2</span></div></a>
+					<a class="game-row" href="player.html?worldshardestgame" data-clean="worldshardestgame"><div class="game-info"><span class="name">Worlds Hardest Game</span></div></a>
+					<a class="game-row" href="player.html?worldshardestgame2" data-clean="worldshardestgame2"><div class="game-info"><span class="name">Worlds Hardest Game 2</span></div></a>
+					<a class="game-row" href="player.html?xtrialracing" data-clean="xtrialracing"><div class="game-info"><span class="name">X Trial Racing</span></div></a>
+					<a class="game-row" href="player.html?xiangqi" data-clean="xiangqi"><div class="game-info"><span class="name">Xiangqi</span></div></a>
+					<a class="game-row" href="player.html?xx142b2exe" data-clean="xx142b2exe"><div class="game-info"><span class="name">xx142-b2.exe</span></div></a>
+					<a class="game-row" href="player.html?xx142b2exe" data-clean="xx142b2exe"><div class="game-info"><span class="name">xx142-b2exe</span></div></a>
+					<a class="game-row" href="player.html?yatzy" data-clean="yatzy"><div class="game-info"><span class="name">Yatzy</span></div></a>
+					<a class="game-row" href="player.html?yohohoio" data-clean="yohohoio"><div class="game-info"><span class="name">Yohoho.io</span></div></a>
+					<a class="game-row" href="player.html?yoshisfabricationlab" data-clean="yoshisfabricationlab"><div class="game-info"><span class="name">Yoshi&#x27;s Fabrication Lab</span></div></a>
+					<a class="game-row" href="player.html?youarejeffbezos" data-clean="youarejeffbezos"><div class="game-info"><span class="name">You Are Jeff Bezos</span></div></a>
+					<a class="game-row" href="player.html?yut" data-clean="yut"><div class="game-info"><span class="name">Yut</span></div></a>
+					<a class="game-row" href="player.html?zahlenbild" data-clean="zahlenbild"><div class="game-info"><span class="name">Zahlenbild</span></div></a>
+					<a class="game-row" href="player.html?zahlenschritt" data-clean="zahlenschritt"><div class="game-info"><span class="name">Zahlenschritt</span></div></a>
+					<a class="game-row" href="player.html?zombocalypse" data-clean="zombocalypse"><div class="game-info"><span class="name">Zombocalypse</span></div></a>
+					<a class="game-row" href="player.html?zombsroyale" data-clean="zombsroyale"><div class="game-info"><span class="name">Zombs Royale</span></div></a>
+					<a class="game-row" href="player.html?client" data-clean="client"><div class="game-info"><span class="name">π Client</span></div></a>
+				</div>
 			</section>
 
 			<section id="bookmarks-view" class="view">
@@ -892,126 +1474,6 @@
 				<div class="lb-list sites-list" id="sites-list"></div>
 			</section>
 
-					<section id="browser-view" class="view">
-				<div class="mode-page-head"><h2>Browser</h2></div>
-				<div class="brw-grid" id="brw-grid">
-					<a class="brw-card brw-card-tiktok" href="siteloader.html?s=tiktok">
-						<span class="brw-logo"><img src="tiktok.webp" alt="" /></span>
-						<span class="brw-name brw-name-tiktok">TikTok</span>
-					</a>
-					<a class="brw-card brw-card-instagram" href="siteloader.html?s=instagram">
-						<span class="brw-logo">
-							<span class="brw-mark" aria-hidden="true">
-								<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Instagram">
-									<defs>
-										<linearGradient id="ig-grad" x1="2" y1="30" x2="30" y2="2" gradientUnits="userSpaceOnUse">
-											<stop offset="0" stop-color="#feda75"></stop>
-											<stop offset=".26" stop-color="#fa7e1e"></stop>
-											<stop offset=".52" stop-color="#d62976"></stop>
-											<stop offset=".76" stop-color="#962fbf"></stop>
-											<stop offset="1" stop-color="#4f5bd5"></stop>
-										</linearGradient>
-									</defs>
-									<rect x="2.3" y="2.3" width="27.4" height="27.4" rx="8" fill="none" stroke="url(#ig-grad)" stroke-width="2.6"></rect>
-									<circle cx="16" cy="16" r="6.6" fill="none" stroke="url(#ig-grad)" stroke-width="2.6"></circle>
-									<circle cx="23.7" cy="8.3" r="1.9" fill="url(#ig-grad)"></circle>
-								</svg>
-							</span>
-						</span>
-						<span class="brw-name brw-name-instagram">Instagram</span>
-					</a>
-					<a class="brw-card brw-card-youtube" href="siteloader.html?s=youtube">
-						<span class="brw-logo">
-							<span class="brw-mark" aria-hidden="true">
-								<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="YouTube">
-									<rect x="1" y="6.6" width="30" height="18.8" rx="5.4" fill="#ff0000"></rect>
-									<path d="M13.2 11.7 21.9 16l-8.7 4.3z" fill="#fff"></path>
-								</svg>
-							</span>
-						</span>
-						<span class="brw-name brw-name-youtube">YouTube</span>
-					</a>
-					<a class="brw-card" href="siteloader.html?s=krillion">
-						<span class="brw-logo"><img src="krillion.webp" alt="" /></span>
-						<span class="brw-name">Krillion</span>
-					</a>
-					<a class="brw-card brw-card-noillirk" href="siteloader.html?s=noillirk">
-						<span class="brw-logo">
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Noillirk">
-								<rect x="11" y="10" width="10" height="19" rx="1.5" fill="var(--tomato)"></rect>
-								<rect x="1.5" y="17" width="9" height="12" rx="1.5" fill="var(--cobalt)"></rect>
-								<rect x="21.5" y="21" width="9" height="8" rx="1.5" fill="var(--marigold)"></rect>
-								<circle cx="16" cy="5.5" r="3.2" fill="var(--ink)"></circle>
-							</svg>
-						</span>
-						<span class="brw-name brw-name-ui">Noillirk</span>
-					</a>
-					<a class="brw-card brw-card-chatgpt" href="siteloader.html?s=chatgpt">
-						<span class="brw-logo">
-							<span class="brw-mark" aria-hidden="true">
-								<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="ChatGPT">
-									<path fill="currentColor" d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"></path>
-								</svg>
-							</span>
-						</span>
-						<span class="brw-name brw-name-ui">ChatGPT</span>
-					</a>
-					<a class="brw-card brw-card-espn" href="siteloader.html?s=espn">
-						<span class="brw-logo"><img src="espn.webp" alt="" /></span>
-						<span class="brw-name brw-name-espn">ESPN</span>
-					</a>
-					<a class="brw-card brw-card-codzombies" href="siteloader.html?s=codzombies">
-						<span class="brw-logo"><img src="codzombies.webp" alt="" /></span>
-						<span class="brw-name brw-name-hitmarker">COD Zombies</span>
-					</a>
-					<a class="brw-card brw-card-skate" href="siteloader.html?s=skate">
-						<span class="brw-logo"><img src="skate.webp" alt="" /></span>
-						<span class="brw-name brw-name-skate">Skate</span>
-					</a>
-					<a class="brw-card brw-card-geforce-now" href="siteloader.html?s=geforcenow">
-						<span class="brw-logo"><img src="geforce-now.webp" alt="" /></span>
-						<span class="brw-name brw-name-geforce-now"><span>GeForce</span><span class="brw-name-now">NOW</span></span>
-					</a>
-					<a class="brw-card brw-card-yahoo" href="siteloader.html?s=yahoo">
-						<span class="brw-logo"><span class="brw-mark brw-mark-yahoo" aria-hidden="true">y!</span></span>
-						<span class="brw-name brw-name-ui">Yahoo</span>
-					</a>
-					<a class="brw-card brw-card-brave" href="siteloader.html?s=brave">
-						<span class="brw-logo">
-							<span class="brw-mark" aria-hidden="true">
-								<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-									<path d="M16 2.6 26.4 6.2l-1.5 13c-.4 3.6-2.4 6.8-5.4 8.8L16 30.2l-3.5-2.2c-3-2-5-5.2-5.4-8.8l-1.5-13L16 2.6Z" fill="#fb542b"></path>
-									<path d="M16 8.2 21 9.9l-.7 6.4c-.2 1.8-1.2 3.4-2.7 4.4L16 21.7l-1.6-1c-1.5-1-2.5-2.6-2.7-4.4l-.7-6.4L16 8.2Z" fill="#fff"></path>
-								</svg>
-							</span>
-						</span>
-						<span class="brw-name brw-name-ui">Brave</span>
-					</a>
-					<a class="brw-card brw-card-skribbl" href="siteloader.html?s=skribbl">
-						<span class="brw-logo"><img src="skribbl.webp" alt="" /></span>
-						<span class="brw-name brw-name-skribbl">skribbl.io</span>
-					</a>
-					<a class="brw-card brw-card-slowroads" href="siteloader.html?s=slowroads">
-						<span class="brw-logo">
-							<span class="brw-mark" aria-hidden="true">
-								<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Slow Roads">
-									<rect width="32" height="32" rx="8" fill="#0f172a"></rect>
-									<circle cx="24" cy="7.5" r="2.6" fill="#fbbf24"></circle>
-									<path d="M2.5 32 12.5 12h7L29.5 32z" fill="#334155"></path>
-									<path d="M16 13v4M16 21v6" stroke="#fbbf24" stroke-width="2.4" stroke-linecap="round"></path>
-								</svg>
-							</span>
-						</span>
-						<span class="brw-name brw-name-slowroads">Slow Roads</span>
-					</a>
-				</div>
-			</section>
-
-			<section id="genres-view" class="view">
-				<div class="mode-page-head"><h2>Genres</h2></div>
-				<div class="cat-grid" id="genres-grid"></div>
-			</section>
-
 						<section id="calls-view" class="view">
 				<div class="calls-hub" id="calls-hub">
 					<div class="calls-wrap calls-idle-wrap">
@@ -1173,7 +1635,7 @@
 							</div>
 						</div>
 						<div class="explore-search-wrap">
-							<input type="text" id="explore-search" placeholder="Search games & movies..." autocomplete="off" />
+							<input type="text" id="explore-search" placeholder="Search games..." autocomplete="off" />
 							<button class="explore-clear" id="explore-clear">&#10005;</button>
 						</div>
 					</div>
@@ -1329,28 +1791,16 @@
 						<p class="settings-desc">Choose where the exit button takes you when you leave a game.</p>
 						<div class="exit-options" id="exit-pills"></div>
 					</section>
-					<section class="settings-section">
-						<h2 class="settings-title">Incognito</h2>
-						<p class="settings-desc">Disguise this tab as Gmail, Drive or Canvas. The favicon and title change; the page behind it stays Phantom.</p>
-						<div class="incognito-head">
-							<span class="incognito-label" id="incognito-label">Incognito mode</span>
-							<button class="incognito-switch" id="incognito-switch" type="button" role="switch" aria-checked="false" aria-labelledby="incognito-label">
-								<span class="incognito-knob"></span>
-							</button>
-						</div>
-						<div class="exit-options incognito-picks" id="incognito-picks" role="group" aria-label="Tab disguise">
-							<button class="exit-option incognito-option" data-disguise="gmail" type="button" aria-pressed="false">
-								<img class="incognito-logo" src="incognito/gmail.png" alt="" width="22" height="22" draggable="false" />
-								<span>Gmail</span>
-							</button>
-							<button class="exit-option incognito-option" data-disguise="drive" type="button" aria-pressed="false">
-								<img class="incognito-logo" src="incognito/drive.png" alt="" width="22" height="22" draggable="false" />
-								<span>Google Drive</span>
-							</button>
-							<button class="exit-option incognito-option" data-disguise="canvas" type="button" aria-pressed="false">
-								<img class="incognito-logo" src="incognito/canvas.png" alt="" width="22" height="22" draggable="false" />
-								<span>Canvas</span>
-							</button>
+					<section class="settings-section settings-help">
+						<h2 class="settings-title">About &amp; help</h2>
+						<p class="settings-desc">Learn about Phantom, read game guides, or check the site rules.</p>
+						<div class="settings-links">
+							<a href="about.html">About Phantom</a>
+							<a href="guides.html">Game Guides</a>
+							<a href="downloads.html">Downloads</a>
+							<a href="privacy.html">Privacy Policy</a>
+							<a href="terms.html">Terms of Use</a>
+							<a href="contact.html">Contact</a>
 						</div>
 					</section>
 
@@ -1413,38 +1863,28 @@
 				<video id="video-viewer-video" controls playsinline></video>
 			</div>
 			<div id="messenger-view" class="messenger" hidden></div>
-<div id="movies-view" class="movies-view" hidden>
-				<div class="movies-search">
-					<div class="explore-search-wrap">
-						<svg class="search-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" color="currentColor" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 17L21 21"></path><path d="M19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11C3 15.4183 6.58172 19 11 19C15.4183 19 19 15.4183 19 11Z"></path></svg>
-						<input type="text" id="movies-search" placeholder="Search movies..." autocomplete="off" aria-label="Search movies" />
-						<button class="explore-clear" id="movies-clear" aria-label="Clear search">&#10005;</button>
-					</div>
-				</div>
-				<div class="movies-grid" id="movies-grid"></div>
-				<div class="movie-player" id="movie-player" hidden>
-					<div class="movie-player-bar">
-						<button class="movie-back" id="movie-back" title="Back"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-						<span class="movie-title" id="movie-title"></span>
-						<a class="movie-open" id="movie-open" href="#" target="_blank" rel="noopener" hidden>Open in Drive ↗</a>
-					</div>
-<video id="movie-video" controls playsinline></video>
-					<iframe id="movie-frame" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen hidden></iframe>
-				</div>
-				<div class="folder-view" id="folder-view" hidden>
-					<div class="folder-view-bar">
-						<button class="movie-back" id="folder-up" title="Back"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg> Back</button>
-						<span class="folder-title" id="folder-title"></span>
-					</div>
-					<div class="movies-grid" id="folder-grid"></div>
-				</div>
-			</div>
 			<div id="toast" class="toast">Trash mode</div>
 		</main>
 
+		<footer class="site-footer">
+			<nav aria-label="Site links">
+				<a href="about.html">About</a>
+				<a href="downloads.html">Downloads</a>
+				<a href="privacy.html">Privacy Policy</a>
+				<a href="terms.html">Terms of Use</a>
+				<a href="contact.html">Contact</a>
+			</nav>
+			<p>Phantom is a free games site. Ads help pay for the domain and servers.</p>
+		</footer>
+
 		<script src="cdn.js?v=8"></script>
 		<script src="pixel-snow.js?v=1"></script>
-		<script src="movies-folders.js?v=1"></script>
+		<script src="pixel-petals.js?v=1"></script>
+		<script src="pixel-clouds.js?v=1"></script>
+		<script src="particles.js?v=1"></script>
+		<script src="silk.js?v=1"></script>
+		<script src="gradient-ascii.js?v=1"></script>
+		<script src="topo.js?v=1"></script>
 		<script src="https://unpkg.com/lucide@latest"></script>
 		<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 		<script src="supabase-config.js?v=3"></script>
@@ -1575,7 +2015,6 @@ window.escHtml = function escHtml(s) {
 				const dockBtns = [...document.querySelectorAll(".dock-btn")];
 				const dockIndicator = dock.querySelector(".dock-indicator");
 				const body = document.body;
-				const moviesViewEl = document.getElementById("movies-view");
 				const rootEl = document.getElementById("messenger-view");
 				const camViewEl = document.getElementById("camera-view");
 				const photosViewEl = document.getElementById("photos-view");
@@ -1678,13 +2117,13 @@ window.escHtml = function escHtml(s) {
 				}
 
 				/* Each dock button maps straight to one view — there is no
-				   games/movies mode switcher any more, so no COUNTERPART
+				   games mode switcher any more, so no COUNTERPART
 				   translation is needed. */
-				const DOCK_VIEWS = ["explore", "bookmarks", "messages", "calls", "browser", "movies", "leaderboard", "sites", "settings"];
+				const DOCK_VIEWS = ["explore", "bookmarks", "messages", "calls", "leaderboard", "sites", "settings"];
 				let activeView = "explore";
 
 				/* Every dock target is a plain <section class="view"> inside
-				   .main. Movies and camera are fixed overlays instead, so
+				   .main. Camera is a fixed overlay instead, so
 				   they're handled outside this map.
 				   The first tab is labelled Explore but shows the games
 				   list (#games-view), which is what the old games tab did.
@@ -1695,7 +2134,6 @@ window.escHtml = function escHtml(s) {
 					bookmarks: "bookmarks",
 					messages: "messages",
 					calls: "calls",
-					browser: "browser",
 					leaderboard: "leaderboard",
 					sites: "sites",
 					settings: "settings"
@@ -1703,22 +2141,13 @@ window.escHtml = function escHtml(s) {
 
 				function teardownViews() {
 					rootEl.hidden = true;
-					body.classList.remove("messenger-mode", "camera-mode", "movies-mode", "home-mode");
+					body.classList.remove("messenger-mode", "camera-mode", "home-mode");
 					if (window.stopCamera) window.stopCamera();
 					camViewEl.hidden = true;
 					photosViewEl.hidden = true;
 					videoViewerEl.hidden = true;
 					const vv = document.getElementById("video-viewer-video");
 					if (vv) { vv.pause(); vv.removeAttribute("src"); vv.load(); }
-					moviesViewEl.hidden = true;
-					const folderViewEl = document.getElementById("folder-view");
-					if (folderViewEl) folderViewEl.hidden = true;
-					const playerEl = document.getElementById("movie-player");
-					if (playerEl) playerEl.hidden = true;
-					const mv = document.getElementById("movie-video");
-					if (mv) { mv.pause(); mv.removeAttribute("src"); mv.load(); }
-					const fr = document.getElementById("movie-frame");
-					if (fr) fr.src = "about:blank";
 				}
 
 				function openDirectView(id) {
@@ -1733,17 +2162,9 @@ window.escHtml = function escHtml(s) {
 				}
 
 				function buildView(key) {
-					if (key === "movies") {
-						teardownViews();
-						document.querySelectorAll(".main .view").forEach(el => el.classList.remove("active"));
-						moviesViewEl.hidden = false;
-						body.classList.add("movies-mode");
-						if (window.openMovies) window.openMovies();
-						return;
-					}
 					openDirectView(key);
 					if (key === "explore" && window.refreshAllPlaytimes) window.refreshAllPlaytimes();
-					if (key === "explore" && window.mountHomeSnow) window.mountHomeSnow();
+					if (key === "explore" && window.mountHomeBackdrop) window.mountHomeBackdrop();
 					if (key === "bookmarks" && window.buildBookmarksView) window.buildBookmarksView();
 					if (key === "messages" && window.buildMessagesView) window.buildMessagesView();
 					if (key === "calls" && window.buildCallsView) window.buildCallsView();
@@ -1755,8 +2176,7 @@ window.escHtml = function escHtml(s) {
 
 				function goView(key) {
 					if (!DOCK_VIEWS.includes(key)) return;
-					/* A Demo Mode guest gets the catalogue, the browser and the
-					   leaderboard only. Messages, Calls and Settings need an
+					/* A Demo Mode guest gets the catalogue and the leaderboard only. Messages, Calls and Settings need an
 					   account, so the tab opens the sign-in card instead. */
 					if (window.__demoMode && (key === "messages" || key === "calls" || key === "settings")) {
 						const gate = document.getElementById("acct-popup");
@@ -1819,8 +2239,6 @@ window.escHtml = function escHtml(s) {
 					if (dockRect.width < 1 || dockRect.height < 1) return true;
 					const toolbox = document.getElementById("phantom-toolbox");
 					if (toolbox && toolbox.classList.contains("open")) return true;
-					const player = document.getElementById("movie-player");
-					if (player && !player.hidden) return true;
 					const viewer = document.getElementById("video-viewer");
 					if (viewer && !viewer.hidden) return true;
 					const overlays = document.querySelectorAll(".acct-pop-overlay, .msg-overlay");
@@ -2204,15 +2622,16 @@ window.escHtml = function escHtml(s) {
 					try { Promise.resolve(DB.updateProfile({ avatar: avatar })).catch(function () {}); } catch (e) {}
 				};
 
-				/* Signing in is required: the create-account popup is the only
-				   way forward until a profile exists. */
+				/* The sign-in card opens only when the visitor asks for it: the
+				   account card, or a tab that needs an account. It never opens
+				   on page load, so guests can browse the games straight away. */
 				(function gateAccountPopup() {
 					const popup = document.getElementById("acct-popup");
 					if (!popup) return;
-					function lock(on) {
-						popup.classList.toggle("acct-pop-locked", on);
-						document.body.classList.toggle("acct-lock", on);
-					}
+					window.openAccountPopup = function openAccountPopup() {
+						popup.hidden = false;
+						popup.classList.remove("acct-pop-locked", "acct-pop-denied");
+					};
 
 					/* Demo Mode: a guest pass for this visit only. The flag is a
 					   variable, never storage, so a reload or a later visit shows
@@ -2225,30 +2644,17 @@ window.escHtml = function escHtml(s) {
 						popup.classList.remove("acct-pop-locked", "acct-pop-denied");
 						document.body.classList.remove("acct-lock");
 					});
-					function localProfile() {
-						try { return (JSON.parse(localStorage.getItem("social.v1") || "null") || {}).profile || null; }
-						catch (e) { return null; }
+
+					/* Refresh the account card in the background. */
+					if (window.refreshAccountCard) {
+						Promise.resolve(window.refreshAccountCard()).then((p) => {
+							if (p && p.username && window.pushAccent) window.pushAccent();
+						}).catch(() => {});
 					}
-					const cached = localProfile();
-					if (!cached || !cached.username) { popup.hidden = false; lock(true); }
-					(async () => {
-						let p = null;
-						try { p = await window.refreshAccountCard(); } catch (e) {}
-						if (p && p.username) {
-							popup.hidden = true;
-							popup.classList.remove("acct-pop-denied");
-							lock(false);
-							if (window.pushAccent) window.pushAccent();
-						} else if (!window.__demoMode) {
-							/* A guest already chose Demo Mode, so leave the card shut. */
-							popup.hidden = false;
-							lock(true);
-						}
-					})();
 				})();
 
 				/* Another mirror handed this browser a session (see db.js). The
-				   gate above may already have locked the page, so unlock it once
+				   gate above may have opened the sign-in card, so close it once
 				   the handoff has landed. */
 				window.addEventListener("phantom:session-adopted", () => {
 					const popup = document.getElementById("acct-popup");
@@ -2860,6 +3266,14 @@ window.escHtml = function escHtml(s) {
 
 					/* The profile card is the shortcut into your own page. */
 					card.addEventListener("click", () => {
+						let hasProfile = false;
+						try {
+							const s = JSON.parse(localStorage.getItem("social.v1") || "null");
+							hasProfile = !!(s && s.profile && s.profile.username);
+						} catch (e) {}
+						if (!hasProfile && !window.__demoMode) {
+							if (window.openAccountPopup) return window.openAccountPopup();
+						}
 						if (window.openOwnProfile) window.openOwnProfile();
 					});
 
@@ -2871,26 +3285,13 @@ window.escHtml = function escHtml(s) {
 					});
 				})();
 
-				/* Dismiss the create-account popup (the CTA itself is a link).
-				   While there's no profile the popup refuses to close - it
-				   just shakes - so account creation really is required. */
+				/* Close the sign-in card on the close button, a click outside
+				   or Escape. It only opens from a user action, so it can
+				   always be dismissed. */
 				(function acctPopupControls() {
 					const popup = document.getElementById("acct-popup");
 					if (!popup) return;
-					function hasProfile() {
-						try {
-							const s = JSON.parse(localStorage.getItem("social.v1") || "null");
-							return !!(s && s.profile && s.profile.username);
-						} catch (e) { return false; }
-					}
-					function deny() {
-						popup.classList.remove("acct-pop-denied");
-						void popup.offsetWidth;
-						popup.classList.add("acct-pop-denied");
-					}
 					const close = () => {
-						/* A guest may close the card; the next visit asks again. */
-						if (!hasProfile() && !window.__demoMode) return deny();
 						popup.hidden = true;
 						popup.classList.remove("acct-pop-locked", "acct-pop-denied");
 						document.body.classList.remove("acct-lock");
@@ -3013,7 +3414,7 @@ window.escHtml = function escHtml(s) {
 						exitPills.appendChild(opt);
 					});
 				}
-				const EXIT_TARGETS = ["explore", "bookmarks", "messages", "calls", "movies", "leaderboard", "settings"];
+				const EXIT_TARGETS = ["explore", "bookmarks", "messages", "calls", "leaderboard", "settings"];
 				const exitOptions = document.querySelectorAll("#exit-pills .exit-option");
 				function applyExitTarget(target) {
 					if (target === "games" || target === "home") target = "explore";
@@ -3739,314 +4140,7 @@ if (document.startViewTransition) {
 			})();
 		</script>
 		<script>
-			(function () {
-				const MOVIES = [
-					{ "name": "South Park - Bigger, Longer & Uncut", "url": "https://drive.google.com/file/d/1povW59rvEfsLf7xfXE3Q_9m0FITjUbUV/preview" },
-					{ "name": "Super Mario Bros. Movie", "url": "https://drive.google.com/file/d/1OsyF2LKJqjtv0b2Xd9GWOLcYkzny3VZo/preview" },
-					{ "name": "Spider-Man: Far From Home (2019)", "url": "https://drive.google.com/file/d/1YFUpSLmxb6xIlbdJXScIkRYvwYxvJ_18/preview" },
-					{ "name": "Spider-Man: Homecoming (2017)", "url": "https://drive.google.com/file/d/1H6yP8ItXHjAT69uL8CTAlvi90sPx2399/preview" },
-					{ "name": "The Amazing Spider Man 2", "url": "https://drive.google.com/file/d/1GLmG41OhRt9YfRa4r5nwvw8hCIS1Sofv/preview" },
-					{ "name": "The Amazing Spider Man", "url": "https://drive.google.com/file/d/1jom1D1Dc3eF3ZmCXVzh8lhlXrFGOBpXK/preview" },
-					{ "name": "Spider-Man 3 (2007)", "url": "https://drive.google.com/file/d/1vi0w7U65XeR-u00AQ8uS9s3C-IoiV-_1/preview" },
-					{ "name": "Spider-Man 2 (2004)", "url": "https://drive.google.com/file/d/1BJTsBEOeTbpv3fqU0ejzb44aQGrdLhyN/preview" },
-					{ "name": "Spider-Man Full Movie", "url": "https://drive.google.com/file/d/14BaJhmDRr3veoH436CKdPDp9r-j5214I/preview" },
-					{ "name": "Deadpool (2016)", "url": "https://drive.google.com/file/d/1VH_yELQQxJxhuyxsU80q8eMsEeaxNomz/preview" },
-					{ "name": "Transformers - Age of Extinction (2014)", "url": "https://drive.google.com/file/d/1TP3PH5br78DxrdNUDoH0J0ciJQJl804q/preview" },
-					{ "name": "Transformers - The Last Night (2017)", "url": "https://drive.google.com/file/d/1TP3PH5br78DxrdNUDoH0J0ciJQJl804q/preview" },
-					{ "name": "Transformers - Revenge of the Fallen (2019)", "url": "https://drive.google.com/file/d/16W1mt5pR2E0_4DXhvHCpBabnTnMbCRTY/preview" },
-					{ "name": "South Park - The Streaming Wars (2022)", "url": "https://drive.google.com/file/d/1teA_4gA8QLXBh7AEigX5l74y-NCD7HcP/preview" },
-					{ "name": "South Park - The Streaming Wars Part 2 (2022)", "url": "https://drive.google.com/file/d/1w9f4WudGBkXyYTWReinBq7QqaWfHfZTo/preview" },
-					{ "name": "Iron Man 2 (2010)", "url": "https://drive.google.com/file/d/1u1glpdPyZvJ1MAgTrxAnTrS8Wvys3Bdt/preview" },
-					{ "name": "Jurassic Park (1993)", "url": "https://drive.google.com/file/d/1bB65cEOgbz2Y0ic6nGDZfUQlECXBk2qt/preview" },
-					{ "name": "Jurassic Park: Lost World (1997)", "url": "https://drive.google.com/file/d/15okru5XkkghrsKUfQJaFUTUHxHF_o9a1/preview" },
-					{ "name": "Jurassic Park: III (2001)", "url": "https://drive.google.com/file/d/1W9RJS1N_rBcNFAA73Y3B6leLhhjXXY9k/preview" },
-					{ "name": "Jurassic World (2015)", "url": "https://drive.google.com/file/d/1oD0MwA_C9OVb7HeO70m9gAAs-dbm9SJG/preview" },
-					{ "name": "Jurassic World Dominion (2022)", "url": "https://drive.google.com/file/d/1x84uwAQzm7-j9MhDdNF5sb_jCRQFhjIa/preview" },
-					{ "name": "John Wick (2014)", "url": "https://drive.google.com/file/d/1X9Kflcg0LuRjceV6JghCzs49px8cRTIk/preview" },
-					{ "name": "John Wick: Chapter 2 (2017)", "url": "https://drive.google.com/file/d/1gzsZEVTNEb93tSa0nuzlpR2n20D4Dyx9/preview" },
-					{ "name": "John Wick: Chapter 3 - Parabellum (2019)", "url": "https://drive.google.com/file/d/1CsIZrKGXn557DdOJrdz5ty7nkg0i4CWR/preview" },
-					{ "name": "John Wick: Chapter 4 (2023)", "url": "https://drive.google.com/file/d/10LUlcX6Hu9pn3c3xmPlfJOf20Qjwgxq_/preview" },
-					{ "name": "Home Alone (1990)", "url": "https://drive.google.com/file/d/18YKNCTokG3B7ZWzCE3thunyDJMktLxnm/preview" },
-					{ "name": "Home Alone 2: Lost in New York (1992)", "url": "https://drive.google.com/file/d/18YKNCTokG3B7ZWzCE3thunyDJMktLxnm/preview" },
-					{ "name": "South Park (Full Series)", "url": "https://drive.google.com/drive/folders/1PzKaoaK4blzlaoxnwC20gZoeYE5mDxWL?usp=drive_link", "noaboutblank": true },
-					{ "name": "Dragonball", "url": "https://drive.google.com/drive/folders/1jOWTtXX3VqcJElQqovEvP5QTWCfgXLBS?usp=drive_link", "noaboutblank": true },
-					{ "name": "200 Classic Cartoons (Looney Tunes and etc.)", "url": "https://drive.google.com/drive/folders/199Ap_gLCBj7b6Nc4GetvHzrEq2iJM0HV?usp=drive_link", "noaboutblank": true },
-					{ "name": "Dog Man (2025)", "url": "https://drive.google.com/file/d/1aXHiOSQjs7rCj933p22WnVSHOsVnv7IB/preview" },
-					{ "name": "Sonic The Hedgehog 3 (2024)", "url": "https://drive.google.com/file/d/13pgT7HSDRXYeXvkU0RAEqbdrHrFxPiIm/preview" },
-					{ "name": "Red One (2024)", "url": "https://drive.google.com/file/d/1QQx9ogqUJzS3G8GIZXLBAhgx2s2Ol2zZ/preview" },
-					{ "name": "Wicked (2024)", "url": "https://drive.google.com/file/d/1EiT5_VDJyMbrG5ezazVyzzOu1nWAkmE8/preview" },
-					{ "name": "Deadpool & Wolverine (2024)", "url": "https://drive.google.com/file/d/17rO8-6BeGxZ_2HelJIU_mefZQ_j-cpIb/preview" },
-					{ "name": "Venom - The Last Dance (2024)", "url": "https://drive.google.com/file/d/1C6aUcmJeLpm8ysdYwnt7HRZFAT6k0oQs/preview" },
-					{ "name": "A Minecraft Movie (2025)", "url": "https://drive.google.com/file/d/1bAf71el9hSRwObQF-P79tuE2tLDK67EL/preview" }
-				];
-				window.allMovies = MOVIES;
-
-const moviesView = document.getElementById("movies-view");
-				const moviesGrid = document.getElementById("movies-grid");
-				const moviesSearch = document.getElementById("movies-search");
-				const moviesClear = document.getElementById("movies-clear");
-				const player = document.getElementById("movie-player");
-				const frame = document.getElementById("movie-frame");
-				const video = document.getElementById("movie-video");
-				const movieTitle = document.getElementById("movie-title");
-				const movieBack = document.getElementById("movie-back");
-				const movieOpen = document.getElementById("movie-open");
-
-				let currentMovie = null;
-				let videoFallbackTimer = null;
-
-				function fileIdFromUrl(url) {
-					const m = url.match(/\/file\/d\/([A-Za-z0-9_-]+)/);
-					return m ? m[1] : null;
-				}
-
-				function directUrl(id) {
-					return `https://drive.usercontent.google.com/download?id=${id}&export=download&authuser=0&confirm=t`;
-				}
-
-				function folderEmbedUrl(url) {
-					const m = url.match(/\/drive\/folders\/([A-Za-z0-9_-]+)/);
-					return m ? `https://drive.google.com/embeddedfolderview?id=${m[1]}#grid` : url;
-				}
-
-				function bestFrameUrl(m) {
-					return m.noaboutblank ? folderEmbedUrl(m.url) : m.url;
-				}
-
-				function stopVideo() {
-					video.pause();
-					video.removeAttribute("src");
-					video.load();
-					clearTimeout(videoFallbackTimer);
-				}
-
-				function showFrame(src) {
-					stopVideo();
-					video.hidden = true;
-					frame.hidden = false;
-					frame.src = src;
-				}
-
-				function showVideo(src) {
-					frame.hidden = true;
-					frame.src = "about:blank";
-					video.hidden = false;
-					video.src = src;
-					video.load();
-					video.play().catch(() => {});
-					clearTimeout(videoFallbackTimer);
-					videoFallbackTimer = setTimeout(() => {
-						if (currentMovie && video.readyState < 3) showFrame(bestFrameUrl(currentMovie));
-					}, 8000);
-				}
-
-				function openPlayer(m) {
-					currentMovie = m;
-					try {
-						const lw = JSON.parse(localStorage.getItem("rcdn-lastwatched") || "[]");
-						lw.splice(lw.findIndex(x => x.name === m.name), 1);
-						lw.unshift({ name: m.name, at: Date.now() });
-						localStorage.setItem("rcdn-lastwatched", JSON.stringify(lw.slice(0, 24)));
-					} catch (e) {}
-					movieTitle.textContent = m.name;
-					player.hidden = false;
-					window.scrollTo(0, 0);
-					if (m.noaboutblank) {
-						movieOpen.hidden = true;
-						showFrame(folderEmbedUrl(m.url));
-					} else {
-						movieOpen.hidden = false;
-						movieOpen.href = m.url.replace("/preview", "/view");
-						const id = fileIdFromUrl(m.url);
-						showVideo(id ? directUrl(id) : m.url);
-					}
-				}
-				window.playMovie = openPlayer;
-
-				/* --- In-site Drive folder browser --- */
-				const folderView = document.getElementById("folder-view");
-				const folderGrid = document.getElementById("folder-grid");
-				const folderTitle = document.getElementById("folder-title");
-				const folderUp = document.getElementById("folder-up");
-
-				/* Both overlays live at body level. Inside main(#movies-view)
-				   their z-index is trapped in that stacking context, so the
-				   dock would paint over the player. Root-level overlays can
-				   sit above the dock while the grid stays beneath it. */
-				document.body.appendChild(player);
-				document.body.appendChild(folderView);
-
-				const entityDecode = (s) => String(s)
-					.replace(/&#(\d+);/g, (_, d) => String.fromCharCode(Number(d)))
-					.replace(/&#x([0-9A-Fa-f]+);/g, (_, h) => String.fromCharCode(parseInt(h, 16)))
-					.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
-					.replace(/&lt;/g, "<").replace(/&gt;/g, ">");
-
-				function folderIdFromUrl(url) {
-					const m = String(url).match(/\/drive\/folders\/([A-Za-z0-9_-]+)/);
-					return m ? m[1] : null;
-				}
-
-				let folderStack = [];
-
-				function renderFolderView(node) {
-					folderGrid.innerHTML = "";
-					folderTitle.textContent = entityDecode(node.name);
-					const items = [
-						...node.folders.map(f => ({ type: "folder", key: f.id, name: f.name, node: f })),
-						...node.files.map(f => ({ type: "file", key: f.id, name: f.name }))
-					];
-					items.sort((a, b) => {
-						if (a.type !== b.type) return a.type === "folder" ? -1 : 1;
-						return entityDecode(a.name).localeCompare(entityDecode(b.name));
-					});
-					for (const it of items) {
-						const btn = document.createElement("button");
-						btn.className = "movie-card";
-						const sub = it.type === "folder"
-							? `${it.node.folders.length} ${it.node.folders.length === 1 ? "folder" : "folders"} · ${it.node.files.length} ${it.node.files.length === 1 ? "file" : "files"}`
-							: "Play episode";
-						btn.innerHTML = `
-							<span class="movie-name">${escHtml(entityDecode(it.name))}</span>
-							<span class="movie-meta">${sub}</span>`;
-						btn.addEventListener("click", () => {
-							if (it.type === "folder") {
-								folderStack.push(node);
-								renderFolderView(it.node);
-							} else {
-								openPlayer({ name: entityDecode(it.name), url: `https://drive.google.com/file/d/${it.key}/preview` });
-							}
-						});
-						requestAnimationFrame(() => btn.classList.add("show"));
-						folderGrid.appendChild(btn);
-					}
-					if (window.lucide) lucide.createIcons();
-				}
-
-				function openFolderBrowser(m) {
-					const node = window.FOLDER_MOVIES && window.FOLDER_MOVIES[folderIdFromUrl(m.url)];
-					if (!node) return openPlayer(m);
-					folderStack = [];
-					stopVideo();
-					player.hidden = true;
-					folderView.hidden = false;
-					renderFolderView(node);
-				}
-				window.openFolderBrowser = openFolderBrowser;
-
-				folderUp.addEventListener("click", () => {
-					if (folderStack.length) {
-						renderFolderView(folderStack.pop());
-					} else {
-						folderView.hidden = true;
-						folderGrid.innerHTML = "";
-					}
-				});
-
-				video.addEventListener("error", () => {
-					if (currentMovie && frame.hidden) {
-						showFrame(bestFrameUrl(currentMovie));
-					}
-				});
-
-				movieBack.addEventListener("click", () => {
-					player.hidden = true;
-					stopVideo();
-					frame.hidden = true;
-					frame.src = "about:blank";
-					movieOpen.hidden = true;
-					movieTitle.textContent = "";
-					currentMovie = null;
-				});
-
-				function movieCard(m) {
-					const btn = document.createElement("button");
-					btn.className = "movie-card";
-					const releaseMatch = m.name.match(/\s*\((19|20)\d{2}\)$/);
-					const displayName = releaseMatch ? m.name.slice(0, releaseMatch.index).trim() : m.name;
-					const releaseYear = releaseMatch ? releaseMatch[0].replace(/[()]/g, "").trim() : "";
-					const genre = window.movieGenreOf ? window.movieGenreOf(m) : "";
-					const meta = [releaseYear, genre].filter(Boolean).join(" · ");
-					btn.innerHTML = `
-						<span class="movie-name">${escHtml(displayName)}</span>
-						${meta ? `<span class="movie-meta">${escHtml(meta)}</span>` : ""}`;
-					btn.setAttribute("aria-label", meta ? displayName + " (" + meta + ")" : displayName);
-					btn.addEventListener("click", () => {
-					if (m.noaboutblank) openFolderBrowser(m);
-					else openPlayer(m);
-				});
-					requestAnimationFrame(() => btn.classList.add("show"));
-					return btn;
-				}
-
-				function refreshMoviesClear() {
-					if (!moviesSearch) return;
-					const wrap = moviesSearch.closest(".explore-search-wrap");
-					if (wrap) wrap.classList.toggle("has-query", !!moviesSearch.value.trim());
-				}
-
-				function renderMovies(q) {
-					moviesGrid.innerHTML = "";
-					const query = (q || "").toLowerCase().trim();
-					const qWords = query.split(/\s+/).filter(Boolean);
-					const matches = MOVIES.filter(m => {
-						const n = m.name.toLowerCase();
-						if (n.includes(query)) return true;
-						if (!qWords.length) return false;
-						const cat = String(window.movieGenreOf ? (window.movieGenreOf(m) || "") : "").toLowerCase();
-						if (!cat) return false;
-						if (query === cat) return true;
-						if (cat.indexOf(" ") === -1) return qWords.some(w => w === cat);
-						return false;
-					});
-					if (!matches.length) {
-						const empty = document.createElement("div");
-						empty.className = "movies-empty";
-						empty.textContent = q && q.trim() ? `No movies match \u201c${q.trim()}\u201d` : "No movies yet";
-						moviesGrid.appendChild(empty);
-					} else {
-						matches.forEach(m => moviesGrid.appendChild(movieCard(m)));
-					}
-					refreshMoviesClear();
-					if (window.lucide) lucide.createIcons();
-				}
-
-				function openMovies() {
-					renderMovies(moviesSearch ? moviesSearch.value : "");
-					refreshMoviesClear();
-					moviesView.hidden = false;
-					document.body.classList.add("movies-mode");
-					window.scrollTo(0, 0);
-				}
-				window.openMovies = openMovies;
-
-				if (moviesSearch) {
-					refreshMoviesClear();
-					moviesSearch.addEventListener("input", e => renderMovies(e.target.value));
-					if (moviesClear) {
-						moviesClear.addEventListener("click", () => {
-							moviesSearch.value = "";
-							renderMovies("");
-							moviesSearch.focus();
-						});
-					}
-				}
-
-				/* Escape backs out of the player, then the folder browser. */
-				document.addEventListener("keydown", e => {
-					if (e.key !== "Escape" || moviesView.hidden) return;
-					if (!player.hidden) {
-						e.preventDefault();
-						movieBack.click();
-					} else if (!folderView.hidden) {
-						e.preventDefault();
-						folderUp.click();
-					}
-				});
-			})();
-		</script>
-		<script>
-			/* --- Explore page: combined games + movies grid --- */
+			/* --- Explore page: games grid --- */
 			(function () {
 				const GAME_CATS = [
 					{ name: "Flash", icon: "zap", test: g => window.gameIsFlash ? window.gameIsFlash(g) : /^flash\.html/.test(g.gameIndex || "") },
@@ -4067,26 +4161,7 @@ const moviesView = document.getElementById("movies-view");
 					{ name: "Strategy", icon: "map", rx: /defense|dune|strategy|delve|n-gon/ },
 					{ name: "Action", icon: "swords", rx: /counter|smash|fight|action|happy wheels|stickman|assassin|stealth|heist|prison|killer|bad time|mario|sonic|celeste|pizza tower|hollow|del(tarune)?tune|undertale/ }
 				];
-				const MOVIE_CATS = [
-					{ name: "Superhero", icon: "shield", rx: /spider.?man|iron man|deadpool|venom|avengers|superhero|superman|batman|x-?men/ },
-					{ name: "Comedy", icon: "laugh", rx: /south park|funny|comedy|bros\. movie|movie \(2025\)|snoopy/ },
-					{ name: "Family", icon: "clapperboard", rx: /dog man|cartoons|looney|sonic|mario|minecraft|series/ },
-					{ name: "Fantasy", icon: "wand-sparkles", rx: /dragon|wicked|wizard|fantasy|magic/ },
-					{ name: "Sci-Fi", icon: "rocket", rx: /jurassic|transformers|aliens?|space|planet|sci|cyber/ },
-					{ name: "Action", icon: "crosshair", rx: /wick|action|war|red one|reve|revenge/ },
-					{ name: "Movie", icon: "clapperboard", rx: /./ }
-				];
 window.GAME_CATS = GAME_CATS;
-				window.MOVIE_CATS = MOVIE_CATS;
-				window.movieIconOf = function movieIconOf(m) {
-					const n = m.name.toLowerCase();
-					const c = MOVIE_CATS.find(x => x.rx.test(n));
-					return c ? c.icon : "clapperboard";
-				};
-				window.movieGenreOf = function movieGenreOf(m) {
-					const c = MOVIE_CATS.find(x => x.rx.test(m.name.toLowerCase()));
-					return c && c.name !== "Movie" ? c.name : null;
-				};
 				const ICONS_OK = new Set(["zap", "blocks", "gamepad-2", "ghost", "chef-hat", "dice", "puzzle", "castle", "car", "crosshair", "football", "footprints", "flask-conical", "music", "plane", "fish", "gauge", "building-2", "map", "swords", "shield", "snowflake", "laugh", "clapperboard", "wand-sparkles", "rocket", "timer", "play", "playing-cards-fan", "trophy"]);
 				window.ICONS_OK = ICONS_OK;
 				window.gameIconOf = function gameIconOf(game) {
@@ -4134,16 +4209,11 @@ if (window.allGames) {
 							if (!seen.has(c)) { seen.add(c); list.push({ key: c, label: c }); }
 						});
 					}
-if (window.allMovies) {
-						MOVIE_CATS.forEach(c => {
-							if (c.name !== "Movie" && !list.some(x => x.key === c.name)) list.push({ key: c.name, label: c.name });
-						});
-					}
 					return list;
 				}
 				function iconForCat(key) {
 if (key === "All") return "layout-grid";
-					const c = GAME_CATS.find(x => x.name === key) || MOVIE_CATS.find(x => x.name === key);
+					const c = GAME_CATS.find(x => x.name === key);
 					return c ? (c.icon || "gamepad-2") : "gamepad-2";
 				}
 				function buildChips() {
@@ -4173,23 +4243,17 @@ if (key === "All") return "layout-grid";
 				function allItems() {
 					const items = [];
 					if (window.allGames) window.allGames.forEach(g => items.push({ kind: "game", game: g }));
-					if (window.allMovies) window.allMovies.forEach(m => items.push({ kind: "movie", movie: m }));
 					return items;
 				}
 				function matchChip(item, chip) {
 					if (chip === "All") return true;
-					if (item.kind === "game") {
-const c = window.exploreGameCat(item.game);
-						if (c === chip) return true;
-						if (chip === "Flash" && window.gameIsFlash && window.gameIsFlash(item.game)) return true;
-						return false;
-					}
-					const n = item.movie.name.toLowerCase();
-					const c = MOVIE_CATS.find(x => x.rx.test(n)) || { name: "Movie" };
-					return c.name === chip || chip === "Movie";
+					const c = window.exploreGameCat(item.game);
+					if (c === chip) return true;
+					if (chip === "Flash" && window.gameIsFlash && window.gameIsFlash(item.game)) return true;
+					return false;
 				}
 				function itemTitle(item) {
-					return item.kind === "game" ? item.game.gameName : item.movie.name;
+					return item.game.gameName;
 				}
 				function renderExplore() {
 					let items = allItems();
@@ -4203,8 +4267,8 @@ const c = window.exploreGameCat(item.game);
 						if (sort === "az") return itemTitle(a).localeCompare(itemTitle(b));
 						if (sort === "za") return itemTitle(b).localeCompare(itemTitle(a));
 						if (sort === "popular") {
-							const pa = a.kind === "game" ? (a.game.popular ? 1 : 0) : 0;
-							const pb = b.kind === "game" ? (b.game.popular ? 1 : 0) : 0;
+							const pa = a.game.popular ? 1 : 0;
+							const pb = b.game.popular ? 1 : 0;
 							return pb - pa;
 						}
 						if (sort === "played") {
@@ -4217,31 +4281,15 @@ const c = window.exploreGameCat(item.game);
 
 					gridEl.innerHTML = "";
 					items.forEach(item => {
-						let card;
-						if (item.kind === "game") {
-							const g = item.game;
-							const clean = window.cleanNameOf(g.gameName);
-							card = document.createElement("a");
-							card.href = window.gameLinkOf ? window.gameLinkOf(g) : (window.gameIsFlash && window.gameIsFlash(g) ? "flash.html?" + clean : "player.html?" + clean);
-							card.className = "game-row";
-							card.dataset.clean = clean;
-							card.innerHTML = `
+						const g = item.game;
+						const clean = window.cleanNameOf(g.gameName);
+						const card = document.createElement("a");
+						card.href = window.gameLinkOf ? window.gameLinkOf(g) : (window.gameIsFlash && window.gameIsFlash(g) ? "flash.html?" + clean : "player.html?" + clean);
+						card.className = "game-row";
+						card.dataset.clean = clean;
+						card.innerHTML = `
 							<span class="name">${escHtml(g.gameName)}</span>
 							<span class="kind">Game</span>`;
-						} else {
-							const m = item.movie;
-							card = document.createElement("a");
-							card.className = "game-row";
-							card.href = "#";
-							card.innerHTML = `
-								<span class="name">${escHtml(m.name)}</span>
-								<span class="kind">Movie</span>`;
-							card.addEventListener("click", e => {
-								e.preventDefault();
-								window.showView("movies");
-								if (window.playMovie) window.playMovie(m);
-							});
-						}
 						gridEl.appendChild(card);
 					});
 					if (window.lucide) lucide.createIcons();
@@ -4285,13 +4333,13 @@ const c = window.exploreGameCat(item.game);
 				};
 
 				window.buildExplore = function buildExplore() {
-					if (!window.allGames || !window.allMovies) return;
+					if (!window.allGames) return;
 					if (!chipsBuilt) { buildChips(); chipsBuilt = true; }
 					renderExplore();
 					/* Only one WebGL background per view: mounting a second one
 					   here burns another context and quickly exhausts the
 					   browser's WebGL pool. */
-					mountHomeSnow();
+					mountHomeBackdrop();
 				};
 
 				/* PixelSnow backdrop (react-bits port) pinned to the top of the
@@ -4331,6 +4379,284 @@ const c = window.exploreGameCat(item.game);
 				}
 				window.mountHomeSnow = mountHomeSnow;
 
+				/* Backdrop switch: "topo", "gradient-ascii", "silk", "particles",
+				   "clouds", "petals" or "snow". Every look stays saved in its
+				   own script + mount function; change this one value to swap
+				   the effect. "snow" brings the winter backdrop back exactly
+				   as it was. */
+				const HOME_BACKDROP = "topo";
+
+				/* PixelPetals backdrop: pixel petals blow in from the left and
+				   fade out a little below the search bar. */
+				let homePetals = null;
+				let homePetalsTried = false;
+				function mountHomePetals() {
+					if (homePetalsTried) return;
+					if (!window.createPixelPetals) { console.warn("[home] createPixelPetals missing"); return; }
+					const host = document.getElementById("home-snow");
+					if (!host) { console.warn("[home] #home-snow missing"); return; }
+					homePetalsTried = true;
+					const day = /(^|\s)theme-day(\s|$)/.test(document.body.className);
+					homePetals = window.createPixelPetals(host, {
+						density: 0.65,
+						speed: 1,
+						wind: 1,
+						pixelSize: 3,
+						fadeOffset: 34,
+						mouseInteraction: true,
+						light: day
+					});
+					if (homePetals) {
+						window.__setHomeSnowLight = m => homePetals.setLightMode(m === "day");
+					} else {
+						console.warn("[home] canvas 2D unavailable - petals backdrop skipped");
+					}
+				}
+				function mountHomeBackdrop() {
+					if (HOME_BACKDROP === "snow") mountHomeSnow();
+					else if (HOME_BACKDROP === "petals") mountHomePetals();
+					else if (HOME_BACKDROP === "clouds") mountHomeClouds();
+					else if (HOME_BACKDROP === "particles") mountHomeParticles();
+					else if (HOME_BACKDROP === "silk") mountHomeSilk();
+					else if (HOME_BACKDROP === "gradient-ascii") mountHomeGradientAscii();
+					else mountHomeTopo();
+				}
+				window.mountHomePetals = mountHomePetals;
+
+				/* PixelClouds backdrop: white pixel clouds drift across the top
+				   and white pixel birds cross in small flocks. */
+				let homeClouds = null;
+				let homeCloudsTried = false;
+				function mountHomeClouds() {
+					if (homeCloudsTried) return;
+					if (!window.createPixelClouds) { console.warn("[home] createPixelClouds missing"); return; }
+					const host = document.getElementById("home-snow");
+					if (!host) { console.warn("[home] #home-snow missing"); return; }
+					homeCloudsTried = true;
+					const day = /(^|\s)theme-day(\s|$)/.test(document.body.className);
+					homeClouds = window.createPixelClouds(host, {
+						density: 1,
+						speed: 1,
+						pixelSize: 4,
+						birdSize: 3,
+						light: day
+					});
+					if (homeClouds) {
+						window.__setHomeSnowLight = m => homeClouds.setLightMode(m === "day");
+					} else {
+						console.warn("[home] canvas 2D unavailable - clouds backdrop skipped");
+					}
+				}
+				window.mountHomeClouds = mountHomeClouds;
+
+				/* React Bits Particles backdrop: a drifting 3D particle field.
+				   Uses the React Bits demo look with the light theme ink switch. */
+				let homeParticles = null;
+				let homeParticlesTried = false;
+				function mountHomeParticles() {
+					if (homeParticlesTried) return;
+					if (!window.createParticles) { console.warn("[home] createParticles missing"); return; }
+					const host = document.getElementById("home-snow");
+					if (!host) { console.warn("[home] #home-snow missing"); return; }
+					homeParticlesTried = true;
+					const day = /(^|\s)theme-day(\s|$)/.test(document.body.className);
+					homeParticles = window.createParticles(host, {
+						particleColors: ["#ffffff", "#ffffff", "#ffffff"],
+						lightMode: day
+					});
+					if (homeParticles) {
+						window.__setHomeSnowLight = m => homeParticles.setLightMode(m === "day");
+					} else {
+						console.warn("[home] WebGL2 unavailable (check chrome://gpu) - particles backdrop skipped");
+					}
+				}
+				window.mountHomeParticles = mountHomeParticles;
+
+				/* React Bits Silk backdrop: flowing satin folds. Follows the
+				   theme: lightMode tracks day/night and the silk colour picks up
+				   the active theme accent (falls back to the React Bits violet). */
+				let homeSilk = null;
+				let homeSilkTried = false;
+				function silkTheme(day) {
+					let accent = "";
+					try { accent = getComputedStyle(document.body).getPropertyValue("--t-accent").trim(); } catch (e) {}
+					if (!accent || accent === "transparent" || accent === "none") accent = "#5227FF";
+					return { lightMode: !!day, color: accent, sheenColor: "#ffffff" };
+				}
+				function mountHomeSilk() {
+					if (homeSilkTried) return;
+					if (!window.createSilk) { console.warn("[home] createSilk missing"); return; }
+					const host = document.getElementById("home-snow");
+					if (!host) { console.warn("[home] #home-snow missing"); return; }
+					homeSilkTried = true;
+					const day = /(^|\s)theme-day(\s|$)/.test(document.body.className);
+					homeSilk = window.createSilk(host, Object.assign({
+						speed: 5,
+						scale: 1,
+						sheen: 0.5,
+						depth: 0.5,
+						glow: 0.3,
+						ripple: 1,
+						wave: 1,
+						noiseIntensity: 1.5,
+						mouseInteraction: true,
+						interactionStrength: 1,
+						clickRipple: true,
+						intro: true
+					}, silkTheme(day)));
+					if (homeSilk) {
+						window.__setHomeSnowLight = m => homeSilk.setTheme(silkTheme(m === "day"));
+					} else {
+						console.warn("[home] WebGL2 unavailable (check chrome://gpu) - silk backdrop skipped");
+					}
+				}
+				window.mountHomeSilk = mountHomeSilk;
+
+				/* React Bits Gradient ASCII backdrop: soft gradient glows drawn
+				   in ASCII characters. Its colour ramp is built from the active
+				   theme accent and text colour, with a pastel ramp for the light
+				   theme and a deep-to-bright ramp for the dark theme. */
+				let homeGradientAscii = null;
+				let homeGradientAsciiTried = false;
+				let gradientAsciiProbe = null;
+				function gradientAsciiRgb(value) {
+					if (!value) return null;
+					try {
+						if (!gradientAsciiProbe) {
+							gradientAsciiProbe = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+						}
+						if (!gradientAsciiProbe) return null;
+						gradientAsciiProbe.clearRect(0, 0, 1, 1);
+						gradientAsciiProbe.fillStyle = "#010203";
+						gradientAsciiProbe.fillStyle = value;
+						gradientAsciiProbe.fillRect(0, 0, 1, 1);
+						const data = gradientAsciiProbe.getImageData(0, 0, 1, 1).data;
+						if (data[0] === 1 && data[1] === 2 && data[2] === 3) return null;
+						return [data[0], data[1], data[2]];
+					} catch (e) {
+						return null;
+					}
+				}
+				function gradientAsciiMix(a, b, t) {
+					return [
+						a[0] + (b[0] - a[0]) * t,
+						a[1] + (b[1] - a[1]) * t,
+						a[2] + (b[2] - a[2]) * t
+					];
+				}
+				function gradientAsciiTheme(day) {
+					let accentRaw = "";
+					let textRaw = "";
+					try {
+						const cs = getComputedStyle(document.body);
+						accentRaw = cs.getPropertyValue("--t-accent").trim();
+						textRaw = cs.getPropertyValue("--t-text").trim();
+					} catch (e) {}
+					const accent = gradientAsciiRgb(accentRaw) || [82, 39, 255];
+					const text = gradientAsciiRgb(textRaw) || (day ? [18, 21, 26] : [243, 244, 250]);
+					const white = [255, 255, 255];
+					let ramp;
+					if (day) {
+						/* Pastel ramp: medium tint at the edge, pale glow inside. */
+						ramp = [
+							gradientAsciiMix(accent, white, 0.12),
+							gradientAsciiMix(accent, white, 0.78),
+							gradientAsciiMix(accent, white, 0.52),
+							gradientAsciiMix(accent, white, 0.3)
+						];
+					} else {
+						/* Deep shadow edge, full accent, then glow to near-white. */
+						ramp = [
+							gradientAsciiMix(accent, [0, 0, 0], 0.5),
+							accent,
+							gradientAsciiMix(accent, white, 0.45),
+							gradientAsciiMix(accent, text, 0.65)
+						];
+					}
+					const colors = ramp.map(c =>
+						"rgb(" + c.map(v => Math.round(Math.max(0, Math.min(255, v)))).join(",") + ")"
+					);
+					return { lightMode: !!day, colors };
+				}
+				function mountHomeGradientAscii() {
+					if (homeGradientAsciiTried) return;
+					if (!window.createGradientASCII) { console.warn("[home] createGradientASCII missing"); return; }
+					const host = document.getElementById("home-snow");
+					if (!host) { console.warn("[home] #home-snow missing"); return; }
+					homeGradientAsciiTried = true;
+					const day = /(^|\s)theme-day(\s|$)/.test(document.body.className);
+					homeGradientAscii = window.createGradientASCII(host, Object.assign({
+						shape: "horizon",
+						characters: " =+xX0S8#@",
+						cellSize: 18,
+						density: 0.8,
+						glyphOpacity: 0.85,
+						glow: 0.2,
+						depthOfField: 0,
+						flicker: 0.2,
+						softness: 0.5,
+						scale: 1,
+						flow: 0.5,
+						speed: 1,
+						gradientOpacity: 0.9,
+						grain: 0.08,
+						variation: 0,
+						mouseInteraction: true,
+						scrambleRadius: 0.1,
+						clickEffect: "wave",
+						intro: true
+					}, gradientAsciiTheme(day)));
+					if (homeGradientAscii) {
+						window.__setHomeSnowLight = m => {
+							const theme = gradientAsciiTheme(m === "day");
+							homeGradientAscii.setLightMode(theme.lightMode);
+							homeGradientAscii.setColors(theme.colors);
+						};
+					} else {
+						console.warn("[home] WebGL2 unavailable (check chrome://gpu) - gradient-ascii backdrop skipped");
+					}
+				}
+				window.mountHomeGradientAscii = mountHomeGradientAscii;
+
+				/* Flat 2D topographic backdrop: thin contour lines in the active
+				   theme accent colour, with every fourth line a bit bolder. */
+				let homeTopo = null;
+				let homeTopoTried = false;
+				function topoAccent() {
+					let accent = "";
+					try { accent = getComputedStyle(document.body).getPropertyValue("--t-accent").trim(); } catch (e) {}
+					if (!accent || accent === "transparent" || accent === "none") accent = "#9aa7ff";
+					return accent;
+				}
+				function mountHomeTopo() {
+					if (homeTopoTried) return;
+					if (!window.createTopo) { console.warn("[home] createTopo missing"); return; }
+					const host = document.getElementById("home-snow");
+					if (!host) { console.warn("[home] #home-snow missing"); return; }
+					homeTopoTried = true;
+					const day = /(^|\s)theme-day(\s|$)/.test(document.body.className);
+					homeTopo = window.createTopo(host, {
+						color: topoAccent(),
+						speed: 1,
+						scale: 1,
+						levels: 10,
+						lineWidth: 1.15,
+						opacity: 0.55,
+						mouseInteraction: true,
+						lightMode: day
+					});
+					if (homeTopo) {
+						window.__setHomeSnowLight = m => {
+							homeTopo.setColor(topoAccent());
+							homeTopo.setLightMode(m === "day");
+						};
+					} else {
+						console.warn("[home] WebGL2 unavailable (check chrome://gpu) - topo backdrop skipped");
+					}
+				}
+				window.mountHomeTopo = mountHomeTopo;
+				window.mountHomeBackdrop = mountHomeBackdrop;
+
 				/* Release every WebGL context this page owns when it goes
 				   away. Without this, each reload leaves its contexts alive
 				   and the browser eventually refuses to create new ones
@@ -4338,7 +4664,19 @@ const c = window.exploreGameCat(item.game);
 				   blanks out the snow backdrop. */
 				function disposeExploreWebGL() {
 					try { if (homeSnow && homeSnow.destroy) homeSnow.destroy(); } catch (e) {}
+					try { if (homePetals && homePetals.destroy) homePetals.destroy(); } catch (e) {}
+					try { if (homeClouds && homeClouds.destroy) homeClouds.destroy(); } catch (e) {}
+					try { if (homeParticles && homeParticles.destroy) homeParticles.destroy(); } catch (e) {}
+					try { if (homeSilk && homeSilk.destroy) homeSilk.destroy(); } catch (e) {}
+					try { if (homeGradientAscii && homeGradientAscii.dispose) homeGradientAscii.dispose(); } catch (e) {}
+					try { if (homeTopo && homeTopo.destroy) homeTopo.destroy(); } catch (e) {}
 					homeSnow = null;
+					homePetals = null;
+					homeClouds = null;
+					homeParticles = null;
+					homeSilk = null;
+					homeGradientAscii = null;
+					homeTopo = null;
 				}
 				window.addEventListener("pagehide", disposeExploreWebGL);
 				window.addEventListener("beforeunload", disposeExploreWebGL);
@@ -4462,107 +4800,6 @@ const c = window.exploreGameCat(item.game);
 			})();
 		</script>
 		<script>
-			/* --- New themes announcement ---
-			   A one-time card pointing signed-in accounts at the theme
-			   picker. Signed-out visitors get the sign-in card instead, so
-			   this never stacks on top of it. */
-			(function themesIntro() {
-				const KEY = "rcdn-themes-intro-v1";
-				const overlay = document.getElementById("themes-pop");
-				if (!overlay) return;
-				try { if (localStorage.getItem(KEY) === "1") return; } catch (e) {}
-				const closeBtn = document.getElementById("themes-pop-close");
-				const goBtn = document.getElementById("themes-pop-go");
-				const laterBtn = document.getElementById("themes-pop-later");
-				let shown = false;
-
-				function dismiss() {
-					overlay.hidden = true;
-					try { localStorage.setItem(KEY, "1"); } catch (e) {}
-				}
-				function openThemes() {
-					dismiss();
-					if (window.showView) window.showView("settings");
-					const page = document.querySelector('#theme-pager [data-theme-page="2"]');
-					if (page) page.click();
-					const panel = document.querySelector(".theme-presets");
-					if (panel) setTimeout(() => {
-						/* Clear the floating logo/card at the top. */
-						const y = panel.getBoundingClientRect().top + window.scrollY - 96;
-						window.scrollTo(0, Math.max(0, y));
-					}, 80);
-				}
-				closeBtn.addEventListener("click", dismiss);
-				laterBtn.addEventListener("click", dismiss);
-				goBtn.addEventListener("click", openThemes);
-				overlay.addEventListener("click", (e) => { if (e.target === overlay) dismiss(); });
-				document.addEventListener("keydown", (e) => {
-					if (e.key === "Escape" && !overlay.hidden) dismiss();
-				});
-
-				/* The session read can land after this script runs, so retry a
-				   few times until it answers. */
-				function attempt(left) {
-					if (shown || !window.DB || !DB.authState) return;
-					DB.authState().then((st) => {
-						if (shown) return;
-						if (!st || !st.signedIn) {
-							if (left > 0) setTimeout(() => attempt(left - 1), 1200);
-							return;
-						}
-						/* Don't stack on the sign-in card. */
-						const gate = document.getElementById("acct-popup");
-						if (gate && !gate.hidden) return;
-						shown = true;
-						overlay.hidden = false;
-						goBtn.focus({ preventScroll: true });
-					}).catch(() => {
-						if (left > 0) setTimeout(() => attempt(left - 1), 1200);
-					});
-				}
-				window.checkThemesIntro = () => attempt(0);
-				setTimeout(() => attempt(8), 800);
-			})();
-		</script>
-		<script>
-			/* --- Happy holidays card ---
-			   A one-time festive note about the winter games drop. It waits
-			   for the sign-in card to clear so the two never stack. */
-			(function holidayIntro() {
-				const KEY = "rcdn-holiday-intro-v1";
-				const overlay = document.getElementById("holiday-pop");
-				if (!overlay) return;
-				try { if (localStorage.getItem(KEY) === "1") return; } catch (e) {}
-				const closeBtn = document.getElementById("holiday-pop-close");
-				const playBtn = document.getElementById("holiday-pop-go");
-				let shown = false;
-
-				function dismiss() {
-					overlay.hidden = true;
-					try { localStorage.setItem(KEY, "1"); } catch (e) {}
-				}
-				closeBtn.addEventListener("click", dismiss);
-				playBtn.addEventListener("click", dismiss);
-				overlay.addEventListener("click", (e) => { if (e.target === overlay) dismiss(); });
-				document.addEventListener("keydown", (e) => {
-					if (e.key === "Escape" && !overlay.hidden) dismiss();
-				});
-
-				function attempt(left) {
-					if (shown) return;
-					const gate = document.getElementById("acct-popup");
-					if (gate && !gate.hidden) {
-						if (left > 0) setTimeout(() => attempt(left - 1), 700);
-						return;
-					}
-					shown = true;
-					overlay.hidden = false;
-					playBtn.focus({ preventScroll: true });
-				}
-				setTimeout(() => attempt(20), 1200);
-			})();
-		</script>
-		<script>
 			(function () {
 				var VERSION_URL = "https://ramiis324.github.io/r-cdn/version.json";
 				var POLL_MS = 30000;
@@ -4606,10 +4843,10 @@ const c = window.exploreGameCat(item.game);
 			})();
 		</script>
 <script>
-			/* --- Games & Movies hub pages: Categories, Genres, Shows, Leaderboard --- */
+			/* --- Games hub pages: Categories, Leaderboard --- */
 			(function () {
 				function iconForCat(key) {
-					const c = (window.GAME_CATS || []).find(x => x.name === key) || (window.MOVIE_CATS || []).find(x => x.name === key);
+					const c = (window.GAME_CATS || []).find(x => x.name === key);
 					const icon = c ? (c.icon || "gamepad-2") : "gamepad-2";
 					return (window.ICONS_OK || new Set()).has(icon) ? icon : "gamepad-2";
 				}
@@ -4633,11 +4870,6 @@ const c = window.exploreGameCat(item.game);
 					return 0;
 				}
 
-				function countMoviesIn(c) {
-					if (!window.allMovies) return 0;
-					return window.allMovies.filter(m => c.rx.test(m.name.toLowerCase())).length;
-				}
-
 				window.buildCategories = function buildCategories() {
 					const grid = document.getElementById("categories-grid");
 					grid.innerHTML = "";
@@ -4646,19 +4878,6 @@ const c = window.exploreGameCat(item.game);
 							window.showView("games");
 							const si = document.getElementById("search-input");
 							if (si) { si.value = c.name; si.dispatchEvent(new Event("input", { bubbles: true })); si.focus(); }
-						}));
-					});
-					if (window.lucide) lucide.createIcons();
-				};
-
-				window.buildGenres = function buildGenres() {
-					const grid = document.getElementById("genres-grid");
-					grid.innerHTML = "";
-					(window.MOVIE_CATS || []).filter(c => c.name !== "Movie").forEach(c => {
-						grid.appendChild(catCard(c.name, iconForCat(c.name), countMoviesIn(c), () => {
-							window.showView("movies");
-							const ms = document.getElementById("movies-search");
-							if (ms) { ms.value = c.name; ms.dispatchEvent(new Event("input", { bubbles: true })); ms.focus(); }
 						}));
 					});
 					if (window.lucide) lucide.createIcons();
@@ -5849,31 +6068,7 @@ const c = window.exploreGameCat(item.game);
 						return (r * 299 + g * 587 + b * 114) / 1000 > 150 ? "#111827" : "#ffffff";
 					} catch (e) { return "#111827"; }
 				}
-								/* The browser files a site's seconds under its loader key
-				   ("s=krillion"), so map that back to the browser card. */
-				function profileSiteName(key) {
-					const wanted = String(key || "").toLowerCase();
-					const cards = document.querySelectorAll('#brw-grid a.brw-card[href*="siteloader.html?s="]');
-					for (let i = 0; i < cards.length; i++) {
-						const href = cards[i].getAttribute("href") || "";
-						const value = (href.split("s=")[1] || "").split("&")[0].toLowerCase();
-						if (value !== wanted) continue;
-						const label = cards[i].querySelector(".brw-name");
-						if (label) {
-							const text = Array.prototype.map.call(label.childNodes, n => n.textContent).join(" ").replace(/\s+/g, " ").trim();
-							if (text) return text;
-						}
-						break;
-					}
-					return wanted.charAt(0).toUpperCase() + wanted.slice(1);
-				}
-
 				function profileGameFor(clean) {
-					const site = /^s=([a-z0-9_-]+)$/i.exec(String(clean || ""));
-					if (site) {
-						const key = site[1].toLowerCase();
-						return { clean: String(clean), name: profileSiteName(key), link: "siteloader.html?s=" + encodeURIComponent(key), site: true };
-					}
 					const key = String(clean || "");
 					const list = Array.isArray(window.allGames) ? window.allGames : [];
 					const match = list.find(g => g && window.cleanNameOf && window.cleanNameOf(g.gameName) === key);
@@ -10461,7 +10656,7 @@ const c = window.exploreGameCat(item.game);
 				const params = new URLSearchParams(location.search);
 				const v = params.get("view");
 				const genre = params.get("genre");
-				if (["games", "movies", "explore", "bookmarks", "messages", "calls", "settings", "categories", "leaderboard", "genres"].includes(v)) {
+				if (["games", "explore", "bookmarks", "messages", "calls", "settings", "categories", "leaderboard", "genres"].includes(v)) {
 					window.showView(v);
 					if (genre) {
 						const applyGenre = () => window.setExploreGenre && window.setExploreGenre(genre);
@@ -10473,49 +10668,5 @@ const c = window.exploreGameCat(item.game);
 				}
 			})();
 		</script>
-	<script>
-		/* --- Settings -> Incognito: the switch and the disguise picker ---
-		   The disguise itself lives in incognito-tab.js, which every page
-		   loads, so this only edits the saved choice and repaints the controls. */
-		(function incognitoSettings() {
-			var api = window.IncognitoTab;
-			var sw = document.getElementById("incognito-switch");
-			var picks = document.getElementById("incognito-picks");
-			if (!api || !sw || !picks) return;
-
-			function paint() {
-				var state = api.read();
-				sw.setAttribute("aria-checked", state.on ? "true" : "false");
-				Array.prototype.forEach.call(picks.querySelectorAll("[data-disguise]"), function (btn) {
-					var chosen = btn.dataset.disguise === state.disguise;
-					btn.classList.toggle("active", chosen);
-					btn.setAttribute("aria-pressed", chosen ? "true" : "false");
-				});
-			}
-
-			sw.addEventListener("click", function () {
-				var state = api.read();
-				state.on = !state.on;
-				api.save(state);
-				paint();
-			});
-
-			Array.prototype.forEach.call(picks.querySelectorAll("[data-disguise]"), function (btn) {
-				btn.addEventListener("click", function () {
-					var state = api.read();
-					state.disguise = btn.dataset.disguise;
-					/* Picking a disguise is the point of the mode, so it
-					   switches incognito on instead of only preselecting. */
-					state.on = true;
-					api.save(state);
-					paint();
-				});
-			});
-
-			/* A switch flipped in another tab keeps this panel honest. */
-			window.addEventListener("storage", paint);
-			paint();
-		})();
-	</script>
 		</body>
 </html>

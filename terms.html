@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+	<meta http-equiv="Pragma" content="no-cache" />
+	<meta http-equiv="Expires" content="0" />
+	<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+	<title>Terms of Use - Phantom</title>
+	<meta name="description" content="The rules for using Phantom: accounts, messages, games made by other creators, ads, and limits of liability." />
+	<link rel="canonical" href="https://phant.work/terms.html" />
+	<meta property="og:type" content="website" />
+	<meta property="og:site_name" content="Phantom" />
+	<meta property="og:title" content="Terms of Use - Phantom" />
+	<meta property="og:description" content="The rules for using Phantom: accounts, messages, games made by other creators, ads, and limits of liability." />
+	<meta property="og:url" content="https://phant.work/terms.html" />
+	<meta property="og:image" content="https://phant.work/site-logo-large.png" />
+	<meta name="twitter:card" content="summary_large_image" />
+	<link rel="icon" type="image/png" href="favicon.png?v=1" />
+	<link href="https://fonts.cdnfonts.com/css/google-sans" rel="stylesheet" />
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&display=swap" rel="stylesheet" />
+	<style>
+		* { margin: 0; padding: 0; box-sizing: border-box; }
+
+		:root {
+			--ink: #111111;
+			--ink-2: #333333;
+			--ink-soft: rgba(51, 51, 51, 0.72);
+		}
+
+		html, body { min-height: 100%; }
+		html { scroll-behavior: smooth; }
+
+		body {
+			background: #fff;
+			font-family: "Product Sans", "Inter", Arial, sans-serif;
+			color: var(--ink-2);
+			overflow-x: hidden;
+			-webkit-font-smoothing: antialiased;
+		}
+
+		.site-logo {
+			position: fixed;
+			top: 16px;
+			left: 18px;
+			width: 44px;
+			height: 44px;
+			z-index: 10;
+			border-radius: 10px;
+			transition: transform 0.15s ease;
+		}
+		.site-logo:hover { transform: scale(1.06); }
+		.site-logo img {
+			width: 100%;
+			height: 100%;
+			object-fit: contain;
+			display: block;
+			filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.18));
+		}
+
+		.page-title {
+			position: fixed;
+			top: clamp(20px, 4vh, 40px);
+			left: 0;
+			right: 0;
+			margin: 0;
+			text-align: center;
+			font-size: clamp(13px, 1.4vw, 16px);
+			font-weight: 600;
+			letter-spacing: 0.04em;
+			color: var(--ink-2);
+			opacity: 0.82;
+			pointer-events: none;
+			z-index: 5;
+		}
+
+		.legal-head {
+			max-width: 1180px;
+			margin: 0 auto;
+			padding: clamp(104px, 15vh, 150px) clamp(20px, 4vw, 56px) clamp(20px, 3vh, 34px);
+		}
+		.legal-head h1 {
+			font-size: clamp(36px, 4.4vw, 56px);
+			font-weight: 500;
+			letter-spacing: -0.025em;
+			line-height: 1.05;
+			color: var(--ink);
+		}
+		.legal-intro {
+			margin-top: 18px;
+			max-width: 68ch;
+			font-size: clamp(15px, 1.3vw, 17px);
+			line-height: 1.6;
+			color: var(--ink-soft);
+		}
+		.legal-meta {
+			margin-top: 12px;
+			font-size: 13px;
+			color: rgba(51, 51, 51, 0.55);
+		}
+
+		.about {
+			max-width: 1180px;
+			margin: 0 auto;
+			padding: 0 clamp(20px, 4vw, 56px) clamp(48px, 8vh, 80px);
+		}
+		.about-section {
+			padding: clamp(28px, 4.2vh, 42px) 0;
+			border-top: 1px solid rgba(17, 17, 17, 0.08);
+			scroll-margin-top: 24px;
+		}
+		.about-section h2 {
+			margin-bottom: 14px;
+			font-size: clamp(22px, 2.2vw, 28px);
+			font-weight: 500;
+			letter-spacing: -0.02em;
+			color: var(--ink);
+		}
+		.about-text {
+			max-width: 74ch;
+			font-size: clamp(15px, 1.2vw, 16.5px);
+			line-height: 1.65;
+			color: var(--ink-soft);
+		}
+		.about-text + .about-text { margin-top: 12px; }
+		.about-text strong { font-weight: 600; color: var(--ink); }
+		.about-text a, .about-list a {
+			color: var(--ink);
+			text-decoration: none;
+			border-bottom: 1px solid rgba(51, 51, 51, 0.3);
+		}
+		.about-text a:hover, .about-list a:hover { border-bottom-color: var(--ink); }
+		.about-list {
+			list-style: none;
+			display: grid;
+			gap: 14px;
+			max-width: 880px;
+			margin-top: 8px;
+		}
+		.about-list li {
+			padding-top: 12px;
+			border-top: 1px solid rgba(17, 17, 17, 0.08);
+			font-size: clamp(14.5px, 1.15vw, 16px);
+			line-height: 1.6;
+			color: var(--ink-soft);
+		}
+		.about-list b {
+			display: block;
+			margin-bottom: 3px;
+			font-weight: 600;
+			color: var(--ink);
+		}
+
+		.page-foot {
+			max-width: 1180px;
+			margin: 0 auto;
+			padding: 0 clamp(20px, 4vw, 56px) clamp(36px, 6vh, 64px);
+			display: flex;
+			flex-wrap: wrap;
+			gap: 10px 22px;
+			align-items: center;
+			justify-content: space-between;
+			font-size: 13px;
+			color: rgba(51, 51, 51, 0.58);
+		}
+		.page-foot a {
+			color: var(--ink-2);
+			text-decoration: underline;
+			text-underline-offset: 3px;
+		}
+		.page-foot a:hover { color: var(--ink); }
+		.page-foot a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+		.page-foot nav { display: flex; flex-wrap: wrap; gap: 18px; }
+
+		@media (max-width: 640px) {
+			.site-logo { top: 6px; left: 10px; width: 40px; height: 40px; }
+			.page-title { display: none; }
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			html { scroll-behavior: auto; }
+		}
+	</style>
+</head>
+<body>
+	<a class="site-logo" href="index.html" aria-label="Phantom home">
+		<img src="site-logo.png?v=1" alt="Phantom" draggable="false" />
+	</a>
+	<p class="page-title">Terms of Use</p>
+
+	<header class="legal-head">
+		<h1>Terms of Use</h1>
+		<p class="legal-intro">These terms explain the rules for using Phantom at phant.work. By using the site, you agree to them. If you do not agree, please do not use Phantom.</p>
+		<p class="legal-meta">Last updated: December 16, 2026</p>
+	</header>
+
+	<div class="about">
+		<section class="about-section" id="service" aria-labelledby="service-heading">
+			<h2 id="service-heading">What Phantom is</h2>
+			<p class="about-text">Phantom is a free website that helps you find and open browser games in one place. It also offers optional accounts, friends, messages, calls and a downloadable copy that runs from your own computer.</p>
+			<p class="about-text">Most of the games in the list were made by other people and belong to their creators. Phantom does not claim ownership of those games. Some games load from their creators' own websites or servers. Phantom keeps a list and opens the game inside a player page; the creator's rules may also apply to that game.</p>
+		</section>
+
+		<section class="about-section" id="accounts" aria-labelledby="accounts-heading">
+			<h2 id="accounts-heading">Accounts</h2>
+			<p class="about-text">You can play games without an account. You need an account to use friends, messages and calls. Keep your sign-in details private, and do not use another person's account. You are responsible for what happens under your account. Tell us at <strong>phantom63457@gmail.com</strong> if you think someone else has access to it.</p>
+			<p class="about-text">If you are under 13, do not create an account. If you are under 18, ask a parent or guardian before using account features.</p>
+		</section>
+
+		<section class="about-section" id="acceptable-use" aria-labelledby="use-heading">
+			<h2 id="use-heading">Acceptable use</h2>
+			<p class="about-text">Please use Phantom fairly. You agree not to:</p>
+			<ul class="about-list">
+				<li><b>Break the rules or the law</b>Do not use Phantom for anything illegal, or to harm or threaten another person.</li>
+				<li><b>Harass or spam</b>Do not send abuse, unwanted messages, scams or spam through chats, calls or profiles.</li>
+				<li><b>Attack the service</b>Do not try to break into the site, its servers or other accounts, overload the service, or get around limits on the site.</li>
+				<li><b>Upload harmful content</b>Do not send viruses, illegal images or other content you do not have the right to share.</li>
+			</ul>
+			<p class="about-text">We may remove content or suspend an account that breaks these rules.</p>
+		</section>
+
+		<section class="about-section" id="messages" aria-labelledby="messages-heading">
+			<h2 id="messages-heading">Messages, photos and calls</h2>
+			<p class="about-text">You keep ownership of the messages, drawings, photos and videos you send. You give Phantom permission to store, copy and send them as needed to deliver them to the people in your chat. Messages and photos are visible to the people you send them to. Do not send private or illegal content to others.</p>
+		</section>
+
+		<section class="about-section" id="ads" aria-labelledby="ads-heading">
+			<h2 id="ads-heading">Ads</h2>
+			<p class="about-text">Phantom is free because ads may be shown on some pages. Ads, when shown, are served by Google AdSense. Google and its partners may use cookies to choose ads, as described in our <a href="privacy.html">Privacy Policy</a>. Do not click ads on purpose or try to create fake clicks or views.</p>
+		</section>
+
+		<section class="about-section" id="third-party" aria-labelledby="third-party-heading">
+			<h2 id="third-party-heading">Third-party games and links</h2>
+			<p class="about-text">Games made by other people, and any links to other websites, are outside Phantom's control. Their own terms and privacy policies apply. Phantom does not promise that a third-party game will always be online or work as expected. If a game owner asks us to remove a game from the list, we will remove it.</p>
+		</section>
+
+		<section class="about-section" id="changes" aria-labelledby="changes-heading">
+			<h2 id="changes-heading">Availability and changes</h2>
+			<p class="about-text">Phantom is a small independent project. Games and features can be added, changed or removed at any time, and the site may be unavailable for a while during fixes or updates. We do not promise that the site or any game will always be available.</p>
+		</section>
+
+		<section class="about-section" id="liability" aria-labelledby="liability-heading">
+			<h2 id="liability-heading">No warranty and limits</h2>
+			<p class="about-text">Phantom is provided "as is" and "as available", without warranties of any kind, to the extent the law allows. We are not responsible for indirect losses, lost data or losses caused by third-party games or websites. Nothing in these terms limits rights that the law does not allow us to limit.</p>
+		</section>
+
+		<section class="about-section" id="updates" aria-labelledby="updates-heading">
+			<h2 id="updates-heading">Changes to these terms</h2>
+			<p class="about-text">We may update these terms when the site changes. The date at the top of this page will change when we do. If you keep using Phantom after an update, the new terms apply.</p>
+		</section>
+
+		<section class="about-section" id="contact" aria-labelledby="contact-heading">
+			<h2 id="contact-heading">Contact</h2>
+			<p class="about-text">Questions about these terms can go to <strong>phantom63457@gmail.com</strong>. You can also read our <a href="privacy.html">Privacy Policy</a> or visit the <a href="contact.html">Contact page</a>.</p>
+		</section>
+	</div>
+
+	<footer class="page-foot">
+		<span>Phantom &middot; Last updated December 16, 2026</span>
+		<nav aria-label="Other pages">
+			<a href="index.html">Home</a>
+			<a href="about.html">About</a>
+			<a href="downloads.html">Downloads</a>
+			<a href="privacy.html">Privacy</a>
+			<a href="terms.html">Terms</a>
+			<a href="contact.html">Contact</a>
+		</nav>
+	</footer>
+</body>
+</html>

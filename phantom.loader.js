@@ -74,7 +74,7 @@
 	}
 
 	/* The page's own query string is kept in the real URL, where page scripts
-	   read it (player.html?2048, siteloader.html?s=tiktok). */
+	   read it (player.html?2048, flash.html?run3). */
 	var hashPage = pageFromHash(location.hash);
 	var path = hashPage + (location.search || hashQuery(location.hash));
 

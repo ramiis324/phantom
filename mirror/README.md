@@ -27,10 +27,9 @@ mirror serves the new code.
 
 ## Where the pages come from (the backup copies)
 
-`github.io` is blocked on some school and office networks while the mirror host
-is not, so the loader does not trust one copy. `BASES` lists every copy of the
-site, best first, and each request asks them in order until one answers the
-page; whichever answers is used for every resource URL in that page.
+The loader does not trust one copy. `BASES` lists every copy of the site, best
+first, and each request asks them in order until one answers the page;
+whichever answers is used for every resource URL in that page.
 
 | Base | What it is |
 | --- | --- |
@@ -76,8 +75,7 @@ network that blocks GitHub still reaches a full, same-origin copy:
    no pipeline editing needed. Wait for it to pass under **Build → Pipelines**.
 3. GitLab serves it at `https://<namespace>.gitlab.io/phantom/` — the same
    `/<project>/` shape as Pages, so every relative URL works unchanged.
-4. Add that address to `BASES` in `mirror/index.html` and to `SITE_REPOS` in
-   `siteloader.html`, then push.
+4. Add that address to `BASES` in `mirror/index.html`, then push.
 
 ## Why the pages stay on the mirror's domain
 

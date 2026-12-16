@@ -2,14 +2,104 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 	<url>
 		<loc>https://phant.work/</loc>
-		<lastmod>2026-12-10</lastmod>
+		<lastmod>2026-12-16</lastmod>
 		<changefreq>weekly</changefreq>
 		<priority>1.0</priority>
 	</url>
 	<url>
-		<loc>https://phant.work/downloads.html</loc>
-		<lastmod>2026-12-10</lastmod>
+		<loc>https://phant.work/guides.html</loc>
+		<lastmod>2026-12-16</lastmod>
+		<changefreq>weekly</changefreq>
+		<priority>0.8</priority>
+	</url>
+	<url>
+		<loc>https://phant.work/about.html</loc>
+		<lastmod>2026-12-16</lastmod>
 		<changefreq>monthly</changefreq>
 		<priority>0.6</priority>
+	</url>
+	<url>
+		<loc>https://phant.work/downloads.html</loc>
+		<lastmod>2026-12-16</lastmod>
+		<changefreq>monthly</changefreq>
+		<priority>0.6</priority>
+	</url>
+	<url>
+		<loc>https://phant.work/guide-how-to-play-on-phantom.html</loc>
+		<lastmod>2026-12-16</lastmod>
+		<changefreq>monthly</changefreq>
+		<priority>0.7</priority>
+	</url>
+	<url>
+		<loc>https://phant.work/guide-2048.html</loc>
+		<lastmod>2026-12-16</lastmod>
+		<changefreq>monthly</changefreq>
+		<priority>0.7</priority>
+	</url>
+	<url>
+		<loc>https://phant.work/guide-1v1-lol.html</loc>
+		<lastmod>2026-12-16</lastmod>
+		<changefreq>monthly</changefreq>
+		<priority>0.7</priority>
+	</url>
+	<url>
+		<loc>https://phant.work/guide-little-alchemy-2.html</loc>
+		<lastmod>2026-12-16</lastmod>
+		<changefreq>monthly</changefreq>
+		<priority>0.7</priority>
+	</url>
+	<url>
+		<loc>https://phant.work/guide-slope.html</loc>
+		<lastmod>2026-12-16</lastmod>
+		<changefreq>monthly</changefreq>
+		<priority>0.7</priority>
+	</url>
+	<url>
+		<loc>https://phant.work/guide-motox3m.html</loc>
+		<lastmod>2026-12-16</lastmod>
+		<changefreq>monthly</changefreq>
+		<priority>0.7</priority>
+	</url>
+	<url>
+		<loc>https://phant.work/guide-subway-surfers.html</loc>
+		<lastmod>2026-12-16</lastmod>
+		<changefreq>monthly</changefreq>
+		<priority>0.7</priority>
+	</url>
+	<url>
+		<loc>https://phant.work/guide-bitlife.html</loc>
+		<lastmod>2026-12-16</lastmod>
+		<changefreq>monthly</changefreq>
+		<priority>0.7</priority>
+	</url>
+	<url>
+		<loc>https://phant.work/guide-retro-bowl.html</loc>
+		<lastmod>2026-12-16</lastmod>
+		<changefreq>monthly</changefreq>
+		<priority>0.7</priority>
+	</url>
+	<url>
+		<loc>https://phant.work/guide-cookie-clicker.html</loc>
+		<lastmod>2026-12-16</lastmod>
+		<changefreq>monthly</changefreq>
+		<priority>0.7</priority>
+	</url>
+	<url>
+		<loc>https://phant.work/privacy.html</loc>
+		<lastmod>2026-12-16</lastmod>
+		<changefreq>yearly</changefreq>
+		<priority>0.3</priority>
+	</url>
+	<url>
+		<loc>https://phant.work/terms.html</loc>
+		<lastmod>2026-12-16</lastmod>
+		<changefreq>yearly</changefreq>
+		<priority>0.3</priority>
+	</url>
+	<url>
+		<loc>https://phant.work/contact.html</loc>
+		<lastmod>2026-12-16</lastmod>
+		<changefreq>yearly</changefreq>
+		<priority>0.4</priority>
 	</url>
 </urlset>

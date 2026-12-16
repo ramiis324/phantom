@@ -17,9 +17,9 @@
 	<meta property="og:url" content="https://phant.work/about.html" />
 	<meta property="og:image" content="https://phant.work/site-logo-large.png" />
 	<meta name="twitter:card" content="summary_large_image" />
-	<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8269770295880336"
-		crossorigin="anonymous"></script>
-	<script src="incognito-tab.js?v=2"></script>
+	<script>
+		(function(){var h=location.hostname.toLowerCase();if(h!=='phant.work'&&h!=='www.phant.work')return;var s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8269770295880336';document.head.appendChild(s);})();
+	</script>
 	<link rel="icon" type="image/png" href="favicon.png?v=1" />
 	<link href="https://fonts.cdnfonts.com/css/google-sans" rel="stylesheet" />
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -255,11 +255,10 @@
 
 		.page-foot a {
 			color: var(--ink-2);
-			text-decoration: none;
-			border-bottom: 1px solid rgba(51, 51, 51, 0.25);
-			padding-bottom: 1px;
+			text-decoration: underline;
+			text-underline-offset: 3px;
 		}
-		.page-foot a:hover { border-bottom-color: var(--ink); }
+		.page-foot a:hover { color: var(--ink); }
 		.page-foot a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 		.page-foot nav { display: flex; flex-wrap: wrap; gap: 18px; }
 
@@ -294,7 +293,7 @@
 		<section class="hero" aria-labelledby="about-title">
 			<div class="hero-copy">
 				<h1 class="hero-title" id="about-title">About Phantom</h1>
-				<p class="hero-desc">Phantom is a free web page that holds games, films, a private browser and a messenger. Everything runs in your own browser, so there is nothing to install.</p>
+				<p class="hero-desc">Phantom is a free web page that holds a large list of browser games and a messenger. Everything runs in your own browser, so there is nothing to install to play.</p>
 				<a class="dl-btn" href="index.html">
 					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 						<path d="M5 12h14"></path>
@@ -313,34 +312,32 @@
 	<div class="about">
 		<section class="about-section" id="what-is-phantom" aria-labelledby="what-heading">
 			<h2 id="what-heading">What Phantom is</h2>
-			<p class="about-text">Phantom is one page that opens four things: a list of browser games, a small shelf of films, a private browser, and a messenger. You can use the games and the films without an account. The messenger needs one, because it keeps your friends and your chats.</p>
-			<p class="about-text">Most of the games are made by other people. Phantom keeps a list of them and opens them inside its own page. A few small games are stored with Phantom itself, so they work even when another site is down.</p>
-			<p class="about-text">The private browser opens another site inside Phantom. It helps when a school or work network blocks a page you need.</p>
+			<p class="about-text">Phantom is one page that opens two main things: a list of browser games and a messenger. You can play games without an account. The messenger needs one, because it keeps your friends and your chats.</p>
+			<p class="about-text">Most of the games are made by other people. Phantom keeps a list of them, sorts them into categories, and opens them in its own player page. A few games are stored with Phantom itself, so they keep working even when another site is down.</p>
 		</section>
 
 		<section class="about-section" id="what-you-can-do" aria-labelledby="do-heading">
 			<h2 id="do-heading">What you can do here</h2>
 			<ul class="about-list">
 				<li><b>Play games</b>Over 600 games in one list. Search it, keep favourites, and see what you played last.</li>
-				<li><b>Watch films</b>A small set of films, with a player that keeps your place.</li>
-				<li><b>Open other sites</b>The private browser loads a site through Phantom, so a block on your network can be stepped around.</li>
+				<li><b>Read the guides</b><a href="guides.html">Game guides</a> explain how to play popular games and how to get better at them.</li>
 				<li><b>Talk to friends</b>Send messages, photos and videos, make group chats, and start a call from the Calls tab.</li>
 				<li><b>Keep a profile</b>A name and a picture are enough. Friends see who you are, and nothing more.</li>
-				<li><b>Take it with you</b>The Download page hands you a copy of Phantom that runs from your own computer.</li>
+				<li><b>Take it with you</b>The <a href="downloads.html">Downloads page</a> gives you a copy of Phantom that runs from your own computer.</li>
 			</ul>
 		</section>
 
 		<section class="about-section" id="free" aria-labelledby="free-heading">
 			<h2 id="free-heading">How it stays free</h2>
-			<p class="about-text">Phantom costs you nothing, and no page asks for a card. The domain and the servers are paid for by the ads on some pages.</p>
-			<p class="about-text">Google serves these ads, and its code may set cookies in your browser to choose them. You can change which ads you see in your Google ad settings. Phantom does not sell anything about you to anyone.</p>
+			<p class="about-text">Phantom costs you nothing, and no page asks for a card. The domain and the servers are paid for by ads on some pages.</p>
+			<p class="about-text">When ads are shown, Google serves them, and its code may set cookies in your browser to choose them. Read our <a href="privacy.html">Privacy Policy</a> for the full cookie details, and visit <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener">Google Ads Settings</a> to change which ads you see. Phantom does not sell anything about you to anyone.</p>
 		</section>
 
 		<section class="about-section" id="account" aria-labelledby="account-heading">
 			<h2 id="account-heading">Your account and your data</h2>
-			<p class="about-text">You do not need an account to play a game or watch a film. You need one for friends, messages and calls.</p>
+			<p class="about-text">You do not need an account to play a game. You need one for friends, messages and calls.</p>
 			<p class="about-text">An account holds a name and a picture. An email address is only used to sign in. Phantom never asks for your real name, your address or your phone number.</p>
-			<p class="about-text">Your game progress and your bookmarks are kept in your own browser. When you are signed in, a copy goes to your account, so a second browser keeps the same progress. Your profile, friends and messages are kept in a database.</p>
+			<p class="about-text">Your game progress and your favourites are kept in your own browser. When you are signed in, a copy goes to your account, so a second browser keeps the same progress. Your profile, friends and messages are kept in a database. The <a href="privacy.html">Privacy Policy</a> explains what is stored and how to ask for deletion.</p>
 		</section>
 
 		<section class="about-section" id="who" aria-labelledby="who-heading">
@@ -351,16 +348,20 @@
 
 		<section class="about-section" id="contact" aria-labelledby="contact-heading">
 			<h2 id="contact-heading">Contact</h2>
-			<p class="about-text">Found a game that will not load, a film that will not play, or a problem with your account? Send a message to <strong>rydr</strong> on the Messages tab. That is the quickest way to reach the people who run Phantom.</p>
-			<p class="about-text">Please say which page you were on and what happened. A screenshot helps.</p>
+			<p class="about-text">Found a game that will not load, or have a problem with your account? Email <strong>phantom63457@gmail.com</strong>, or send a message to <strong>rydr</strong> on the Messages tab if you have an account.</p>
+			<p class="about-text">More ways to reach us are on the <a href="contact.html">Contact page</a>. Please say which page you were on and what happened. A screenshot helps.</p>
 		</section>
 	</div>
 
 	<footer class="page-foot">
-		<span>Phantom &middot; Last updated December 2026</span>
+		<span>Phantom &middot; Last updated December 16, 2026</span>
 		<nav aria-label="Other pages">
 			<a href="index.html">Home</a>
+			<a href="about.html">About</a>
 			<a href="downloads.html">Downloads</a>
+			<a href="privacy.html">Privacy</a>
+			<a href="terms.html">Terms</a>
+			<a href="contact.html">Contact</a>
 		</nav>
 	</footer>
 </body>
