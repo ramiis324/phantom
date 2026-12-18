@@ -1,16 +1,20 @@
-/* stats.js — owner-only statistics dashboard (stats.html).
+/* stats.js — private statistics dashboard (stats.html).
  *
- * Data comes from the Supabase RPC `stats_overview()` (see stats-schema.sql).
- * Until that SQL is installed the page falls back to reading the public
- * tables directly so account/message totals still show.
+ * Open to the same allow list as friend-web.html (the "rydr" and "cddd"
+ * accounts) instead of a sign-in screen: it reads the account this browser
+ * is using from localStorage, then asks Supabase Auth as a fallback.
  *
- * The view chart uses Supabase Realtime presence ("rcdn-online", the same
- * channel online.js uses) so "Online now" matches the pill on the site.
+ * Data comes from the Supabase RPC `stats_overview()` (see stats-schema.sql),
+ * which is readable with the anon key. Until that SQL is installed the page
+ * falls back to reading the public tables directly so the other totals show.
+ *
+ * "Online now" uses Supabase Realtime presence ("rcdn-online", the same
+ * channel online.js uses) so it matches the pill on the site.
  */
 (function () {
 	"use strict";
 
-	var OWNER_EMAILS = ["phantom63457@gmail.com"];
+	var ALLOWED = ["rydr", "cddd"];
 	var SVG_NS = "http://www.w3.org/2000/svg";
 	var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 	var AVATAR_COLORS = ["#8ef04a", "#4fc3f7", "#ff6fb5", "#ffd166", "#b388ff", "#ff8a5c", "#5eead4"];
@@ -18,11 +22,9 @@
 
 	var state = {
 		sb: null,
-		session: null,
-		user: null,
+		allowed: false,
 		overview: null,
 		mode: "live",
-		signinEmail: "",
 		ribbonMode: "views",
 		loadedAt: 0,
 		loading: false,
@@ -188,55 +190,69 @@
 	}
 
 	/* ------------------------------------------------------------------ */
-	/* Auth messages                                                       */
+	/* Access: same allow list as friend-web.html                          */
 	/* ------------------------------------------------------------------ */
 
-	function authMessage(err) {
-		var msg = String((err && (err.message || err.error_description || err.msg)) || "").trim();
-		var low = msg.toLowerCase();
-		if (!low) return "Something went wrong. Try again.";
-		if (low.indexOf("provider is not enabled") !== -1 || low.indexOf("unsupported provider") !== -1) {
-			return "Google sign-in is not available right now. Use email instead.";
-		}
-		if (low.indexOf("only request this after") !== -1 || low.indexOf("for security purposes") !== -1) {
-			var m = msg.match(/(\d+)\s*(?:seconds?|s)\b/i);
-			var secs = m ? Number(m[1]) : 0;
-			return "A code was just sent. Check your inbox" + (secs > 1 ? ", or wait " + secs + "s" : ", or wait a moment") + " before asking for another.";
-		}
-		if (low.indexOf("rate limit") !== -1 || low.indexOf("too many") !== -1 || low.indexOf("over_email_send_rate_limit") !== -1) {
-			return "Too many codes requested. Wait a minute, then try again.";
-		}
-		if (low.indexOf("error sending") !== -1) {
-			return "We could not send the email. Try again in a moment.";
-		}
-		if (low.indexOf("redirect") !== -1 || low.indexOf("not allowed") !== -1 || low.indexOf("invalid url") !== -1) {
-			return "Sign-in could not start. Reload the page and try again.";
-		}
-		if ((low.indexOf("invalid") !== -1 || low.indexOf("expired") !== -1) && (low.indexOf("token") !== -1 || low.indexOf("otp") !== -1 || low.indexOf("code") !== -1)) {
-			return "That code is wrong or has expired. Ask for a new one.";
-		}
-		if (low.indexOf("email") !== -1 && (low.indexOf("invalid") !== -1 || low.indexOf("valid") !== -1)) {
-			return "That email does not look right.";
-		}
-		return msg;
+	function pass(name) {
+		return !!name && ALLOWED.indexOf(String(name).trim().toLowerCase()) !== -1;
 	}
 
-	function isRateLimitError(err) {
-		var msg = String((err && (err.message || err.error_description)) || "");
-		return /rate limit|too many|only request this after|for security purposes|over_email_send_rate_limit/i.test(msg);
+	/* The site keeps the profile this browser is using in social.v1, which is
+	   the same value the messenger shows at the top of its own page. That is
+	   the first answer, because it is there even when no sign-in token is. */
+	function localProfile() {
+		try {
+			var p = (JSON.parse(localStorage.getItem("social.v1") || "null") || {}).profile;
+			if (p && p.id) return { id: String(p.id), name: String(p.username || "") };
+		} catch (e) {}
+		return null;
 	}
 
-	function setLockMsg(text, kind) {
-		var node = $("lock-msg");
-		if (!node) return;
-		node.textContent = text || "";
-		node.className = "lock-msg" + (kind ? " is-" + kind : "");
+	/* The accounts list keeps one record per account, with its name. */
+	function rememberedName(id) {
+		try {
+			var list = JSON.parse(localStorage.getItem("phantom.accounts.v1") || "[]") || [];
+			for (var i = 0; i < list.length; i++) {
+				var a = list[i];
+				if (!a || !a.id || String(a.id) !== String(id)) continue;
+				return String(a.username || (a.profile && a.profile.username) || "");
+			}
+		} catch (e) {}
+		return "";
+	}
+
+	/* The database answers for a browser that holds a sign-in but no saved
+	   profile yet. */
+	async function remoteName() {
+		try {
+			if (!state.sb) return "";
+			var got = await state.sb.auth.getSession();
+			var user = got && got.data && got.data.session && got.data.session.user;
+			if (!user) return "";
+			var row = await state.sb.from("profiles").select("username").eq("auth_id", user.id).maybeSingle();
+			var name = row && row.data && row.data.username;
+			if (!name) {
+				var byId = await state.sb.from("profiles").select("username").eq("id", user.id).maybeSingle();
+				name = byId && byId.data && byId.data.username;
+			}
+			return String(name || "");
+		} catch (e) { return ""; }
+	}
+
+	/* A missing session, a failed request or an unknown name all count as
+	   "no". This stops a visitor; it cannot hide the page file itself. */
+	async function checkAccess() {
+		var here = localProfile();
+		var seen = (here && (here.name || rememberedName(here.id))) || "";
+		if (pass(seen)) return { ok: true, seen: seen };
+		var remote = await remoteName();
+		if (pass(remote)) return { ok: true, seen: remote };
+		return { ok: false, seen: seen || remote };
 	}
 
 	/* ------------------------------------------------------------------ */
-	/* Views: lock / skeleton / dashboard                                  */
+	/* Views: block / skeleton / dashboard                                 */
 	/* ------------------------------------------------------------------ */
-
 	function showView(kind) {
 		$("lock-view").hidden = kind !== "lock";
 		$("skeleton-view").hidden = kind !== "skeleton";
@@ -268,146 +284,19 @@
 		if (!state.overview) showView("none");
 	}
 
-	function showLock() {
+	function showBlocked(seen) {
 		hideBanners();
-		$("signout-btn").hidden = true;
+		state.allowed = false;
 		$("refresh-btn").hidden = true;
 		$("updated-pill").hidden = true;
-		$("notallowed-box").hidden = true;
-		$("signin-options").hidden = false;
-		$("code-form").hidden = true;
-		$("lock-title").textContent = "Owner stats";
+		$("lock-title").textContent = "Private stats";
 		var desc = $("lock-desc");
-		desc.hidden = false;
-		desc.textContent = "Sign in with the owner account to see Phantom's numbers.";
-		setLockMsg("", "");
+		if (desc) {
+			desc.textContent = seen
+				? "This page is private. This browser is signed in as " + seen + "."
+				: "This page is private. Sign in on the main site with an allowed account, then open this page from the same address.";
+		}
 		showView("lock");
-	}
-
-	function showNotAllowed(setup) {
-		hideBanners();
-		$("signout-btn").hidden = false;
-		$("refresh-btn").hidden = true;
-		$("updated-pill").hidden = true;
-		var email = (state.user && state.user.email) || "this account";
-		$("signin-options").hidden = true;
-		$("code-form").hidden = true;
-		$("notallowed-box").hidden = false;
-		var desc = $("lock-desc");
-		desc.hidden = true;
-		$("lock-title").textContent = "Owner stats";
-		$("notallowed-text").textContent = setup
-			? "Signed in as " + email + ". Stats are not set up yet, and this account is not on the owner list. Sign in with phantom63457@gmail.com instead."
-			: "Signed in as " + email + ". This account cannot view stats. Add this email to stats_admins in Supabase, or sign in with another account.";
-		setLockMsg("", "");
-		showView("lock");
-	}
-
-	/* ------------------------------------------------------------------ */
-	/* Sign-in actions                                                     */
-	/* ------------------------------------------------------------------ */
-
-	async function onGoogle() {
-		if (!state.sb) return;
-		setLockMsg("", "");
-		var btn = $("google-btn");
-		btn.disabled = true;
-		try {
-			var res = await state.sb.auth.signInWithOAuth({
-				provider: "google",
-				options: { redirectTo: location.origin + location.pathname }
-			});
-			if (res && res.error) {
-				setLockMsg(authMessage(res.error), "error");
-				btn.disabled = false;
-				return;
-			}
-			/* Success navigates away. Re-enable in case the browser blocks it. */
-			setTimeout(function () { btn.disabled = false; }, 5000);
-		} catch (e) {
-			setLockMsg(authMessage(e), "error");
-			btn.disabled = false;
-		}
-	}
-
-	async function onSendCode() {
-		var input = $("email-input");
-		var email = String(input.value || "").trim().toLowerCase();
-		if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
-			setLockMsg("Enter a valid email address.", "error");
-			input.focus();
-			return;
-		}
-		state.signinEmail = email;
-		setLockMsg("", "");
-		var btn = $("send-code-btn");
-		var old = btn.textContent;
-		btn.disabled = true;
-		btn.textContent = "Sending\u2026";
-		try {
-			var res = await state.sb.auth.signInWithOtp({
-				email: email,
-				options: { shouldCreateUser: true }
-			});
-			if (res && res.error) {
-				setLockMsg(authMessage(res.error), "error");
-				if (isRateLimitError(res.error)) $("code-form").hidden = false;
-			} else {
-				$("code-form").hidden = false;
-				setLockMsg("Code sent to " + email + ". Check your inbox.", "ok");
-				var code = $("code-input");
-				if (code) { code.value = ""; code.focus(); }
-			}
-		} catch (e) {
-			setLockMsg(authMessage(e), "error");
-		} finally {
-			btn.disabled = false;
-			btn.textContent = old;
-		}
-	}
-
-	async function onVerifyCode() {
-		var input = $("code-input");
-		var digits = String(input.value || "").replace(/\D/g, "");
-		var email = state.signinEmail || String($("email-input").value || "").trim().toLowerCase();
-		if (!email) {
-			setLockMsg("Enter your email first.", "error");
-			return;
-		}
-		if (digits.length < 6 || digits.length > 10) {
-			setLockMsg("Enter the full code from the email.", "error");
-			input.focus();
-			return;
-		}
-		setLockMsg("", "");
-		var btn = $("verify-btn");
-		var old = btn.textContent;
-		btn.disabled = true;
-		btn.textContent = "Checking\u2026";
-		try {
-			var res = await state.sb.auth.verifyOtp({ email: email, token: digits, type: "email" });
-			if (res && res.error) {
-				setLockMsg(authMessage(res.error), "error");
-				return;
-			}
-			setLockMsg("Signed in. Loading stats\u2026", "ok");
-			await init();
-		} catch (e) {
-			setLockMsg(authMessage(e), "error");
-		} finally {
-			btn.disabled = false;
-			btn.textContent = old;
-		}
-	}
-
-	async function signOut() {
-		disconnectPresence();
-		try { await state.sb.auth.signOut(); } catch (e) {}
-		state.session = null;
-		state.user = null;
-		state.overview = null;
-		state.loadedAt = 0;
-		location.reload();
 	}
 
 	/* ------------------------------------------------------------------ */
@@ -424,8 +313,8 @@
 	function isMissingFunction(err) {
 		if (!err) return false;
 		var code = String(err.code || "");
-		if (code === "PGRST202" || code === "42883" || code === "PGRST205") return true;
-		return /could not find the function|does not exist|schema cache/i.test(String(err.message || ""));
+		if (code === "PGRST202" || code === "42883" || code === "PGRST205" || code === "42501") return true;
+		return /could not find the function|does not exist|schema cache|permission denied/i.test(String(err.message || ""));
 	}
 
 	function readableError(err) {
@@ -439,25 +328,16 @@
 
 	async function init() {
 		hideBanners();
-		setLockMsg("", "");
-		var sess = null;
-		try {
-			var r = await state.sb.auth.getSession();
-			sess = (r && r.data && r.data.session) || null;
-		} catch (e) {
-			sess = null;
-		}
-		state.session = sess;
-		state.user = (sess && sess.user) || null;
-
-		if (!state.user) {
-			showLock();
+		state.allowed = false;
+		showView("skeleton");
+		var access = await checkAccess();
+		if (!access.ok) {
+			showBlocked(access.seen);
 			return;
 		}
-		$("signout-btn").hidden = false;
+		state.allowed = true;
 		$("refresh-btn").hidden = false;
 		$("updated-pill").hidden = true;
-		showView("skeleton");
 		await loadData(false);
 	}
 
@@ -479,19 +359,7 @@
 			}
 
 			var err = res.error || { message: "No data returned." };
-			if (isNotAllowed(err)) {
-				state.overview = null;
-				showNotAllowed(false);
-				return;
-			}
-
-			if (isMissingFunction(err)) {
-				var email = String((state.user && state.user.email) || "").toLowerCase();
-				if (OWNER_EMAILS.indexOf(email) === -1) {
-					state.overview = null;
-					showNotAllowed(true);
-					return;
-				}
+			if (isMissingFunction(err) || isNotAllowed(err)) {
 				try {
 					var fb = await loadFallback();
 					state.overview = normalizeOverview(fb);
@@ -1342,19 +1210,14 @@
 	}
 
 	function onRefresh() {
-		if (!state.user) return;
+		if (!state.allowed) return;
 		if (state.overview) loadData(true);
 		else init();
 	}
 
 	function wireUi() {
-		$("google-btn").addEventListener("click", onGoogle);
-		$("email-form").addEventListener("submit", function (e) { e.preventDefault(); onSendCode(); });
-		$("code-form").addEventListener("submit", function (e) { e.preventDefault(); onVerifyCode(); });
 		$("refresh-btn").addEventListener("click", onRefresh);
 		$("retry-btn").addEventListener("click", onRefresh);
-		$("signout-btn").addEventListener("click", signOut);
-		$("switch-account-btn").addEventListener("click", signOut);
 
 		$("series-toggle").addEventListener("click", function (e) {
 			var b = e.target && e.target.closest ? e.target.closest("button[data-series]") : null;
@@ -1387,7 +1250,7 @@
 			if (document.visibilityState === "visible") {
 				if (state.presence.channel) trackSelf();
 				updateUpdatedText();
-				if (state.user && state.overview && Date.now() - state.loadedAt >= REFRESH_MS) loadData(false);
+				if (state.allowed && state.overview && Date.now() - state.loadedAt >= REFRESH_MS) loadData(false);
 			} else {
 				untrackSelf();
 				hideChartTip();
@@ -1402,7 +1265,7 @@
 
 		setInterval(function () {
 			if (document.visibilityState !== "visible") return;
-			if (!state.user || !state.overview) return;
+			if (!state.allowed || !state.overview) return;
 			if (Date.now() - state.loadedAt >= REFRESH_MS - 5000) loadData(false);
 		}, REFRESH_MS);
 	}

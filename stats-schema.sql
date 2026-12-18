@@ -1,5 +1,5 @@
 -- =====================================================================
--- Phantom stats dashboard: schema, tracking and owner-only aggregates
+-- Phantom stats dashboard: schema, tracking and private aggregates
 -- =====================================================================
 -- Run this once in the Supabase SQL editor:
 --   Dashboard -> SQL -> New query -> paste this file -> Run.
@@ -11,12 +11,13 @@
 --                      counter. Written only by track_view().
 --   account_activity   one row per account + UTC day, with seconds played.
 --                      Written by note_account_activity() and add_playtime().
---   stats_admins       emails allowed to read stats_overview(). The owner
---                      email is seeded below. Add more owners here later;
---                      the dashboard checks this table on the database side,
---                      so only a signed-in account with a listed email can
---                      read the stats.
---   stats_overview()   one JSON payload for the dashboard (owner only).
+--   stats_admins       old owner list, kept so older installs do not break.
+--                      The dashboard no longer uses it: the page is private
+--                      through the same client-side allow list as
+--                      friend-web.html (the rydr and cddd accounts).
+--   stats_overview()   one JSON payload for the dashboard. It returns
+--                      totals and top pages only, and is readable with the
+--                      anon key because the page has no sign-in step.
 --
 -- All three tables have row level security enabled and NO policies, so the
 -- anon key can never read or write them directly. Only the security definer
@@ -210,7 +211,7 @@ $$;
 revoke all on function public.stats_is_admin() from public, anon, authenticated;
 
 -- ---------------------------------------------------------------------
--- 8. stats_overview: one JSON payload for the dashboard (owner only)
+-- 8. stats_overview: one JSON payload for the dashboard
 -- ---------------------------------------------------------------------
 create or replace function public.stats_overview()
 returns jsonb
@@ -224,10 +225,6 @@ declare
   v_yesterday date := v_today - 1;
   v_result    jsonb;
 begin
-  if not public.stats_is_admin() then
-    raise exception 'not allowed' using errcode = 'P0001';
-  end if;
-
   with
   day_series as (
     select (generate_series(v_today - 29, v_today, interval '1 day'))::date as day
@@ -413,8 +410,7 @@ end;
 $$;
 
 revoke all on function public.stats_overview() from public;
-revoke all on function public.stats_overview() from anon;
-grant execute on function public.stats_overview() to authenticated;
+grant execute on function public.stats_overview() to anon, authenticated;
 
 -- =====================================================================
 -- Optional checks after running (paste one at a time in the SQL editor):
