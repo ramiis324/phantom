@@ -7420,3 +7420,68 @@ body[data-theme][data-theme] .settings-links a:hover { background: var(--t-surfa
   .games-intro p { font-size: 14px; }
   .site-footer { margin-top: -92px; padding-bottom: 170px; }
 }
+
+/* ---------------- Home: Speeding Text counter above the search bar ---------------- */
+.speeding-text-row {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 14px);
+  transform: translateX(-50%);
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  width: max-content;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  pointer-events: none;
+}
+#games-view .games-intro ~ .game-bar { margin-top: 60px; }
+.speeding-text {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: inherit;
+  font-size: clamp(22px, 2vw, 30px);
+  font-weight: 700;
+  font-style: italic;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  color: #111827;
+  color: var(--t-text, #111827);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: pan-y;
+  pointer-events: auto;
+}
+body.theme-night .speeding-text { color: #f3f4f6; }
+body[data-theme][data-theme] .speeding-text { color: var(--t-text); }
+.speeding-text .st-sizer {
+  visibility: hidden;
+  display: block;
+  white-space: nowrap;
+  padding: 0 0.12em;
+}
+.speeding-text .st-visual {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  transform-origin: 50% 60%;
+  will-change: transform, filter;
+  pointer-events: none;
+}
+.speeding-text .st-char { display: inline-block; }
+.speeding-text .st-digit { display: inline-block; will-change: filter; }
+.speeding-text .st-defs { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
+@media (max-width: 640px) {
+  #games-view .games-intro ~ .game-bar { margin-top: 52px; }
+  #games-view .speeding-text { font-size: 24px; }
+}
