@@ -1483,6 +1483,45 @@
   let lastPresenceBeat = 0;
   let presenceStatusCb = null;
 
+  /* ------------------------------------------------------------------ *
+   *  Daily active accounts
+   *  One account_activity row per account per UTC day, for the stats
+   *  dashboard. Written once per browser per day (not on every beat) so
+   *  it stays a single tiny upsert.
+   * ------------------------------------------------------------------ */
+  const ACTIVE_DAY_KEY = "rcdn-active-account-day";
+  let activeNoteDisabled = false;
+  let activeNoted = "";
+
+  function utcDayKey() {
+    const d = new Date();
+    return d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0") + "-" + String(d.getUTCDate()).padStart(2, "0");
+  }
+
+  function noteDailyActivity() {
+    if (MODE !== "supabase" || activeNoteDisabled) return;
+    const id = myId();
+    if (!id || id === JERRY_ID) return;
+    const stamp = utcDayKey() + "|" + id;
+    if (stamp === activeNoted) return;
+    try {
+      if (localStorage.getItem(ACTIVE_DAY_KEY) === stamp) { activeNoted = stamp; return; }
+    } catch (e) {}
+    activeNoted = stamp;
+    sb.rpc("note_account_activity", { p_id: id }).then((r) => {
+      if (r && r.error) {
+        const c = String(r.error.code || "");
+        if (c === "PGRST202" || c === "PGRST205" || c === "42883" || c === "42P01" ||
+            /could not find the function|does not exist|schema cache/i.test(r.error.message || "")) {
+          activeNoteDisabled = true;
+        }
+        activeNoted = "";
+        return;
+      }
+      try { localStorage.setItem(ACTIVE_DAY_KEY, stamp); } catch (e) {}
+    }, () => { activeNoted = ""; });
+  }
+
   function setPresenceStatus(s) {
     presenceStatus = s;
     if (presenceStatusCb) { try { presenceStatusCb(s); } catch (e) {} }
@@ -1520,6 +1559,7 @@
       .update({ last_seen: new Date().toISOString(), status: presenceStatus })
       .eq("id", meId)
       .then(null, (e) => console.warn("[db] presence", e));
+    noteDailyActivity();
   }
 
   /* Presence only has to stay fresher than PRESENCE_ONLINE_MS, so a visible
@@ -2934,6 +2974,7 @@
     return decorateGroup(g);
   }
 
+  if (MODE === "supabase") noteDailyActivity();
   window.DB = DB;
   if (MODE === "local") console.info("[db] local mode active");
 })();

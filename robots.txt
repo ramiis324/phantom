@@ -14,5 +14,6 @@ Disallow: /movie.html
 Disallow: /defense.html
 Disallow: /phantom.html
 Disallow: /login.html
+Disallow: /stats.html
 
 Sitemap: https://phant.work/sitemap.xml
