@@ -267,6 +267,14 @@
   var panning = null;
   var pointer = { x: -9999, y: -9999 };
 
+  /* The page only works when something changes. Physics stops once the web
+     settles, and drawing happens only when a frame is marked dirty. This
+     keeps the browser idle instead of redrawing the whole web every frame. */
+  var physicsAwake = true;
+  var wakeTime = 0;
+  var calm = 0;
+  var dirty = true;
+
   /* Physics constants, tuned for a few dozen to a few hundred people. */
   var REPULSION = 900000;
   var LINK_K = 7;
@@ -294,6 +302,55 @@
     return base + AVATAR_BUCKET + path;
   }
 
+  /* Read every row of a table. One request only returns up to the server
+     row cap (1000 by default), so ask for page after page with .range()
+     and stop only when the whole table has come back. */
+  function fetchAllRows(sb, table, columns, orderBy) {
+    var PAGE = 1000;
+    function query() {
+      var q = sb.from(table).select(columns, { count: "exact" });
+      orderBy.forEach(function (col) { q = q.order(col, { ascending: true }); });
+      return q;
+    }
+    return query().range(0, PAGE - 1).then(function (first) {
+      if (first.error) return { data: [], error: first.error };
+      var out = (first.data || []).slice();
+      var step = out.length;
+      if (!step) return { data: out, error: null };
+      var total = Number.isFinite(first.count) ? first.count : null;
+
+      if (total !== null) {
+        /* The total is known, so the remaining pages load at once. */
+        var ranges = [];
+        for (var from = step; from < total; from += step) {
+          ranges.push(from);
+        }
+        return Promise.all(ranges.map(function (start) {
+          return query().range(start, start + step - 1);
+        })).then(function (results) {
+          for (var i = 0; i < results.length; i++) {
+            if (results[i].error) return { data: [], error: results[i].error };
+            var batch = results[i].data || [];
+            if (batch.length) out.push.apply(out, batch);
+          }
+          return { data: out, error: null };
+        });
+      }
+
+      /* No count came back: keep paging in order until a page is empty. */
+      function next(start) {
+        return query().range(start, start + step - 1).then(function (res) {
+          if (res.error) return { data: [], error: res.error };
+          var batch = res.data || [];
+          if (!batch.length) return { data: out, error: null };
+          out.push.apply(out, batch);
+          return next(start + batch.length);
+        });
+      }
+      return next(step);
+    });
+  }
+
   function loadPeople() {
     /* ?demo=1 skips the database, handy for working on the layout alone. */
     if (/[?&]demo=1/.test(location.search)) {
@@ -311,8 +368,8 @@
       return Promise.resolve({ people: [], links: [], live: false });
     }
     return Promise.all([
-      sb.from("profiles").select("id, username, avatar, avatar_path").limit(4000),
-      sb.from("friendships").select("user_id, friend_id").limit(40000)
+      fetchAllRows(sb, "profiles", "id, username, avatar, avatar_path", ["id"]),
+      fetchAllRows(sb, "friendships", "user_id, friend_id", ["user_id", "friend_id"])
     ]).then(function (res) {
       var prof = res[0], fr = res[1];
       if (prof.error) console.warn("[friend-web] profiles:", prof.error.message);
@@ -499,6 +556,7 @@
     loadImages();
     refreshActive();
     updateAloneButton();
+    wake(true);
 
     statsEl.textContent =
       nodes.length + (nodes.length === 1 ? " person" : " people") + " · " +
@@ -588,62 +646,164 @@
     });
   }
 
+  /* Load avatars a few at a time, so a thousand images do not all hit the
+     network and the decoder at once. Each finished image redraws once. */
   function loadImages() {
+    var queue = [];
     nodes.forEach(function (n) {
       if (!n.image) return;
-      var img = new Image();
-      img.decoding = "async";
-      img.onload = function () {
-        n.imgReady = true;
-      };
-      img.onerror = function () {
-        n.imgReady = false;
-      };
-      img.src = n.image;
-      n.img = img;
+      n.sprite = makeSprite(n);
+      queue.push(n);
     });
+    var active = 0;
+    var MAX_LOADS = 8;
+    function next() {
+      while (active < MAX_LOADS && queue.length) {
+        (function (n) {
+          active++;
+          var img = new Image();
+          img.decoding = "async";
+          img.onload = function () {
+            n.img = img;
+            n.imgReady = true;
+            n.sprite = makeSprite(n);
+            active--;
+            dirty = true;
+            next();
+          };
+          img.onerror = function () {
+            n.imgReady = false;
+            active--;
+            next();
+          };
+          img.src = n.image;
+        })(queue.shift());
+      }
+    }
+    next();
+  }
+
+  var SPRITE_PX = 64;
+
+  /* Draw one person into a small off-screen tile once, then blit that tile
+     each frame. Clipping and scaling an image per node per frame is far too
+     slow when a thousand people are on screen. */
+  function makeSprite(n) {
+    var R = n.r + 5;
+    var cv = document.createElement("canvas");
+    cv.width = SPRITE_PX;
+    cv.height = SPRITE_PX;
+    var c = cv.getContext("2d");
+    var s = SPRITE_PX / (R * 2);
+    c.scale(s, s);
+    var cx = R, cy = R;
+    var g = n.group;
+    if (n.imgReady && n.img && n.img.naturalWidth) {
+      c.save();
+      c.beginPath();
+      c.arc(cx, cy, n.r, 0, TAU);
+      c.clip();
+      var iw = n.img.naturalWidth;
+      var ih = n.img.naturalHeight;
+      var sq = Math.min(iw, ih);
+      c.drawImage(n.img, (iw - sq) / 2, (ih - sq) / 2, sq, sq,
+        cx - n.r, cy - n.r, n.r * 2, n.r * 2);
+      c.restore();
+    } else {
+      c.fillStyle = hsl(g.hue, 42, 34, 1);
+      c.beginPath();
+      c.arc(cx, cy, n.r, 0, TAU);
+      c.fill();
+      c.fillStyle = "#ffffff";
+      c.textAlign = "center";
+      c.textBaseline = "middle";
+      c.font = "600 " + Math.round(n.r * 0.82) + "px Inter, system-ui, sans-serif";
+      c.fillText(n.initial, cx, cy + n.r * 0.04);
+    }
+    c.beginPath();
+    c.arc(cx, cy, n.r + 3.5, 0, TAU);
+    c.strokeStyle = hsl(g.hue, 78, 64, 0.85);
+    c.lineWidth = 2;
+    c.stroke();
+    return cv;
   }
 
   /* ------------------------------------------------------------------ */
   /* Physics                                                             */
   /* ------------------------------------------------------------------ */
 
+  function wake(active) {
+    dirty = true;
+    if (active) {
+      physicsAwake = true;
+      wakeTime = performance.now();
+      calm = 0;
+    }
+  }
+
   function physics(dt) {
-    var steps = 2;
+    var steps = activeList.length > 250 ? 1 : 2;
     var h = dt / steps;
     for (var s = 0; s < steps; s++) stepOnce(h);
+    if (calm > 45 || (performance.now() - wakeTime > 8000 && !dragNode)) {
+      physicsAwake = false;
+    }
   }
 
   function stepOnce(dt) {
     var i, j, a, b;
+    var act = activeList;
+    var count = act.length;
 
-    for (i = 0; i < activeList.length; i++) {
-      activeList[i].fx = 0;
-      activeList[i].fy = 0;
+    for (i = 0; i < count; i++) {
+      act[i].fx = 0;
+      act[i].fy = 0;
     }
 
-    for (i = 0; i < activeList.length; i++) {
-      a = activeList[i];
-      for (j = i + 1; j < activeList.length; j++) {
-        b = activeList[j];
-        var dx = b.x - a.x;
-        var dy = b.y - a.y;
-        var d2 = dx * dx + dy * dy;
-        if (d2 < 1) {
-          dx = Math.random() - 0.5;
-          dy = Math.random() - 0.5;
-          d2 = dx * dx + dy * dy;
+    /* Only nearby people push each other. A grid of cells keeps this close
+       to linear instead of comparing everyone with everyone else. */
+    var CELL = 96;
+    var grid = new Map();
+    for (i = 0; i < count; i++) {
+      a = act[i];
+      var key = Math.floor(a.x / CELL) + "," + Math.floor(a.y / CELL);
+      var bucket = grid.get(key);
+      if (!bucket) { bucket = []; grid.set(key, bucket); }
+      bucket.push(i);
+    }
+
+    for (i = 0; i < count; i++) {
+      a = act[i];
+      var gx = Math.floor(a.x / CELL);
+      var gy = Math.floor(a.y / CELL);
+      for (var ox = -1; ox <= 1; ox++) {
+        for (var oy = -1; oy <= 1; oy++) {
+          var cell = grid.get((gx + ox) + "," + (gy + oy));
+          if (!cell) continue;
+          for (var ci = 0; ci < cell.length; ci++) {
+            j = cell[ci];
+            if (j <= i) continue;
+            b = act[j];
+            var dx = b.x - a.x;
+            var dy = b.y - a.y;
+            var d2 = dx * dx + dy * dy;
+            if (d2 < 1) {
+              dx = Math.random() - 0.5;
+              dy = Math.random() - 0.5;
+              d2 = dx * dx + dy * dy;
+            }
+            var d = Math.sqrt(d2);
+            var minD = a.r + b.r + 12;
+            var force = REPULSION / Math.max(d2, 420);
+            if (d < minD) force += (minD - d) * 70;
+            var ux = dx / d;
+            var uy = dy / d;
+            a.fx -= ux * force;
+            a.fy -= uy * force;
+            b.fx += ux * force;
+            b.fy += uy * force;
+          }
         }
-        var d = Math.sqrt(d2);
-        var minD = a.r + b.r + 12;
-        var force = REPULSION / Math.max(d2, 420);
-        if (d < minD) force += (minD - d) * 70;
-        var ux = dx / d;
-        var uy = dy / d;
-        a.fx -= ux * force;
-        a.fy -= uy * force;
-        b.fx += ux * force;
-        b.fy += uy * force;
       }
     }
 
@@ -665,8 +825,9 @@
     }
 
     var damp = Math.pow(DAMPING, dt * 60);
-    for (i = 0; i < activeList.length; i++) {
-      a = activeList[i];
+    var maxSpeed2 = 0;
+    for (i = 0; i < count; i++) {
+      a = act[i];
       if (a === dragNode) {
         a.vx = 0;
         a.vy = 0;
@@ -683,10 +844,15 @@
       if (speed > MAX_SPEED) {
         a.vx = (a.vx / speed) * MAX_SPEED;
         a.vy = (a.vy / speed) * MAX_SPEED;
+        speed = MAX_SPEED;
       }
+      if (speed > maxSpeed2) maxSpeed2 = speed;
       a.x += a.vx * dt;
       a.y += a.vy * dt;
     }
+
+    if (maxSpeed2 < 3) calm++;
+    else calm = 0;
 
     updateGroupBounds();
   }
@@ -720,7 +886,9 @@
   /* ------------------------------------------------------------------ */
 
   function resize() {
-    size.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    /* A big web draws at 1x pixels: a high-density canvas costs four times
+       the fill work and the difference is hard to see at this zoom. */
+    size.dpr = nodes.length > 400 ? 1 : Math.min(window.devicePixelRatio || 1, 2);
     size.w = window.innerWidth;
     size.h = window.innerHeight;
     stage.width = Math.round(size.w * size.dpr);
@@ -728,6 +896,7 @@
     stage.style.width = size.w + "px";
     stage.style.height = size.h + "px";
     background = null;
+    dirty = true;
   }
 
   function paintBackground() {
@@ -781,23 +950,43 @@
       ctx.fill();
     }
 
-    /* Links. */
-    for (i = 0; i < links.length; i++) {
-      var l = links[i];
-      var lit = hovering && (l.a === hovering || l.b === hovering);
-      var alive = hovering ? (lit ? 0.9 : 0.05) : 0.16;
-      var colour = lit ? l.a.group.hue : 210;
-      ctx.strokeStyle = lit ? hsl(colour, 90, 72, alive) : hsl(215, 40, 85, alive);
-      ctx.lineWidth = (lit ? 1.8 : 1) / k;
+    /* Links. With no hover every link looks the same, so one path and one
+       stroke draws them all. */
+    if (!hovering) {
+      ctx.strokeStyle = hsl(215, 40, 85, 0.16);
+      ctx.lineWidth = 1 / k;
       ctx.beginPath();
-      ctx.moveTo(l.a.x, l.a.y);
-      ctx.lineTo(l.b.x, l.b.y);
+      for (i = 0; i < links.length; i++) {
+        var lk = links[i];
+        ctx.moveTo(lk.a.x, lk.a.y);
+        ctx.lineTo(lk.b.x, lk.b.y);
+      }
       ctx.stroke();
+    } else {
+      for (i = 0; i < links.length; i++) {
+        var l = links[i];
+        var lit = l.a === hovering || l.b === hovering;
+        var alive = lit ? 0.9 : 0.05;
+        var colour = lit ? l.a.group.hue : 210;
+        ctx.strokeStyle = lit ? hsl(colour, 90, 72, alive) : hsl(215, 40, 85, alive);
+        ctx.lineWidth = (lit ? 1.8 : 1) / k;
+        ctx.beginPath();
+        ctx.moveTo(l.a.x, l.a.y);
+        ctx.lineTo(l.b.x, l.b.y);
+        ctx.stroke();
+      }
     }
 
-    /* People. */
+    /* People. Nodes outside the view are skipped. */
+    var left = -view.x / k;
+    var top = -view.y / k;
+    var right = (size.w - view.x) / k;
+    var bottom = (size.h - view.y) / k;
     for (i = 0; i < activeList.length; i++) {
       n = activeList[i];
+      var pad = n.r + 8;
+      if (n.x + pad < left || n.x - pad > right ||
+          n.y + pad < top || n.y - pad > bottom) continue;
       var connected = !hovering || n === hovering || neighbours.has(n.id);
       var alpha = connected ? 1 : 0.18;
       /* People with no friends sit in the halo, one step back. */
@@ -824,34 +1013,9 @@
   }
 
   function drawNode(n, scale) {
-    var g = n.group;
-    var r = n.r * scale;
-
-    ctx.beginPath();
-    ctx.arc(n.x, n.y, r + 3.5, 0, TAU);
-    ctx.strokeStyle = hsl(g.hue, 78, 64, 0.85);
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(n.x, n.y, r, 0, TAU);
-    ctx.clip();
-    if (n.imgReady && n.img && n.img.naturalWidth) {
-      var s = Math.min(n.img.naturalWidth, n.img.naturalHeight);
-      var sx = (n.img.naturalWidth - s) / 2;
-      var sy = (n.img.naturalHeight - s) / 2;
-      ctx.drawImage(n.img, sx, sy, s, s, n.x - r, n.y - r, r * 2, r * 2);
-    } else {
-      ctx.fillStyle = hsl(g.hue, 42, 34, 1);
-      ctx.fillRect(n.x - r, n.y - r, r * 2, r * 2);
-      ctx.fillStyle = "#ffffff";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.font = "600 " + Math.round(r * 0.82) + "px Inter, system-ui, sans-serif";
-      ctx.fillText(n.initial, n.x, n.y + r * 0.04);
-    }
-    ctx.restore();
+    if (!n.sprite) n.sprite = makeSprite(n);
+    var R = (n.r + 5) * scale;
+    ctx.drawImage(n.sprite, n.x - R, n.y - R, R * 2, R * 2);
   }
 
   function drawTooltip() {
@@ -975,6 +1139,7 @@
   stage.addEventListener("pointerdown", function (e) {
     stage.setPointerCapture(e.pointerId);
     tween = null;
+    dirty = true;
     var hit = nodeAtScreen(e.clientX, e.clientY);
     if (hit) {
       dragNode = hit;
@@ -984,6 +1149,7 @@
       var w = worldFromScreen(e.clientX, e.clientY);
       hit.x = w.x;
       hit.y = w.y;
+      wake(true);
     } else {
       panning = { px: e.clientX, py: e.clientY, vx: view.x, vy: view.y };
       stage.classList.add("is-dragging");
@@ -998,27 +1164,32 @@
       var w = worldFromScreen(e.clientX, e.clientY);
       dragNode.x = w.x;
       dragNode.y = w.y;
+      wake(true);
       return;
     }
     if (panning) {
       view.x = panning.vx + (e.clientX - panning.px);
       view.y = panning.vy + (e.clientY - panning.py);
+      dirty = true;
       return;
     }
     hovering = nodeAtScreen(e.clientX, e.clientY);
     stage.classList.toggle("is-node", !!hovering);
+    dirty = true;
   });
 
   function endPointer() {
     dragNode = null;
     panning = null;
     stage.classList.remove("is-dragging");
+    dirty = true;
   }
   stage.addEventListener("pointerup", endPointer);
   stage.addEventListener("pointercancel", endPointer);
   stage.addEventListener("pointerleave", function () {
     hovering = null;
     stage.classList.remove("is-node");
+    dirty = true;
   });
 
   stage.addEventListener("wheel", function (e) {
@@ -1030,6 +1201,7 @@
     view.x = e.clientX - (e.clientX - view.x) * (k / k0);
     view.y = e.clientY - (e.clientY - view.y) * (k / k0);
     view.k = k;
+    dirty = true;
   }, { passive: false });
 
   fitBtn.addEventListener("click", function () {
@@ -1038,6 +1210,7 @@
 
   reheatBtn.addEventListener("click", function () {
     scatterNodes();
+    wake(true);
     animateViewTo(fitTarget(), 900);
   });
 
@@ -1046,6 +1219,7 @@
     hovering = null;
     updateAloneButton();
     refreshActive();
+    wake(true);
     animateViewTo(fitTarget(), 700);
   });
 
@@ -1060,10 +1234,19 @@
   function frame(now) {
     var dt = Math.min((now - last) / 1000, 0.05);
     last = now;
-    stepTween(now);
+    if (tween) {
+      stepTween(now);
+      dirty = true;
+    }
     if (nodes.length) {
-      physics(dt);
-      draw();
+      if (physicsAwake) {
+        physics(dt);
+        dirty = true;
+      }
+      if (dirty) {
+        draw();
+        dirty = false;
+      }
     }
     requestAnimationFrame(frame);
   }
