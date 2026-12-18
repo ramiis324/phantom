@@ -509,7 +509,9 @@
 		}
 		.theme-grid {
 			display: grid;
-			grid-template-columns: repeat(4, minmax(0, 1fr));
+			/* Keep each tile at least 80px wide so narrow windows drop to
+			   fewer columns instead of squishing every theme into a sliver. */
+			grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
 			gap: 10px;
 			max-height: min(46vh, 340px);
 			overflow-y: auto;
@@ -1426,7 +1428,23 @@ var resolving = false;
 				{ id: "seafoam", name: "Seafoam", mode: "light", bg: "linear-gradient(150deg, #d9fbef, #f8fbf0)", accent: "#2f8a72" },
 				{ id: "graphite", name: "Graphite", mode: "dark", bg: "linear-gradient(150deg, #2e3136, #101215)", accent: "#d8d8dc" },
 				{ id: "daybreak", name: "Daybreak", mode: "light", bg: "linear-gradient(150deg, #e0efff, #f5edff)", accent: "#2b62d9" },
-				{ id: "sherbet", name: "Sherbet", mode: "light", bg: "linear-gradient(150deg, #ffe9f0, #ffe2d9)", accent: "#d43a76" }
+				{ id: "sherbet", name: "Sherbet", mode: "light", bg: "linear-gradient(150deg, #ffe9f0, #ffe2d9)", accent: "#d43a76" },
+				{ id: "crimson", name: "Crimson", mode: "dark", bg: "linear-gradient(150deg, #3a1114, #1c0608)", accent: "#ff6b6b" },
+				{ id: "rose", name: "Rose", mode: "light", bg: "linear-gradient(150deg, #fff5f6, #f8c6cc)", accent: "#ff8fa3" },
+				{ id: "plum", name: "Plum", mode: "dark", bg: "linear-gradient(150deg, #2d1647, #14061f)", accent: "#c084fc" },
+				{ id: "wisteria", name: "Wisteria", mode: "light", bg: "linear-gradient(150deg, #f7f2ff, #ddd0fb)", accent: "#c4a0ff" },
+				{ id: "sapphire", name: "Sapphire", mode: "dark", bg: "linear-gradient(150deg, #16327a, #040b1f)", accent: "#60a5fa" },
+				{ id: "sky", name: "Sky", mode: "light", bg: "linear-gradient(150deg, #f4f9ff, #cfe4fb)", accent: "#2563eb" },
+				{ id: "honey", name: "Honey", mode: "light", bg: "linear-gradient(150deg, #fffaf0, #ffe7a8)", accent: "#b45309" },
+				{ id: "royal", name: "Royal", mode: "dark", bg: "linear-gradient(150deg, #3a2a0c, #120c03)", accent: "#f5c451" },
+				{ id: "forest", name: "Forest", mode: "dark", bg: "linear-gradient(150deg, #143a26, #05140c)", accent: "#4ade80" },
+				{ id: "meadow", name: "Meadow", mode: "light", bg: "linear-gradient(150deg, #f5fdf3, #d4f0cf)", accent: "#2f8f46" },
+				{ id: "cocoa", name: "Cocoa", mode: "dark", bg: "linear-gradient(150deg, #3a261a, #120a07)", accent: "#d8a47f" },
+				{ id: "latte", name: "Latte", mode: "light", bg: "linear-gradient(150deg, #fbf5ee, #e8d5bf)", accent: "#8b5e3c" },
+				{ id: "coral", name: "Coral", mode: "light", bg: "linear-gradient(150deg, #fff5f0, #ffd4c4)", accent: "#e5543a" },
+				{ id: "volcano", name: "Volcano", mode: "dark", bg: "linear-gradient(150deg, #3a120a, #120503)", accent: "#ff7849" },
+				{ id: "indigo", name: "Indigo", mode: "dark", bg: "linear-gradient(150deg, #1e1845, #07051a)", accent: "#818cf8" },
+				{ id: "mint", name: "Mint", mode: "light", bg: "linear-gradient(150deg, #f4fffb, #c9f5e4)", accent: "#0f9b78" }
 			];
 
 			/* ---------- helpers ---------- */

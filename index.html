@@ -64,7 +64,7 @@
 		</script>
 		<link rel="stylesheet" href="style.css?v=5" />
 		<link rel="stylesheet" href="messenger.css?v=4" />
-		<link rel="stylesheet" href="new.css?v=212" />
+		<link rel="stylesheet" href="new.css?v=217" />
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet" />
@@ -243,37 +243,55 @@
 			   the main script runs at the bottom of the document.
 			   THEME_PRESETS is the single source of truth for the picker below. */
 			window.THEME_PRESETS = [
-				{ id: "auto", name: "Auto", mode: "auto" },
-				{ id: "dark", name: "Dark", mode: "dark" },
-				{ id: "light", name: "Light", mode: "light" },
-				{ id: "og-shine", name: "OG Shine", mode: "dark" },
-				{ id: "alpine", name: "Alpine", mode: "dark" },
-				{ id: "dune", name: "Dune", mode: "light" },
-				{ id: "tide", name: "Tide", mode: "dark" },
-				{ id: "blossom", name: "Blossom", mode: "light" },
-				{ id: "orbit", name: "Orbit", mode: "dark" },
-				{ id: "after-rain", name: "After rain", mode: "light" },
-				{ id: "ember", name: "Ember", mode: "dark" },
-				{ id: "kanagawa", name: "Kanagawa", mode: "light" },
+				{ id: "auto", name: "Auto", mode: "auto", dark: "#26271f", accent: "greenyellow" },
+				{ id: "dark", name: "Dark", mode: "dark", dark: "#0c0c0f", accent: "greenyellow" },
+				{ id: "light", name: "Light", mode: "light", dark: "#2a2b31", accent: "greenyellow" },
+				{ id: "og-shine", name: "OG Shine", mode: "dark", dark: "#06080a", accent: "#2fe3c0" },
+				{ id: "alpine", name: "Alpine", mode: "dark", dark: "#07100c", accent: "#b7e39a" },
+				{ id: "dune", name: "Dune", mode: "light", dark: "#6b4423", accent: "#f0b070" },
+				{ id: "tide", name: "Tide", mode: "dark", dark: "#04222b", accent: "#5eead4" },
+				{ id: "blossom", name: "Blossom", mode: "light", dark: "#7a2a48", accent: "#ff8fc0" },
+				{ id: "orbit", name: "Orbit", mode: "dark", dark: "#0a091b", accent: "#a78bfa" },
+				{ id: "after-rain", name: "After rain", mode: "light", dark: "#3d5548", accent: "#9ad6b4" },
+				{ id: "ember", name: "Ember", mode: "dark", dark: "#1d110b", accent: "#f79a4a" },
+				{ id: "kanagawa", name: "Kanagawa", mode: "light", dark: "#4a3c26", accent: "#8fb5ff" },
 				/* Second page of the picker. */
-				{ id: "aurora", name: "Aurora", mode: "dark", page: 2 },
-				{ id: "violet-hour", name: "Violet hour", mode: "light", page: 2 },
-				{ id: "phosphor", name: "Phosphor", mode: "dark", page: 2 },
-				{ id: "mirage", name: "Mirage", mode: "light", page: 2 },
-				{ id: "nebula", name: "Nebula", mode: "dark", page: 2 },
-				{ id: "frost", name: "Frost", mode: "light", page: 2 },
-				{ id: "paper", name: "Paper", mode: "light", page: 2 },
-				{ id: "carbon", name: "Carbon", mode: "dark", page: 2 },
-				{ id: "jolly-light", name: "Jolly light", mode: "light", page: 2 },
-				{ id: "jolly-dark", name: "Jolly dark", mode: "dark", page: 2 },
-				{ id: "peach", name: "Peach", mode: "light", page: 3, group: "Gradients" },
-				{ id: "midnight", name: "Midnight", mode: "dark", page: 3, group: "Gradients" },
-				{ id: "lilac", name: "Lilac", mode: "light", page: 3, group: "Gradients" },
-				{ id: "dusk", name: "Dusk", mode: "dark", page: 3, group: "Gradients" },
-				{ id: "seafoam", name: "Seafoam", mode: "light", page: 3, group: "Gradients" },
-				{ id: "graphite", name: "Graphite", mode: "dark", page: 3, group: "Gradients" },
-				{ id: "daybreak", name: "Daybreak", mode: "light", page: 3, group: "Gradients" },
-				{ id: "sherbet", name: "Sherbet", mode: "light", page: 3, group: "Gradients" }
+				{ id: "aurora", name: "Aurora", mode: "dark", page: 2, dark: "#07100b", accent: "#a9e8a0" },
+				{ id: "violet-hour", name: "Violet hour", mode: "light", page: 2, dark: "#3b2a6e", accent: "#b9a8ff" },
+				{ id: "phosphor", name: "Phosphor", mode: "dark", page: 2, dark: "#040b07", accent: "#86ff6b" },
+				{ id: "mirage", name: "Mirage", mode: "light", page: 2, dark: "#6b4a2e", accent: "#f5b06b" },
+				{ id: "nebula", name: "Nebula", mode: "dark", page: 2, dark: "#05070f", accent: "#f08a4b" },
+				{ id: "frost", name: "Frost", mode: "light", page: 2, dark: "#3a5a80", accent: "#8fb8f0" },
+				{ id: "paper", name: "Paper", mode: "light", page: 2, dark: "#6b5a42", accent: "#d9b48a" },
+				{ id: "carbon", name: "Carbon", mode: "dark", page: 2, dark: "#0b0d10", accent: "#6090ff" },
+				{ id: "jolly-light", name: "Jolly light", mode: "light", page: 2, dark: "#5a1f1c", accent: "#f08a84" },
+				{ id: "jolly-dark", name: "Jolly dark", mode: "dark", page: 2, dark: "#050d09", accent: "#f2c66b" },
+				{ id: "peach", name: "Peach", mode: "light", page: 3, group: "Gradients", dark: "#8a4a36", accent: "#ff9c7a" },
+				{ id: "midnight", name: "Midnight", mode: "dark", page: 3, group: "Gradients", dark: "#0a1233", accent: "#7b8cf5" },
+				{ id: "lilac", name: "Lilac", mode: "light", page: 3, group: "Gradients", dark: "#4a3a7a", accent: "#b79bff" },
+				{ id: "dusk", name: "Dusk", mode: "dark", page: 3, group: "Gradients", dark: "#231238", accent: "#f0a05a" },
+				{ id: "seafoam", name: "Seafoam", mode: "light", page: 3, group: "Gradients", dark: "#1e5e4e", accent: "#6fd6b8" },
+				{ id: "graphite", name: "Graphite", mode: "dark", page: 3, group: "Gradients", dark: "#101215", accent: "#d8d8dc" },
+				{ id: "daybreak", name: "Daybreak", mode: "light", page: 3, group: "Gradients", dark: "#2a3a6e", accent: "#7ba4ff" },
+				{ id: "sherbet", name: "Sherbet", mode: "light", page: 3, group: "Gradients", dark: "#8a2a4a", accent: "#ff8fb0" },
+				/* Red and purple set: dark and light versions. */
+				{ id: "crimson", name: "Crimson", mode: "dark", page: 3, group: "New colors", dark: "#1c0608", accent: "#ff6b6b" },
+				{ id: "rose", name: "Rose", mode: "light", page: 3, group: "New colors", dark: "#5a1a2a", accent: "#ff8fa3" },
+				{ id: "plum", name: "Plum", mode: "dark", page: 3, group: "New colors", dark: "#14061f", accent: "#c084fc" },
+				{ id: "wisteria", name: "Wisteria", mode: "light", page: 3, group: "New colors", dark: "#3b2a6e", accent: "#c4a0ff" },
+				/* More colors. */
+				{ id: "sapphire", name: "Sapphire", mode: "dark", page: 4, group: "More", dark: "#040b1f", accent: "#60a5fa" },
+				{ id: "sky", name: "Sky", mode: "light", page: 4, group: "More", dark: "#2a4a7a", accent: "#7fb3f0" },
+				{ id: "honey", name: "Honey", mode: "light", page: 4, group: "More", dark: "#6b4a10", accent: "#f5c451" },
+				{ id: "royal", name: "Royal", mode: "dark", page: 4, group: "More", dark: "#120c03", accent: "#f5c451" },
+				{ id: "forest", name: "Forest", mode: "dark", page: 4, group: "More", dark: "#05140c", accent: "#4ade80" },
+				{ id: "meadow", name: "Meadow", mode: "light", page: 4, group: "More", dark: "#2f5c34", accent: "#8fe0a0" },
+				{ id: "cocoa", name: "Cocoa", mode: "dark", page: 4, group: "More", dark: "#120a07", accent: "#d8a47f" },
+				{ id: "latte", name: "Latte", mode: "light", page: 4, group: "More", dark: "#5a4030", accent: "#d9b48a" },
+				{ id: "coral", name: "Coral", mode: "light", page: 4, group: "More", dark: "#7a2e20", accent: "#ff9c80" },
+				{ id: "volcano", name: "Volcano", mode: "dark", page: 4, group: "More", dark: "#120503", accent: "#ff7849" },
+				{ id: "indigo", name: "Indigo", mode: "dark", page: 4, group: "More", dark: "#07051a", accent: "#818cf8" },
+				{ id: "mint", name: "Mint", mode: "light", page: 4, group: "More", dark: "#1e5e4e", accent: "#5fd6b8" }
 			];
 			(function () {
 				var list = window.THEME_PRESETS;
@@ -508,7 +526,7 @@
 				<span class="acct-pop-icon" aria-hidden="true">
 					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 1 1 0-18c4.97 0 9 3.58 9 8 0 2.21-1.79 4-4 4h-2.2a1.8 1.8 0 0 0-1.27 3.07c.3.3.47.7.47 1.13A1.8 1.8 0 0 1 12 21Z"/><circle cx="7.5" cy="11.5" r="1"/><circle cx="10" cy="7.5" r="1"/><circle cx="14.5" cy="7.5" r="1"/><circle cx="17" cy="11" r="1"/></svg>
 				</span>
-				<h2 class="acct-pop-title" id="themes-pop-title">28 themes to try</h2>
+				<h2 class="acct-pop-title" id="themes-pop-title">46 themes to try</h2>
 				<div class="themes-pop-chips" aria-hidden="true">
 					<span style="background: var(--bg-aurora)"></span>
 					<span style="background: var(--bg-violet-hour)"></span>
@@ -517,7 +535,7 @@
 					<span style="background: var(--bg-seafoam)"></span>
 					<span style="background: var(--bg-sherbet)"></span>
 				</div>
-				<p class="acct-pop-desc">The theme picker has three pages now: the originals, a new set of wallpapers like Aurora and Phosphor, and a Gradients page. Each one has its own colors and matching aurora glow.</p>
+				<p class="acct-pop-desc">Open Settings and select Select theme to see every preset in one grid, including new red and purple themes. Each one has its own colors and matching aurora glow.</p>
 				<div class="themes-pop-actions">
 					<button class="acct-pop-cta" type="button" id="themes-pop-go">Browse themes</button>
 					<button class="themes-pop-later" type="button" id="themes-pop-later">Not now</button>
@@ -1285,25 +1303,10 @@
 					<section class="settings-section">
 						<h2 class="settings-title">Theme</h2>
 						<p class="settings-desc">Pick a preset. Auto follows your system setting.</p>
-						<div class="theme-presets">
-							<div class="theme-presets-head">
-								<h3 class="theme-presets-title">
-									<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 9.5h.01M15.5 9.5h.01M8.5 14.5c.9 1.2 2 1.8 3.5 1.8s2.6-.6 3.5-1.8"/></svg>
-									Select a preset
-								</h3>
-								<div class="theme-filter" id="theme-filter" role="group" aria-label="Filter presets">
-									<button type="button" class="active" data-theme-filter="all" aria-pressed="true">All</button>
-									<button type="button" data-theme-filter="dark" aria-pressed="false">Dark</button>
-									<button type="button" data-theme-filter="light" aria-pressed="false">Light</button>
-								</div>
-							</div>
-							<div class="preset-grid" id="preset-grid"></div>
-							<div class="theme-pager" id="theme-pager" role="group" aria-label="Preset pages">
-								<button type="button" data-theme-page="1" class="active" aria-pressed="true">1</button>
-								<button type="button" data-theme-page="2" aria-pressed="false">2</button>
-								<button type="button" data-theme-page="3" aria-pressed="false">3</button>
-							</div>
-						</div>
+						<button type="button" class="settings-btn theme-select-btn" id="theme-select-btn">
+							<span>Select theme</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+						</button>
 					</section>
 
 					<section class="settings-section">
@@ -1372,6 +1375,19 @@
 						<button class="settings-btn danger" id="reset-playtime-btn">Reset playtime</button>
 						<button class="settings-btn danger" id="signout-btn" type="button" hidden>Sign out</button>
 					</section>
+				</div>
+
+				<div class="theme-picker" id="theme-picker" hidden>
+					<div class="theme-picker-inner">
+						<div class="theme-picker-head">
+							<button type="button" class="theme-picker-back" id="theme-picker-back" aria-label="Back to settings">
+								<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+								<span>Settings</span>
+							</button>
+							<h2 class="theme-picker-title">Themes</h2>
+						</div>
+						<div class="theme-grid" id="theme-picker-grid" role="group" aria-label="Theme"></div>
+					</div>
 				</div>
 			</section>
 
@@ -1783,6 +1799,7 @@ window.escHtml = function escHtml(s) {
 					const to = DOCK_VIEWS.indexOf(key);
 					body.dataset.tabDir = from < 0 || from === to ? "here" : to > from ? "next" : "prev";
 					activeView = key;
+					if (key !== "settings" && window.closeThemePicker) window.closeThemePicker();
 					/* The bottom-dock fade (Explore + Leaderboard) and the
 					   online pill (Explore only) are page effects. */
 					body.classList.toggle("explore-fade-on", key === "explore" || key === "leaderboard");
@@ -2060,6 +2077,61 @@ window.escHtml = function escHtml(s) {
 					}
 					renderVisibility();
 					paintPresetSelection();
+				})();
+
+				/* Theme picker shown from Settings > Select theme. It replaces the
+				   settings page and uses the same tile look as onboarding, with a
+				   solid dark preview instead of the wallpaper. */
+				(function buildThemePicker() {
+					const grid = document.getElementById("theme-picker-grid");
+					if (!grid) return;
+					const CHECK = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+					THEME_PRESETS.forEach(preset => {
+						const card = document.createElement("button");
+						card.type = "button";
+						card.className = "preset-card";
+						card.dataset.preset = preset.id;
+						card.title = preset.name;
+						card.setAttribute("aria-label", preset.name + " theme");
+						card.innerHTML =
+							'<span class="preset-preview" data-preview="' + preset.id + '" data-mode="' + preset.mode + '">' +
+								'<span class="pp-rail"><i></i><i></i><i></i><i></i></span>' +
+								'<span class="pp-stage">' +
+									'<span class="pp-card pp-card-a"><i class="pp-bar"></i><i class="pp-line soft"></i><i class="pp-line soft"></i><i class="pp-line soft short"></i></span>' +
+									'<span class="pp-card pp-card-b"><i class="pp-bar"></i><i class="pp-line soft"></i><i class="pp-line soft short"></i><i class="pp-pill"></i><i class="pp-dot"></i></span>' +
+								'</span>' +
+								'<span class="preset-check" aria-hidden="true">' + CHECK + '</span>' +
+							'</span>' +
+							'<span class="preset-name">' + preset.name + '</span>';
+						card.addEventListener("click", () => applyThemePreset(preset.id));
+						grid.appendChild(card);
+					});
+					paintPresetSelection();
+				})();
+
+				(function wireThemePicker() {
+					const picker = document.getElementById("theme-picker");
+					const openBtn = document.getElementById("theme-select-btn");
+					const backBtn = document.getElementById("theme-picker-back");
+					if (!picker || !openBtn) return;
+					function openPicker() {
+						picker.hidden = false;
+						picker.scrollTop = 0;
+						paintPresetSelection();
+						if (backBtn) backBtn.focus();
+					}
+					function closePicker() {
+						if (picker.hidden) return;
+						picker.hidden = true;
+						if (openBtn) openBtn.focus();
+					}
+					openBtn.addEventListener("click", openPicker);
+					if (backBtn) backBtn.addEventListener("click", closePicker);
+					document.addEventListener("keydown", (e) => {
+						if (e.key === "Escape" && !picker.hidden) closePicker();
+					});
+					window.openThemePicker = openPicker;
+					window.closeThemePicker = closePicker;
 				})();
 
 				applyThemePreset(savedPresetId());
@@ -4495,14 +4567,7 @@ const c = window.exploreGameCat(item.game);
 				function openThemes() {
 					dismiss();
 					if (window.showView) window.showView("settings");
-					const page = document.querySelector('#theme-pager [data-theme-page="2"]');
-					if (page) page.click();
-					const panel = document.querySelector(".theme-presets");
-					if (panel) setTimeout(() => {
-						/* Clear the floating logo/card at the top. */
-						const y = panel.getBoundingClientRect().top + window.scrollY - 96;
-						window.scrollTo(0, Math.max(0, y));
-					}, 80);
+					if (window.openThemePicker) window.openThemePicker();
 				}
 				closeBtn.addEventListener("click", dismiss);
 				laterBtn.addEventListener("click", dismiss);

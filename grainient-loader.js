@@ -208,7 +208,23 @@ void main(){
 		daybreak: ["#D6E6FF", "#5A8AF0", "#1E3C7A"],
 		sherbet: ["#FFD3E2", "#F0709A", "#8A2050"],
 		"jolly-light": ["#FFF6E6", "#D2453F", "#1F7A4D"],
-		"jolly-dark": ["#FFD9A8", "#D64545", "#1C5C3C"]
+		"jolly-dark": ["#FFD9A8", "#D64545", "#1C5C3C"],
+		crimson: ["#FFB0B0", "#E63946", "#7A0E18"],
+		rose: ["#FFE0E4", "#E8607A", "#8A1F38"],
+		plum: ["#E0C2FF", "#A855F7", "#3B1470"],
+		wisteria: ["#EDE0FF", "#B794F6", "#5B3AA6"],
+		sapphire: ["#BFD8FF", "#4A8BF5", "#12275E"],
+		sky: ["#E6F2FF", "#7FB3F0", "#2B5AA0"],
+		honey: ["#FFF3C4", "#F0B84A", "#7A4E0A"],
+		royal: ["#FFE6A8", "#D4A017", "#5A3A0A"],
+		forest: ["#C6F6D5", "#34C76A", "#0E4A28"],
+		meadow: ["#DDF7D8", "#6FBF73", "#245C2C"],
+		cocoa: ["#F0D3BC", "#B07A54", "#4A2A18"],
+		latte: ["#FBF0E2", "#C9A27E", "#6B4A30"],
+		coral: ["#FFE1D6", "#F07155", "#8A2E1C"],
+		volcano: ["#FFC2A8", "#F05A2A", "#6A1A0A"],
+		indigo: ["#D2D6FF", "#6B78F0", "#1E2260"],
+		mint: ["#D6FBEF", "#3ECBA0", "#0E5E48"]
 	};
 
 	/* Presets whose page is light: white ink would vanish on the pale wash,
@@ -216,7 +232,8 @@ void main(){
 	var THEME_DAY = {
 		dune: 1, blossom: 1, "after-rain": 1, kanagawa: 1, "violet-hour": 1,
 		mirage: 1, frost: 1, paper: 1, peach: 1, lilac: 1, seafoam: 1,
-		daybreak: 1, sherbet: 1, "jolly-light": 1
+		daybreak: 1, sherbet: 1, "jolly-light": 1, rose: 1, wisteria: 1,
+		sky: 1, honey: 1, meadow: 1, latte: 1, coral: 1, mint: 1
 	};
 
 	function contrastText(hex) {
