@@ -2726,6 +2726,37 @@ body.theme-day .lb-rank.lb-r1 { color: #d4a017; }
 body.theme-day .lb-rank.lb-r2 { color: #8a8a8a; }
 body.theme-day .lb-rank.lb-r3 { color: #a06a2c; }
 
+/* Leaderboard skeleton rows: shown while the board loads. Each row keeps
+   the real row layout and shimmers in place until the data arrives. */
+.lb-row.lb-skel {
+  pointer-events: none;
+  animation: none;
+}
+.lb-sk {
+  display: block;
+  flex: 0 0 auto;
+  border-radius: 6px;
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0.07) 25%, rgba(255, 255, 255, 0.17) 50%, rgba(255, 255, 255, 0.07) 75%);
+  background-size: 200% 100%;
+  animation: lb-sk-shimmer 1.2s ease-in-out infinite;
+}
+.lb-sk-rank { width: 20px; height: 14px; margin: 0 4px; }
+.lb-sk-medal { width: 16px; height: 16px; border-radius: 50%; }
+.lb-sk-avatar { width: 30px; height: 30px; border-radius: 50%; }
+.lb-sk-name { flex: 1 1 auto; max-width: 170px; height: 12px; margin-right: auto; }
+.lb-sk-time { width: 46px; height: 12px; }
+body.theme-day .lb-sk {
+  background: linear-gradient(100deg, #e3e5e9 25%, #f2f3f5 50%, #e3e5e9 75%);
+  background-size: 200% 100%;
+}
+@keyframes lb-sk-shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lb-sk { animation: none; }
+}
+
 /* Leaderboard avatar (uploaded picture or generated icon) */
 .lb-avatar {
   width: 30px;
@@ -8137,6 +8168,7 @@ body.dock-right .dl-ad { right: 96px; }
   padding: 0;
   pointer-events: none;
 }
+.speeding-text-row[hidden] { display: none; }
 .speeding-text {
   position: relative;
   display: inline-flex;

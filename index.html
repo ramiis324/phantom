@@ -64,7 +64,7 @@
 		</script>
 		<link rel="stylesheet" href="style.css?v=5" />
 		<link rel="stylesheet" href="messenger.css?v=4" />
-		<link rel="stylesheet" href="new.css?v=210" />
+		<link rel="stylesheet" href="new.css?v=212" />
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet" />
@@ -545,9 +545,15 @@
 			<section id="games-view" class="view">
 				<div class="home-snow-host" id="home-snow" aria-hidden="true"></div>
 				<div class="game-bar">
-					<div class="speeding-text-row">
+					<div class="speeding-text-row" id="speeding-text-row" hidden>
 						<div data-speeding-text data-value="2027"></div>
 					</div>
+					<script>
+						/* Show the 2027 counter only during 2027. */
+						if (new Date().getFullYear() === 2027) {
+							document.getElementById("speeding-text-row").hidden = false;
+						}
+					</script>
 					<div class="search-wrap">
 						<svg class="search-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" color="currentColor" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 17L21 21"></path><path d="M19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11C3 15.4183 6.58172 19 11 19C15.4183 19 19 15.4183 19 11Z"></path></svg>
 						<input type="text" id="search-input" placeholder="Search games" aria-label="Search games" autocomplete="off" />
@@ -1453,7 +1459,7 @@
 		<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 		<script src="supabase-config.js?v=3"></script>
 			<script src="accounts.js?v=1"></script>
-			<script src="db.js?v=70"></script>
+			<script src="db.js?v=72"></script>
 			<script src="streak.js?v=2"></script>
 			<script src="online.js?v=4"></script>
 			<script src="views.js?v=1"></script>
@@ -4685,6 +4691,7 @@ const c = window.exploreGameCat(item.game);
 			let lbRows = [];
 			let lbTab = "playtime";
 			let lbFailed = false;
+			let lbLoading = false;
 			let lbMyRank = null;
 			let lbPage = 1;
 
@@ -4725,6 +4732,25 @@ const c = window.exploreGameCat(item.game);
 					try { return window.getAccountStats().level; } catch (e) {}
 				}
 				return lbLevel(r.totalPlaytime);
+			}
+
+			/* Placeholder rows while the board loads: each row mirrors the real
+			   layout (rank, medal, avatar, name, time) so nothing jumps when
+			   the data arrives. */
+			function renderLbSkeleton(list) {
+				list.setAttribute("aria-busy", "true");
+				for (let i = 0; i < LB_PAGE; i++) {
+					const row = document.createElement("div");
+					row.className = "lb-row lb-skel";
+					row.setAttribute("aria-hidden", "true");
+					row.innerHTML = `
+						<span class="lb-sk lb-sk-rank"></span>
+						<span class="lb-sk lb-sk-medal"></span>
+						<span class="lb-sk lb-sk-avatar"></span>
+						<span class="lb-sk lb-sk-name"></span>
+						<span class="lb-sk lb-sk-time"></span>`;
+					list.appendChild(row);
+				}
 			}
 
 			/* An empty board reads as a message, not a fake last place. */
@@ -4815,8 +4841,15 @@ const c = window.exploreGameCat(item.game);
 				if (!list) return;
 
 				list.innerHTML = "";
+				list.removeAttribute("aria-busy");
 				const pinned = document.getElementById("lb-pinned");
 				if (pinned) { pinned.innerHTML = ""; pinned.hidden = true; }
+
+				if (lbLoading) {
+					renderLbSkeleton(list);
+					renderLbPager(0);
+					return;
+				}
 
 				if (lbFailed) {
 					const local = window.DB && DB.getMode && DB.getMode() !== "supabase";
@@ -5061,15 +5094,28 @@ const c = window.exploreGameCat(item.game);
 				}
 				positionLbPill();
 
-				/* Flush this browser's pending time first, so your own row
-				   is current the moment you open the page. */
-				if (window.DB && DB.getLocalPlaytimeTotal) await DB.flushPlaytime();
+				/* Show the skeleton rows while the board loads. */
+				lbLoading = true;
+				renderGlobalLb();
 
-				const rows = (window.DB && DB.getLeaderboard) ? await DB.getLeaderboard() : null;
+				/* Flush this browser's pending time and fetch the board at the
+				   same time, so opening the page costs one wait instead of two. */
+				const flush = (window.DB && DB.getLocalPlaytimeTotal && DB.flushPlaytime)
+					? Promise.resolve(DB.flushPlaytime()).catch(function () {})
+					: Promise.resolve();
+				const rows = await Promise.all([
+					(window.DB && DB.getLeaderboard) ? DB.getLeaderboard() : Promise.resolve(null),
+					flush
+				]).then(function (r) { return r[0]; });
 				lbFailed = rows === null;
 				lbRows = rows || [];
 				lbPage = 1;
-				lbMyRank = (window.DB && DB.getMyRank) ? await DB.getMyRank() : null;
+				/* The board already holds every profile, including your own, so
+				   the separate rank lookup is only needed when your row is not
+				   in it (for example, a profile still syncing). */
+				const hasMe = Array.isArray(rows) && rows.some(function (r) { return r.isMe; });
+				lbMyRank = (!hasMe && window.DB && DB.getMyRank) ? await DB.getMyRank() : null;
+				lbLoading = false;
 				renderGlobalLb();
 				/* The profile sync above may have just brought down an
 				   uploaded picture, so repaint the card with it. */

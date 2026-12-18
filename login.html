@@ -311,6 +311,27 @@
 			transform: translateY(0);
 		}
 
+		/* Bio under the engraved name, smaller and quieter. */
+		.card-bio {
+			position: absolute;
+			top: calc(8% + clamp(19px, 2.5vw, 26px));
+			left: 7%;
+			right: 7%;
+			font-size: clamp(10px, 1.2vw, 13px);
+			font-weight: 500;
+			letter-spacing: 0.01em;
+			color: rgba(38, 42, 50, 0.68);
+			text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			pointer-events: none;
+			opacity: 0;
+			transform: translateY(-2px);
+			transition: opacity 0.28s ease, transform 0.28s ease;
+		}
+		.card-bio.on { opacity: 1; transform: translateY(0); }
+
 		/* --- Steps --- */
 		.step { position: relative; }
 
@@ -418,6 +439,186 @@
 			width: 100%;
 			height: 100%;
 			object-fit: cover;
+		}
+
+		/* --- Onboarding extras: profile colour, bio, theme, welcome --- */
+		.swatch-row {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: 10px;
+		}
+		.swatch-row-label {
+			width: 100%;
+			font-size: 13px;
+			color: rgba(51, 51, 51, 0.7);
+		}
+		.swatch {
+			width: 30px;
+			height: 30px;
+			border-radius: 50%;
+			border: 2px solid transparent;
+			padding: 0;
+			cursor: pointer;
+			transition: transform 0.12s ease, border-color 0.18s ease;
+		}
+		.swatch:hover { transform: translateY(-2px); }
+		.swatch.active { border-color: var(--ink-active); box-shadow: inset 0 0 0 2px #fff; }
+		.swatch-custom {
+			position: relative;
+			width: 30px;
+			height: 30px;
+			border-radius: 50%;
+			border: 2px solid transparent;
+			cursor: pointer;
+			overflow: hidden;
+			background: conic-gradient(#ff5555, #ffa040, #ffe066, #22c55e, #4fc3f7, #b388ff, #ff6fb5, #ff5555);
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+		}
+		.swatch-custom.active { border-color: var(--ink-active); }
+		.swatch-custom input {
+			position: absolute;
+			inset: 0;
+			width: 100%;
+			height: 100%;
+			opacity: 0;
+			cursor: pointer;
+		}
+		.bio-input {
+			width: 100%;
+			min-height: 104px;
+			padding: 16px 20px;
+			font: inherit;
+			font-size: 16px;
+			color: var(--ink-active);
+			background: transparent;
+			border: 1px solid var(--ink);
+			border-radius: 16px;
+			outline: none;
+			resize: none;
+			transition: border-color 0.22s ease, box-shadow 0.22s ease;
+		}
+		.bio-input:focus { border-color: var(--ink-active); box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.06); }
+		.bio-count {
+			margin-top: -12px;
+			font-size: 12px;
+			text-align: right;
+			color: rgba(51, 51, 51, 0.5);
+		}
+		.theme-grid {
+			display: grid;
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+			gap: 10px;
+			max-height: min(46vh, 340px);
+			overflow-y: auto;
+			overscroll-behavior: contain;
+			padding: 2px 6px 2px 2px;
+			scrollbar-width: thin;
+			scrollbar-color: rgba(0, 0, 0, 0.25) transparent;
+		}
+		.theme-grid::-webkit-scrollbar { width: 8px; }
+		.theme-grid::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.22); border-radius: 999px; }
+		.theme-tile {
+			position: relative;
+			border: 2px solid rgba(0, 0, 0, 0.12);
+			border-radius: 12px;
+			padding: 0;
+			background: transparent;
+			cursor: pointer;
+			overflow: hidden;
+			text-align: left;
+			font: inherit;
+			transition: transform 0.12s ease, border-color 0.18s ease;
+		}
+		.theme-tile:hover { transform: translateY(-2px); }
+		.theme-tile.active { border-color: var(--ink-active); }
+		.theme-tile-preview {
+			display: flex;
+			align-items: flex-end;
+			gap: 4px;
+			height: 44px;
+			padding: 7px;
+		}
+		.theme-tile-preview i { display: block; border-radius: 3px; height: 8px; flex: 1; }
+		.theme-tile-preview .tp-bar { height: 14px; flex: 0 0 18px; border-radius: 4px; }
+		.theme-tile-name {
+			display: block;
+			padding: 5px 7px 6px;
+			font-size: 11px;
+			font-weight: 600;
+			color: var(--ink);
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+		.theme-tile-check {
+			position: absolute;
+			top: 4px;
+			right: 4px;
+			width: 16px;
+			height: 16px;
+			border-radius: 50%;
+			background: var(--ink-active);
+			color: #fff;
+			display: none;
+			align-items: center;
+			justify-content: center;
+			font-size: 10px;
+			line-height: 1;
+		}
+		.theme-tile.active .theme-tile-check { display: inline-flex; }
+
+		/* Welcome hand-off after onboarding: the form fades away, the welcome
+		   text fades in, then the whole screen eases out to the dashboard. */
+		.stage, .page-title {
+			transition: opacity 0.55s ease, transform 0.55s ease;
+		}
+		body.welcome-on .stage,
+		body.welcome-on .page-title {
+			opacity: 0;
+			transform: scale(0.98);
+			pointer-events: none;
+		}
+		.welcome-screen {
+			position: fixed;
+			inset: 0;
+			z-index: 100;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			justify-content: center;
+			gap: 20px;
+			background: #fff;
+			opacity: 0;
+			transition: opacity 0.65s ease;
+			pointer-events: none;
+		}
+		.welcome-screen[hidden] { display: none; }
+		.welcome-screen.show { opacity: 1; }
+		.welcome-screen.out { opacity: 0; transition: opacity 0.75s ease; }
+		.welcome-title {
+			margin: 0;
+			padding: 0 20px;
+			text-align: center;
+			font-size: clamp(34px, 7vw, 70px);
+			font-weight: 600;
+			letter-spacing: -0.02em;
+			line-height: 1.08;
+			color: #111;
+			transform: translateY(10px);
+			transition: transform 0.7s cubic-bezier(0.22, 0.68, 0.24, 1);
+		}
+		.welcome-screen.show .welcome-title { transform: translateY(0); }
+		.welcome-logo {
+			display: block;
+			height: 46px;
+			width: auto;
+			opacity: 0.9;
+		}
+		@media (prefers-reduced-motion: reduce) {
+			.stage, .page-title, .welcome-screen, .welcome-title { transition-duration: 1ms; }
 		}
 
 		/* --- Stacked on narrow screens ---
@@ -593,6 +794,7 @@
 						<div class="card-glare" id="card-glare"></div>
 						<div class="card-sweep"></div>
 						<div class="card-engrave" id="card-engrave" aria-hidden="true"></div>
+						<div class="card-bio" id="card-bio" aria-hidden="true"></div>
 					</div>
 				</div>
 			</div>
@@ -689,16 +891,62 @@
 				<input type="file" id="avatar-file" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
 				<button type="button" class="btn btn-ghost" id="avatar-upload">Upload a picture</button>
 
+					<div class="swatch-row" id="pic-colors" role="group" aria-label="Profile picture color">
+					<span class="swatch-row-label">Profile color</span>
+					<button type="button" class="swatch" data-color="greenyellow" aria-label="Green" style="background: greenyellow"></button>
+					<button type="button" class="swatch" data-color="#4fc3f7" aria-label="Light Blue" style="background: #4fc3f7"></button>
+					<button type="button" class="swatch" data-color="#ffe066" aria-label="Yellow" style="background: #ffe066"></button>
+					<button type="button" class="swatch" data-color="#ff6fb5" aria-label="Pink" style="background: #ff6fb5"></button>
+					<button type="button" class="swatch" data-color="#b388ff" aria-label="Purple" style="background: #b388ff"></button>
+					<button type="button" class="swatch" data-color="#ff5555" aria-label="Red" style="background: #ff5555"></button>
+					<button type="button" class="swatch" data-color="#ffa040" aria-label="Orange" style="background: #ffa040"></button>
+					<label class="swatch-custom" title="Custom color" aria-label="Custom color">
+						<input type="color" id="pic-color-custom" value="#8ef04a" aria-label="Custom profile color" />
+					</label>
+				</div>
+
 				<p class="msg" id="pic-msg" role="status" aria-live="polite"></p>
 
 				<div class="btn-row">
 					<button type="button" class="btn btn-ghost" id="pic-back">Back</button>
-					<button type="button" class="btn btn-primary" id="pic-send">Send</button>
+					<button type="button" class="btn btn-primary" id="pic-send">Next</button>
+				</div>
+			</div>
+
+			<!-- Step 5: bio -->
+			<div class="field step" id="step-bio" hidden>
+				<h2 class="field-heading">Add a bio</h2>
+				<p class="signin-hint">A short line about you. You can change it later on your profile.</p>
+				<textarea class="bio-input" id="bio-input" maxlength="160" rows="3" placeholder="Tell us a bit about you" aria-label="Your bio"></textarea>
+				<div class="bio-count"><span id="bio-count">0</span>/160</div>
+				<p class="msg" id="bio-msg" role="status" aria-live="polite"></p>
+				<div class="btn-row">
+					<button type="button" class="btn btn-ghost" id="bio-back">Back</button>
+					<button type="button" class="btn btn-primary" id="bio-next">Next</button>
+				</div>
+			</div>
+
+			<!-- Step 6: theme -->
+			<div class="field step" id="step-theme" hidden>
+				<h2 class="field-heading">Pick a theme</h2>
+				<p class="signin-hint">Make Phantom yours. You can change this anytime in Settings.</p>
+				<div class="theme-grid" id="theme-grid" role="group" aria-label="Theme"></div>
+				<p class="msg" id="theme-msg" role="status" aria-live="polite"></p>
+				<div class="btn-row">
+					<button type="button" class="btn btn-ghost" id="theme-back">Back</button>
+					<button type="button" class="btn btn-primary" id="theme-finish">Finish</button>
 				</div>
 			</div>
 
 			
 		</div>
+	</div>
+
+	<!-- Welcome hand-off after onboarding finishes. -->
+	<div class="welcome-screen" id="welcome-screen" hidden aria-live="polite">
+		<h2 class="welcome-title">Welcome to Phantom</h2>
+		<img class="welcome-logo" src="site-logo.png?v=1" alt="Phantom" draggable="false" />
+	</div>
 	</div>
 
 	<script>
@@ -835,6 +1083,65 @@ void main(){
 				uCenterOffset: [0, 0]
 			};
 
+			/* Profile colour tints the metal card. The colour is mixed into the
+			   steel palette but kept light enough that the dark engraved name
+			   and bio stay readable on top. */
+			var cardUniforms = null;
+			var cardPendingTint = null;
+
+			function parseTintColor(color) {
+				try {
+					var ctx = document.createElement("canvas").getContext("2d");
+					ctx.fillStyle = "#000000";
+					ctx.fillStyle = color;
+					var v = String(ctx.fillStyle || "#000000");
+					if (v.charAt(0) === "#") {
+						var h = v.length === 4 ? v.slice(1).split("").map(function (x) { return x + x; }).join("") : v.slice(1);
+						return [parseInt(h.slice(0, 2), 16) / 255, parseInt(h.slice(2, 4), 16) / 255, parseInt(h.slice(4, 6), 16) / 255];
+					}
+					var m = v.match(/(\d+(?:\.\d+)?)\D+(\d+(?:\.\d+)?)\D+(\d+(?:\.\d+)?)/);
+					if (!m) return null;
+					return [Number(m[1]) / 255, Number(m[2]) / 255, Number(m[3]) / 255];
+				} catch (e) { return null; }
+			}
+			function mixRgb(a, b, t) {
+				return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+			}
+			function liftTo(rgb, minLum) {
+				var lum = 0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2];
+				if (lum >= minLum) return rgb;
+				var t = (minLum - lum) / Math.max(0.001, 1 - lum);
+				return mixRgb(rgb, [1, 1, 1], Math.min(1, t));
+			}
+			function tintPalette(color) {
+				var c = parseTintColor(color);
+				if (!c) return null;
+				var light = [242 / 255, 243 / 255, 248 / 255];
+				var mid = [158 / 255, 166 / 255, 180 / 255];
+				var dark = [86 / 255, 93 / 255, 106 / 255];
+				return {
+					c1: liftTo(mixRgb(light, c, 0.30), 0.80),
+					c2: liftTo(mixRgb(mid, c, 0.42), 0.58),
+					c3: liftTo(mixRgb(dark, c, 0.38), 0.40)
+				};
+			}
+			function rgbCss(c) {
+				return "rgb(" + Math.round(c[0] * 255) + "," + Math.round(c[1] * 255) + "," + Math.round(c[2] * 255) + ")";
+			}
+			window.__setCardTint = function (color) {
+				var pal = tintPalette(color);
+				if (!pal) return;
+				if (!cardUniforms) {
+					cardPendingTint = pal;
+					document.getElementById("card-face").style.background =
+						"linear-gradient(140deg, " + rgbCss(pal.c1) + ", " + rgbCss(pal.c2) + " 48%, " + rgbCss(pal.c3) + ")";
+					return;
+				}
+				gl.uniform3fv(cardUniforms.uColor1, new Float32Array(pal.c1));
+				gl.uniform3fv(cardUniforms.uColor2, new Float32Array(pal.c2));
+				gl.uniform3fv(cardUniforms.uColor3, new Float32Array(pal.c3));
+			};
+
 			var canvas = document.getElementById("card-grain");
 			var gl = canvas.getContext("webgl2", { alpha: false, antialias: false });
 
@@ -884,6 +1191,13 @@ void main(){
 			});
 			loc.iResolution = gl.getUniformLocation(program, "iResolution");
 			loc.iTime = gl.getUniformLocation(program, "iTime");
+			cardUniforms = loc;
+			if (cardPendingTint) {
+				gl.uniform3fv(loc.uColor1, new Float32Array(cardPendingTint.c1));
+				gl.uniform3fv(loc.uColor2, new Float32Array(cardPendingTint.c2));
+				gl.uniform3fv(loc.uColor3, new Float32Array(cardPendingTint.c3));
+				cardPendingTint = null;
+			}
 
 			function resize() {
 				/* offsetWidth/Height are the untransformed layout box. Using
@@ -1011,6 +1325,7 @@ void main(){
 
 			var input = document.getElementById("username");
 			var engrave = document.getElementById("card-engrave");
+			var cardBio = document.getElementById("card-bio");
 			var nameMsg = document.getElementById("name-msg");
 			var nameSend = document.getElementById("name-send");
 
@@ -1046,6 +1361,20 @@ var codeVerify = document.getElementById("code-verify");
 var codeBack = document.getElementById("code-back");
 var accountsSplit = document.getElementById("accounts-split");
 var accountsList = document.getElementById("accounts-list");
+var stepBio = document.getElementById("step-bio");
+var stepTheme = document.getElementById("step-theme");
+var picColors = document.getElementById("pic-colors");
+var picColorCustom = document.getElementById("pic-color-custom");
+var bioInput = document.getElementById("bio-input");
+var bioCount = document.getElementById("bio-count");
+var bioMsg = document.getElementById("bio-msg");
+var bioBack = document.getElementById("bio-back");
+var bioNext = document.getElementById("bio-next");
+var themeGrid = document.getElementById("theme-grid");
+var themeMsg = document.getElementById("theme-msg");
+var themeBack = document.getElementById("theme-back");
+var themeFinish = document.getElementById("theme-finish");
+var welcomeScreen = document.getElementById("welcome-screen");
 
 var authUser = null;
 var pendingEmail = "";
@@ -1060,8 +1389,45 @@ var resolving = false;
 				console.warn("[accounts] Supabase init failed", e);
 			}
 
-			var chosen = { file: null, preview: null };
+			var chosen = { file: null, preview: null, remoteUrl: null, color: "greenyellow", bio: "" };
 			var busy = false;
+			var BIO_MAX = 160;
+
+			/* Theme choices offered during onboarding. The id and mode match
+			   THEME_PRESETS in index.html, so saving them here is all the
+				   dashboard needs to pick the theme up. */
+			var ONBOARD_THEMES = [
+				{ id: "auto", name: "Auto", mode: "auto", bg: "linear-gradient(135deg, #f1f2f5 50%, #0c0c0f 50%)", accent: "greenyellow" },
+				{ id: "light", name: "Light", mode: "light", bg: "#f1f2f5", accent: "greenyellow" },
+				{ id: "dark", name: "Dark", mode: "dark", bg: "#0c0c0f", accent: "greenyellow" },
+				{ id: "og-shine", name: "OG Shine", mode: "dark", bg: "linear-gradient(150deg, #122326, #06080a)", accent: "#2fe3c0" },
+				{ id: "alpine", name: "Alpine", mode: "dark", bg: "linear-gradient(150deg, #223a2e, #07100c)", accent: "#b7e39a" },
+				{ id: "dune", name: "Dune", mode: "light", bg: "linear-gradient(150deg, #f4e7d2, #cfa073)", accent: "#bb5a2c" },
+				{ id: "tide", name: "Tide", mode: "dark", bg: "linear-gradient(150deg, #0a5f66, #04222b)", accent: "#5eead4" },
+				{ id: "blossom", name: "Blossom", mode: "light", bg: "linear-gradient(150deg, #fdf2f5, #f5e0e8)", accent: "#c4467f" },
+				{ id: "orbit", name: "Orbit", mode: "dark", bg: "linear-gradient(150deg, #231a4a, #0a091b)", accent: "#a78bfa" },
+				{ id: "after-rain", name: "After rain", mode: "light", bg: "linear-gradient(150deg, #e9efec, #cfd9d4)", accent: "#4f8f74" },
+				{ id: "ember", name: "Ember", mode: "dark", bg: "linear-gradient(150deg, #3a1f12, #1d110b)", accent: "#f79a4a" },
+				{ id: "kanagawa", name: "Kanagawa", mode: "light", bg: "linear-gradient(150deg, #f7f1e2, #ded0b4)", accent: "#33559e" },
+				{ id: "aurora", name: "Aurora", mode: "dark", bg: "linear-gradient(150deg, #22392a, #07100b)", accent: "#a9e8a0" },
+				{ id: "violet-hour", name: "Violet hour", mode: "light", bg: "linear-gradient(150deg, #c9b6ff, #bfe9ff)", accent: "#6c5ce7" },
+				{ id: "phosphor", name: "Phosphor", mode: "dark", bg: "linear-gradient(150deg, #0b1d12, #040b07)", accent: "#86ff6b" },
+				{ id: "mirage", name: "Mirage", mode: "light", bg: "linear-gradient(150deg, #f8eed9, #c99566)", accent: "#c25a2e" },
+				{ id: "nebula", name: "Nebula", mode: "dark", bg: "linear-gradient(150deg, #1a2148, #05070f)", accent: "#f08a4b" },
+				{ id: "frost", name: "Frost", mode: "light", bg: "linear-gradient(150deg, #eef6ff, #cfe0f1)", accent: "#2f4f8f" },
+				{ id: "paper", name: "Paper", mode: "light", bg: "linear-gradient(150deg, #f8f3e6, #efe7d4)", accent: "#8a5a3c" },
+				{ id: "carbon", name: "Carbon", mode: "dark", bg: "linear-gradient(150deg, #212429, #0b0d10)", accent: "#6090ff" },
+				{ id: "jolly-light", name: "Jolly light", mode: "light", bg: "linear-gradient(150deg, #fbfaf4, #e6e2d2)", accent: "#b3352f" },
+				{ id: "jolly-dark", name: "Jolly dark", mode: "dark", bg: "linear-gradient(150deg, #1a2e22, #040b08)", accent: "#f2c66b" },
+				{ id: "peach", name: "Peach", mode: "light", bg: "linear-gradient(150deg, #ffe3d3, #ffe9d8)", accent: "#e0603c" },
+				{ id: "midnight", name: "Midnight", mode: "dark", bg: "linear-gradient(150deg, #1a2260, #0a1233)", accent: "#7b8cf5" },
+				{ id: "lilac", name: "Lilac", mode: "light", bg: "linear-gradient(150deg, #efe1ff, #dbe7ff)", accent: "#6b4ee6" },
+				{ id: "dusk", name: "Dusk", mode: "dark", bg: "linear-gradient(150deg, #3a1240, #5e1b46)", accent: "#f0a05a" },
+				{ id: "seafoam", name: "Seafoam", mode: "light", bg: "linear-gradient(150deg, #d9fbef, #f8fbf0)", accent: "#2f8a72" },
+				{ id: "graphite", name: "Graphite", mode: "dark", bg: "linear-gradient(150deg, #2e3136, #101215)", accent: "#d8d8dc" },
+				{ id: "daybreak", name: "Daybreak", mode: "light", bg: "linear-gradient(150deg, #e0efff, #f5edff)", accent: "#2b62d9" },
+				{ id: "sherbet", name: "Sherbet", mode: "light", bg: "linear-gradient(150deg, #ffe9f0, #ffe2d9)", accent: "#d43a76" }
+			];
 
 			/* ---------- helpers ---------- */
 
@@ -1219,6 +1585,56 @@ var resolving = false;
 
 			/* ---------- step 2: picture ---------- */
 
+			function textOnColor(color) {
+				var m = /^#?([0-9a-f]{6})$/i.exec(String(color || "").trim());
+				if (!m) return "#111";
+				var n = parseInt(m[1], 16);
+				var r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+				return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? "#111" : "#fff";
+			}
+
+			function paintPicColor(color) {
+				chosen.color = color || "greenyellow";
+				var want = String(chosen.color).trim().toLowerCase();
+				if (picColors) {
+					picColors.querySelectorAll(".swatch").forEach(function (b) {
+						b.classList.toggle("active", String(b.dataset.color || "").toLowerCase() === want);
+					});
+					var custom = picColors.querySelector(".swatch-custom");
+					if (custom) custom.classList.toggle("active", /^#[0-9a-f]{6}$/i.test(want));
+				}
+				if (picColorCustom && /^#[0-9a-f]{6}$/i.test(chosen.color)) picColorCustom.value = chosen.color;
+				updateAvatarPreview();
+				if (window.__setCardTint) window.__setCardTint(chosen.color);
+			}
+
+			function updateAvatarPreview() {
+				var hasImage = !!(chosen.file || chosen.remoteUrl);
+				avatarCircle.classList.toggle("has-image", hasImage);
+				if (hasImage) {
+					avatarImg.src = chosen.preview || chosen.remoteUrl;
+					avatarImg.hidden = false;
+					avatarIcon.style.display = "none";
+					avatarCircle.style.background = "";
+					avatarCircle.style.color = "";
+				} else {
+					avatarImg.hidden = true;
+					avatarImg.removeAttribute("src");
+					avatarIcon.style.display = "";
+					avatarCircle.style.background = chosen.color;
+					avatarCircle.style.color = textOnColor(chosen.color);
+				}
+			}
+
+			if (picColors) {
+				picColors.querySelectorAll(".swatch").forEach(function (b) {
+					b.addEventListener("click", function () { paintPicColor(b.dataset.color); });
+				});
+			}
+			if (picColorCustom) {
+				picColorCustom.addEventListener("input", function () { paintPicColor(picColorCustom.value); });
+			}
+
 			avatarUpload.addEventListener("click", function () { avatarFile.click(); });
 
 			avatarCircle.addEventListener("click", function () { avatarFile.click(); });
@@ -1244,10 +1660,8 @@ var resolving = false;
 				if (chosen.preview) URL.revokeObjectURL(chosen.preview);
 				chosen.file = f;
 				chosen.preview = URL.createObjectURL(f);
-				avatarImg.src = chosen.preview;
-				avatarImg.hidden = false;
-				avatarIcon.style.display = "none";
-				avatarCircle.classList.add("has-image");
+				chosen.remoteUrl = null;
+				updateAvatarPreview();
 				setMsg(picMsg, "");
 			});
 
@@ -1270,16 +1684,138 @@ var resolving = false;
 					setMsg(picMsg, "Sign-in is unavailable right now. Reload the page and try again.");
 					return;
 				}
+				if (!authUser) { setMsg(picMsg, "Sign in first."); return; }
 
-				var accent = "greenyellow";
-				try { accent = (JSON.parse(localStorage.getItem("accent") || "{}").accent) || accent; } catch (e) {}
+				setMsg(picMsg, "");
+				setMsg(bioMsg, "");
+				showStep(stepBio, stepPic);
+				if (bioInput) bioInput.focus();
+			});
 
-								if (!authUser) { setMsg(picMsg, "Sign in first."); return; }
+			/* ---------- step 5: bio ---------- */
 
+			if (bioInput) {
+				bioInput.addEventListener("input", function () {
+					if (bioCount) bioCount.textContent = String(bioInput.value.length);
+					if (cardBio) {
+						var text = bioInput.value.trim();
+						cardBio.textContent = text;
+						cardBio.classList.toggle("on", text.length > 0);
+					}
+				});
+			}
+			bioBack.addEventListener("click", function () {
+				chosen.bio = bioInput ? bioInput.value : "";
+				if (bioInput) bioInput.value = chosen.bio;
+				showStep(stepPic, stepBio);
+			});
+			bioNext.addEventListener("click", function () {
+				chosen.bio = String((bioInput && bioInput.value) || "").slice(0, BIO_MAX).trim();
+				setMsg(themeMsg, "");
+				showStep(stepTheme, stepBio);
+			});
+
+			/* ---------- step 6: theme ---------- */
+
+			var pickedTheme = "light";
+			try {
+				var savedTheme = localStorage.getItem("theme-preset");
+				if (ONBOARD_THEMES.some(function (t) { return t.id === savedTheme; })) pickedTheme = savedTheme;
+			} catch (e) {}
+
+			function paintThemeTiles() {
+				if (!themeGrid) return;
+				themeGrid.querySelectorAll(".theme-tile").forEach(function (tile) {
+					var on = tile.dataset.themeId === pickedTheme;
+					tile.classList.toggle("active", on);
+					tile.setAttribute("aria-pressed", on ? "true" : "false");
+				});
+			}
+
+			if (themeGrid) {
+				ONBOARD_THEMES.forEach(function (t) {
+					var tile = document.createElement("button");
+					tile.type = "button";
+					tile.className = "theme-tile";
+					tile.dataset.themeId = t.id;
+					tile.title = t.name;
+					tile.setAttribute("aria-label", t.name + " theme");
+					tile.innerHTML =
+						'<span class="theme-tile-preview" style="background:' + t.bg + '">' +
+							'<i class="tp-bar" style="background:' + t.accent + '"></i>' +
+							'<i style="background:rgba(255,255,255,0.55)"></i>' +
+							'<i style="background:rgba(255,255,255,0.35)"></i>' +
+						'</span>' +
+						'<span class="theme-tile-name">' + t.name + '</span>' +
+						'<span class="theme-tile-check" aria-hidden="true">✓</span>';
+					tile.addEventListener("click", function () {
+						pickedTheme = t.id;
+						try {
+							var darkMode = t.mode === "dark" || (t.mode === "auto" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+							localStorage.setItem("theme-preset", t.id);
+							localStorage.setItem("theme-preference", darkMode ? "night" : "day");
+						} catch (e) {}
+						paintThemeTiles();
+					});
+					themeGrid.appendChild(tile);
+				});
+				paintThemeTiles();
+			}
+
+			themeBack.addEventListener("click", function () {
+				showStep(stepBio, stepTheme);
+			});
+
+			function avatarFor(path) {
+				var bio = String(chosen.bio || "").trim().slice(0, BIO_MAX);
+				var color = chosen.color || "greenyellow";
+				if (!path && chosen.remoteUrl) {
+					return { type: "image", data: chosen.remoteUrl, url: chosen.remoteUrl, value: chosen.remoteUrl, accent: color, bio: bio };
+				}
+				return { type: "icon", name: "user", color: "#22c55e", accent: color, bio: bio };
+			}
+
+			/* Fade the form away, show the welcome screen, then open the
+			   dashboard once the welcome text has eased out. */
+			function showWelcomeThenGo() {
+				var reduce = false;
+				try { reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+				document.body.classList.add("welcome-on");
+				if (welcomeScreen) {
+					welcomeScreen.hidden = false;
+					requestAnimationFrame(function () {
+						requestAnimationFrame(function () { welcomeScreen.classList.add("show"); });
+					});
+				}
+				setTimeout(function () {
+					if (welcomeScreen) {
+						welcomeScreen.classList.remove("show");
+						welcomeScreen.classList.add("out");
+					}
+					setTimeout(function () { window.location.href = "index.html"; }, reduce ? 200 : 800);
+				}, reduce ? 450 : 1500);
+			}
+
+			themeFinish.addEventListener("click", function () {
+				if (busy) return;
+				var name = input.value.trim().toLowerCase();
+				if (!name || !ALLOWED.test(name)) {
+					showStep(stepName, stepTheme);
+					setMsg(nameMsg, "Enter a valid name first.");
+					return;
+				}
+				if (!sb) {
+					console.warn("[accounts] Supabase client is not configured");
+					setMsg(themeMsg, "Sign-in is unavailable right now. Reload the page and try again.");
+					return;
+				}
+				if (!authUser) { setMsg(themeMsg, "Sign in first."); return; }
+
+				var color = chosen.color || "greenyellow";
 				busy = true;
-				picSend.disabled = true;
-				picBack.disabled = true;
-				setMsg(picMsg, chosen.file ? "Uploading picture..." : "Creating account...");
+				themeFinish.disabled = true;
+				themeBack.disabled = true;
+				setMsg(themeMsg, chosen.file ? "Uploading picture..." : "Creating account...");
 
 				var upload = chosen.file
 					? sb.storage.from(BUCKET)
@@ -1292,35 +1828,43 @@ var resolving = false;
 
 				upload
 					.then(function (path) {
+						var avatar = avatarFor(path);
 						return sb.from("profiles").insert({
 							id: authUser.id,
 							username: name,
 							avatar_path: path,
-							avatar: { type: "icon", name: "user", color: "#22c55e", accent: accent }
-						}).select().single();
+							avatar: avatar
+						}).select().single().then(function (r) {
+							return { r: r, avatar: avatar };
+						});
 					})
-					.then(function (r) {
+					.then(function (res) {
+						var r = res.r;
 						if (r.error) {
 							// 23505 = unique violation: someone took the name first.
 							if (r.error.code === "23505") {
-								showStep(stepName, stepPic);
+								showStep(stepName, stepTheme);
 								setMsg(nameMsg, "That name is already taken.");
 							} else {
 								/* The error itself goes to the console; the page keeps
 								   the next step, which is to try again. */
 								console.warn("[accounts] insert", r.error);
-								setMsg(picMsg, "We couldn't create your account. Try again in a moment.");
+								setMsg(themeMsg, "We couldn't create your account. Try again in a moment.");
 							}
 							return;
 						}
 
 						var profile = r.data;
+						setMsg(themeMsg, "");
+						try {
+							localStorage.setItem("accent", JSON.stringify({ accent: color, accent2: textOnColor(color) }));
+						} catch (e) {}
 						try {
 							localStorage.setItem("social.v1", JSON.stringify({
 								profile: {
 									id: profile.id,
 									username: profile.username,
-									avatar: { type: "icon", name: "user", color: "#22c55e", accent: accent },
+									avatar: res.avatar,
 									avatarPath: profile.avatar_path || null,
 									online: true,
 									createdAt: Date.now()
@@ -1331,7 +1875,7 @@ var resolving = false;
 							console.warn("[accounts] could not cache profile", e);
 						}
 
-												/* Seed this browser's playtime total so the account is
+						/* Seed this browser's playtime total so the account is
 						   on the leaderboard from its first visit. */
 						try {
 							var pm = JSON.parse(localStorage.getItem("rcdn-playtime") || "{}");
@@ -1340,16 +1884,16 @@ var resolving = false;
 							localStorage.setItem("rcdn-playtime-synced", String(Math.floor(ptTotal)));
 						} catch (e) {}
 
-						window.location.href = "index.html";
+						showWelcomeThenGo();
 					})
 					.catch(function (e) {
 						console.warn("[accounts] create", e);
-						setMsg(picMsg, "We couldn't create your account. Try again in a moment.");
+						setMsg(themeMsg, "We couldn't create your account. Try again in a moment.");
 					})
 					.then(function () {
 						busy = false;
-						picSend.disabled = false;
-						picBack.disabled = false;
+						themeFinish.disabled = false;
+						themeBack.disabled = false;
 					});
 			});
 
@@ -1415,7 +1959,7 @@ var resolving = false;
 			}
 
 			function showChoice() {
-				[stepName, stepPic, stepEmail, stepCode, stepAnon].forEach(function (el) { if (el) el.hidden = true; });
+				[stepName, stepPic, stepBio, stepTheme, stepEmail, stepCode, stepAnon].forEach(function (el) { if (el) el.hidden = true; });
 				if (stepChoice) stepChoice.hidden = false;
 			}
 
@@ -1532,14 +2076,25 @@ var resolving = false;
 
 				var providers = (user.identities || []).map(function (i) { return i.provider; });
 				if (providers.indexOf("google") !== -1) {
+					/* Google brings a name and picture, but the visitor still
+					   walks through the setup steps with those filled in, so
+					   they can change them, pick a color, add a bio and choose
+					   a theme before the profile is created. */
 					try {
 						var name = await freeName(googleName(user));
-						var ins = await sb.from("profiles")
-							.insert({ id: user.id, username: name, avatar: googleAvatar(user) })
-							.select().single();
-						if (ins.error) throw ins.error;
-						remember(cacheProfile(ins.data));
-						goIndex();
+						var gav = googleAvatar(user);
+						if (gav.type === "image") {
+							chosen.remoteUrl = gav.url;
+							chosen.preview = null;
+							chosen.file = null;
+							updateAvatarPreview();
+						}
+						input.value = name;
+						input.dispatchEvent(new Event("input", { bubbles: true }));
+						resolving = false;
+						setMsg(nameMsg, "");
+						showStep(stepName, stepChoice);
+						input.focus();
 						return;
 					} catch (e) {
 						resolving = false;
@@ -1802,6 +2357,7 @@ var resolving = false;
 
 			nameSend.disabled = true;
 			setMsg(nameMsg, "");
+			paintPicColor(chosen.color);
 			if (codeVerify) codeVerify.disabled = false;
 
 			(function boot() {

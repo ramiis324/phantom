@@ -2344,6 +2344,67 @@
     return data.map((r) => normaliseHost(r.host)).filter(Boolean);
   }
 
+  /* Fetch every profile row, page by page. Supabase caps one response
+     at a fixed number of rows (1000 by default, lower on some plans),
+     so a single select silently stops at that cap. We ask for pages
+     with .range() and keep going until a page comes back empty, so the
+     board grows with the table instead of stopping at the cap. */
+  async function fetchAllProfiles(columns, limit) {
+    const PAGE = 1000;
+    const cap = Number.isFinite(limit) ? Math.max(0, limit) : Infinity;
+    if (!cap) return { data: [] };
+    const firstSize = Math.min(PAGE, cap);
+    function baseQuery() {
+      return sb
+        .from("profiles")
+        .select(columns, { count: "exact" })
+        .order("total_playtime", { ascending: false })
+        .order("created_at", { ascending: true })
+        .order("id", { ascending: true });
+    }
+
+    /* First page also reports the table size. Once we know the total and
+       how many rows one response can hold (the server cap), the rest of
+       the pages load at the same time instead of one after another. */
+    const first = await baseQuery().range(0, firstSize - 1);
+    if (first.error) return { error: first.error };
+    const firstBatch = first.data || [];
+    const out = firstBatch.slice();
+    if (!firstBatch.length || out.length >= cap) return { data: out };
+
+    const step = firstBatch.length;
+    const total = Number.isFinite(first.count) ? first.count : null;
+
+    if (total !== null) {
+      const ranges = [];
+      for (let from = step; from < total && from < cap; from += step) {
+        ranges.push([from, Math.min(step, cap - from)]);
+      }
+      const results = await Promise.all(ranges.map(function (r) {
+        return baseQuery().range(r[0], r[0] + r[1] - 1);
+      }));
+      for (let i = 0; i < results.length; i++) {
+        if (results[i].error) return { error: results[i].error };
+        const batch = results[i].data || [];
+        if (batch.length) out.push.apply(out, batch);
+      }
+      return { data: out };
+    }
+
+    /* No count came back: keep paging in order as a fallback. */
+    let from = step;
+    while (out.length < cap) {
+      const size = Math.min(PAGE, cap - out.length);
+      const { data, error } = await baseQuery().range(from, from + size - 1);
+      if (error) return { error };
+      const batch = data || [];
+      if (!batch.length) break;
+      out.push.apply(out, batch);
+      from += batch.length;
+    }
+    return { data: out };
+  }
+
   /* ------------------------------------------------------------------ *
    *  Public API
    * ------------------------------------------------------------------ */
@@ -2403,26 +2464,18 @@
          without a second sort Postgres may return them in a different
          order on every request, so the same account lands on a different
          row (and rank) each time the board is drawn. */
-      let query = sb
-        .from("profiles")
-        .select("id, username, avatar, avatar_path, total_playtime, status, last_seen")
-        .order("total_playtime", { ascending: false })
-        .order("created_at", { ascending: true })
-        .order("id", { ascending: true });
-      if (Number.isFinite(limit)) query = query.limit(limit);
-      let { data, error } = await query;
+      let { data, error } = await fetchAllProfiles(
+        "id, username, avatar, avatar_path, total_playtime, status, last_seen",
+        limit
+      );
       if (error) {
         /* Presence migration not applied yet -> retry without the
            status columns (profileStatus falls back to always-online). */
         console.warn("[db] getLeaderboard", error);
-        let retryQ = sb
-          .from("profiles")
-          .select("id, username, avatar, avatar_path, total_playtime")
-          .order("total_playtime", { ascending: false })
-          .order("created_at", { ascending: true })
-          .order("id", { ascending: true });
-        if (Number.isFinite(limit)) retryQ = retryQ.limit(limit);
-        const retry = await retryQ;
+        const retry = await fetchAllProfiles(
+          "id, username, avatar, avatar_path, total_playtime",
+          limit
+        );
         if (retry.error) return null;
         data = retry.data;
       }
@@ -2446,19 +2499,13 @@
       if (MODE !== "supabase") return null;
       const p = me();
       if (!p) return null;
-      let { data, error } = await sb
-        .from("profiles")
-        .select("id, username, avatar, avatar_path, total_playtime, status, last_seen")
-        .order("total_playtime", { ascending: false })
-        .order("created_at", { ascending: true })
-        .order("id", { ascending: true });
+      let { data, error } = await fetchAllProfiles(
+        "id, username, avatar, avatar_path, total_playtime, status, last_seen"
+      );
       if (error) {
-        const retry = await sb
-          .from("profiles")
-          .select("id, username, avatar, avatar_path, total_playtime")
-          .order("total_playtime", { ascending: false })
-          .order("created_at", { ascending: true })
-          .order("id", { ascending: true });
+        const retry = await fetchAllProfiles(
+          "id, username, avatar, avatar_path, total_playtime"
+        );
         if (retry.error) return null;
         data = retry.data;
       }
