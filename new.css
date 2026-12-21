@@ -3871,7 +3871,7 @@ body[data-theme][data-theme] .msg-date-divider span { color: var(--t-text-2); }
 .msg-draw-body { display: flex; gap: 12px; padding: 14px; min-height: 0; }
 .msg-draw-tools { display: flex; flex-direction: column; gap: 10px; flex: 0 0 104px; width: 104px; min-height: 0; overflow-y: auto; }
 .msg-draw-colors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; justify-content: center; }
-.msg-draw-swatch { width: 100%; aspect-ratio: 1 / 1; padding: 0; border: 2px solid transparent; border-radius: 8px; cursor: pointer; }
+.msg-draw-swatch { width: 100%; height: auto; aspect-ratio: 1 / 1; padding: 0; border: 2px solid transparent; border-radius: 8px; cursor: pointer; }
 .msg-draw-swatch.active { border-color: #fff; }
 .msg-draw-swatch-add {
   grid-column: 1 / -1; height: 30px; padding: 0; display: inline-flex; align-items: center; justify-content: center;
